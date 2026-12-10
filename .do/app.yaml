@@ -1,5 +1,28 @@
 name: cohabs-hackathon
 region: fra
+databases:
+  - name: db
+    engine: PG
+    production: false
+jobs:
+  - name: migrate
+    kind: PRE_DEPLOY
+    environment_slug: node-js
+    github:
+      repo: orlinzer/cohabs-hackathon
+      branch: main
+      deploy_on_push: false
+    build_command: "true"
+    run_command: npm run db:migrate
+    instance_count: 1
+    instance_size_slug: apps-s-1vcpu-0.5gb
+    envs:
+      - key: DATABASE_URL
+        value: ${db.DATABASE_URL}
+        scope: RUN_TIME
+      - key: DATABASE_CA_CERT
+        value: ${db.CA_CERT}
+        scope: RUN_TIME
 services:
   - name: web
     environment_slug: node-js
@@ -19,3 +42,9 @@ services:
       - key: NODE_OPTIONS
         value: --max-old-space-size=4096
         scope: BUILD_TIME
+      - key: DATABASE_URL
+        value: ${db.DATABASE_URL}
+        scope: RUN_TIME
+      - key: DATABASE_CA_CERT
+        value: ${db.CA_CERT}
+        scope: RUN_TIME

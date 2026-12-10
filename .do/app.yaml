@@ -1,0 +1,21 @@
+name: cohabs-hackathon
+region: fra
+services:
+  - name: web
+    environment_slug: node-js
+    github:
+      repo: orlinzer/cohabs-hackathon
+      branch: main
+      deploy_on_push: false
+    build_command: npm run build
+    run_command: npm start
+    http_port: 3000
+    instance_count: 1
+    instance_size_slug: apps-s-1vcpu-0.5gb
+    envs:
+      - key: NODE_ENV
+        value: production
+        scope: RUN_TIME
+      - key: NODE_OPTIONS
+        value: --max-old-space-size=4096
+        scope: BUILD_TIME

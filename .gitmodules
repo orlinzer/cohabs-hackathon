@@ -1,0 +1,8 @@
+[submodule "cohab-hackathon-ui"]
+	path = cohab-hackathon-ui
+	url = https://github.com/orlinzer/cohab-hackathon-ui.git
+	branch = main
+[submodule "cohab-hackathon-scriper"]
+	path = cohab-hackathon-scriper
+	url = https://github.com/orlinzer/cohab-hackathon-scriper.git
+	branch = main

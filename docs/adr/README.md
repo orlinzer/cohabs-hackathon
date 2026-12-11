@@ -1,0 +1,7 @@
+# Architecture Decision Records (ADRs)
+
+| ID | Title | Status |
+| --- | --- | --- |
+| [ADR-001](./ADR-001-submodule-architecture.md) | Multi-Submodule Repository Topology (`-ui` & `-scriper`) | Accepted |
+| [ADR-002](./ADR-002-scraper-and-catalog-sync.md) | On-Demand Supermarket Scraper via Open Prices Belgium + Postgres | Accepted |
+| [ADR-003](./ADR-003-admin-rbac-and-demo-mode.md) | Owner-Only Admin Bootstrap & `DEMO_MODE` Separation | Accepted |

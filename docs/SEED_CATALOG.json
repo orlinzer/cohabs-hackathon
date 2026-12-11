@@ -15,18 +15,18 @@
     { "id": "m6", "name": "Sofia", "room": "Room 5", "avatarInitials": "SK", "dietary": "vegan", "isAwayThisWeek": false }
   ],
   "catalog": [
-    { "id": "p1", "name": "Extra Virgin Olive Oil", "brand": "Delhaize", "store": "Delhaize", "category": "Kitchen Basics", "unit": "1L", "priceEur": 9.99, "dietaryTags": ["vegan", "vegetarian", "pescetarian"], "isStaple": true },
-    { "id": "p2", "name": "Whole Bean Espresso Coffee", "brand": "Boni Selection", "store": "Colruyt", "category": "Coffee & Drinks", "unit": "1kg", "priceEur": 12.49, "dietaryTags": ["vegan", "vegetarian", "pescetarian"], "isStaple": true },
-    { "id": "p3", "name": "Barista Oat Drink (6-Pack)", "brand": "Oatly", "store": "Delhaize", "category": "Coffee & Drinks", "unit": "6x1L", "priceEur": 13.50, "dietaryTags": ["vegan", "vegetarian", "pescetarian"], "isStaple": true },
-    { "id": "p4", "name": "Dishwasher Tabs All-in-One", "brand": "Ecover", "store": "Delhaize", "category": "Cleaning & Home", "unit": "70 tabs", "priceEur": 14.95, "dietaryTags": ["vegan", "vegetarian", "pescetarian"], "isStaple": true },
-    { "id": "p5", "name": "Recycled Toilet Paper", "brand": "Boni Selection", "store": "Colruyt", "category": "Cleaning & Home", "unit": "24 rolls", "priceEur": 9.45, "dietaryTags": ["vegan", "vegetarian", "pescetarian"], "isStaple": true },
-    { "id": "p6", "name": "Kitchen Paper Towels", "brand": "Delhaize", "store": "Delhaize", "category": "Cleaning & Home", "unit": "6 rolls", "priceEur": 4.29, "dietaryTags": ["vegan", "vegetarian", "pescetarian"], "isStaple": true },
-    { "id": "p7", "name": "Brussels White Trash Bags (60L)", "brand": "Bruxelles-Propreté", "store": "Delhaize", "category": "Cleaning & Home", "unit": "15 bags", "priceEur": 3.50, "dietaryTags": ["vegan", "vegetarian", "pescetarian"], "isStaple": true },
-    { "id": "p8", "name": "Basmati Rice Bulk Bag", "brand": "Boni Selection", "store": "Colruyt", "category": "Kitchen Basics", "unit": "2kg", "priceEur": 4.89, "dietaryTags": ["vegan", "vegetarian", "pescetarian"], "isStaple": true },
-    { "id": "p9", "name": "Sea Salt & Black Pepper Refill", "brand": "Delhaize", "store": "Delhaize", "category": "Kitchen Basics", "unit": "2-pack", "priceEur": 3.79, "dietaryTags": ["vegan", "vegetarian", "pescetarian"], "isStaple": true },
-    { "id": "p10", "name": "Organic Free-Range Eggs", "brand": "Delhaize Bio", "store": "Delhaize", "category": "Fresh Shared", "unit": "12 pcs", "priceEur": 4.69, "dietaryTags": ["vegetarian", "pescetarian"], "isStaple": false },
-    { "id": "p11", "name": "Sparkling Water (6-Pack)", "brand": "Spa Reine", "store": "Colruyt", "category": "Coffee & Drinks", "unit": "6x1.5L", "priceEur": 5.40, "dietaryTags": ["vegan", "vegetarian", "pescetarian"], "isStaple": false },
-    { "id": "p12", "name": "Organic Lemons & Garlic Bundle", "brand": "Delhaize Bio", "store": "Delhaize", "category": "Fresh Shared", "unit": "1kg", "priceEur": 3.99, "dietaryTags": ["vegan", "vegetarian", "pescetarian"], "isStaple": false }
+    { "id": "p1", "name": "Extra Virgin Olive Oil", "brand": "Delhaize", "store": "Delhaize", "category": "Kitchen Basics", "unit": "1L", "priceEur": 9.99, "imageUrl": "/images/products/p1.jpg", "dietaryTags": ["vegan", "vegetarian", "pescetarian"], "isStaple": true },
+    { "id": "p2", "name": "Whole Bean Espresso Coffee", "brand": "Boni Selection", "store": "Colruyt", "category": "Coffee & Drinks", "unit": "1kg", "priceEur": 12.49, "imageUrl": "/images/products/p2.jpg", "dietaryTags": ["vegan", "vegetarian", "pescetarian"], "isStaple": true },
+    { "id": "p3", "name": "Barista Oat Drink (6-Pack)", "brand": "Oatly", "store": "Delhaize", "category": "Coffee & Drinks", "unit": "6x1L", "priceEur": 13.50, "imageUrl": "/images/products/p3.jpg", "dietaryTags": ["vegan", "vegetarian", "pescetarian"], "isStaple": true },
+    { "id": "p4", "name": "Dishwasher Tabs All-in-One", "brand": "Ecover", "store": "Delhaize", "category": "Cleaning & Home", "unit": "70 tabs", "priceEur": 14.95, "imageUrl": "/images/products/p4.jpg", "dietaryTags": ["vegan", "vegetarian", "pescetarian"], "isStaple": true },
+    { "id": "p5", "name": "Recycled Toilet Paper", "brand": "Boni Selection", "store": "Colruyt", "category": "Cleaning & Home", "unit": "24 rolls", "priceEur": 9.45, "imageUrl": "/images/products/p5.jpg", "dietaryTags": ["vegan", "vegetarian", "pescetarian"], "isStaple": true },
+    { "id": "p6", "name": "Kitchen Paper Towels", "brand": "Delhaize", "store": "Delhaize", "category": "Cleaning & Home", "unit": "6 rolls", "priceEur": 4.29, "imageUrl": "/images/products/p6.jpg", "dietaryTags": ["vegan", "vegetarian", "pescetarian"], "isStaple": true },
+    { "id": "p7", "name": "Brussels White Trash Bags (60L)", "brand": "Bruxelles-Propreté", "store": "Delhaize", "category": "Cleaning & Home", "unit": "15 bags", "priceEur": 3.50, "imageUrl": "/images/products/p7.jpg", "dietaryTags": ["vegan", "vegetarian", "pescetarian"], "isStaple": true },
+    { "id": "p8", "name": "Basmati Rice Bulk Bag", "brand": "Boni Selection", "store": "Colruyt", "category": "Kitchen Basics", "unit": "2kg", "priceEur": 4.89, "imageUrl": "/images/products/p8.jpg", "dietaryTags": ["vegan", "vegetarian", "pescetarian"], "isStaple": true },
+    { "id": "p9", "name": "Sea Salt & Black Pepper Refill", "brand": "Delhaize", "store": "Delhaize", "category": "Kitchen Basics", "unit": "2-pack", "priceEur": 3.79, "imageUrl": "/images/products/p9.jpg", "dietaryTags": ["vegan", "vegetarian", "pescetarian"], "isStaple": true },
+    { "id": "p10", "name": "Organic Free-Range Eggs", "brand": "Delhaize Bio", "store": "Delhaize", "category": "Fresh Shared", "unit": "12 pcs", "priceEur": 4.69, "imageUrl": "/images/products/p10.jpg", "dietaryTags": ["vegetarian", "pescetarian"], "isStaple": false },
+    { "id": "p11", "name": "Sparkling Water (6-Pack)", "brand": "Spa Reine", "store": "Colruyt", "category": "Coffee & Drinks", "unit": "6x1.5L", "priceEur": 5.40, "imageUrl": "/images/products/p11.jpg", "dietaryTags": ["vegan", "vegetarian", "pescetarian"], "isStaple": false },
+    { "id": "p12", "name": "Organic Lemons & Garlic Bundle", "brand": "Delhaize Bio", "store": "Delhaize", "category": "Fresh Shared", "unit": "1kg", "priceEur": 3.99, "imageUrl": "/images/products/p12.jpg", "dietaryTags": ["vegan", "vegetarian", "pescetarian"], "isStaple": false }
   ],
   "initialBatch": [
     { "id": "b1", "productId": "p1", "quantity": 1, "status": "running_low", "splitMode": "all_home", "optedInMemberIds": [], "addedByMemberId": "m1" },
@@ -36,4 +36,3 @@
     { "id": "b5", "productId": "p7", "quantity": 2, "status": "running_low", "splitMode": "all_home", "optedInMemberIds": [], "addedByMemberId": "m2" }
   ]
 }
-

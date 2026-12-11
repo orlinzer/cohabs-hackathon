@@ -2,9 +2,9 @@
 
 Read [AGENTS.md](./AGENTS.md), [docs/workflow/sdlc.md](./docs/workflow/sdlc.md), and [docs/workflow/git-branching.md](./docs/workflow/git-branching.md) before implementing **anything** in this repository or its submodules (`cohab-hackathon-ui`, `cohab-hackathon-scriper`).
 
-## Mandatory 11-Step Cumulative SDLC & Branching Workflow
+## Mandatory 11-Step Cumulative SDLC & PR-Only Workflow
 Modeled on `linzer-examples-ffapp`, execute these steps in exact order on every feature or bugfix:
-1. Checkout a new branch from `dev`: `feature/<short-name>` or `bugfix/<short-name>` (never work directly on `main` or `dev`).
+1. Checkout a new branch from `dev`: `feature/<short-name>` or `bugfix/<short-name>` (**never commit, push, or merge directly on `main` or `dev`**).
 2. Check for conflicts against the Plan ([docs/plans/README.md](./docs/plans/README.md)); resolve or ask clarifying questions if needed.
 3. Update [docs/plans/README.md](./docs/plans/README.md) if needed and log in [docs/plans/plan-verification.md](./docs/plans/plan-verification.md).
 4. Check for conflicts against Requirements (`docs/requirements/*`) and the Plan; resolve or ask questions if needed.
@@ -14,6 +14,6 @@ Modeled on `linzer-examples-ffapp`, execute these steps in exact order on every 
 8. Update the implementation to satisfy the updated Requirements and Design.
 9. Update/add tests for the new/fixed requirements and run `./run.sh validate-sh` + `./run.sh test`.
 10. Verify the implementation fulfills all new requirements without contradicting any old requirements; log observed checks in [docs/design/implementation-verification.md](./docs/design/implementation-verification.md).
-11. Merge back into `dev` and push `origin dev` (merge `dev` -> `main` **only if deployment is needed**).
+11. Push only the `feature/*` or `bugfix/*` branch and **open a Pull Request targeting `dev`** (`gh pr create --base dev --head <branch>`). **AI agents MUST NOT merge PRs or push directly to `dev` or `main` — only the human repository owner merges.** Open a `dev -> main` PR only when deployment is needed.
 
 See [AGENTS.md](./AGENTS.md) for all Next.js 16, DigitalOcean Dev DB, owner RBAC, and verification invariants.

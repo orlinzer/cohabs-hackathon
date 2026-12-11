@@ -6,22 +6,24 @@ This guide defines the **mandatory PR-only Git branching and deployment workflow
 
 ## Core Rule (TL;DR)
 
-1. **Always start every new feature or bugfix from `dev`:**
-   - Features: branch `feature/<short-kebab-name>` from `dev`
-   - Bug fixes: branch `bugfix/<short-kebab-name>` from `dev`
-2. **Never commit, push, or merge directly onto `dev` or `main`.**
+1. **Maintain the `main -> dev -> feature/* | bugfix/*` branch hierarchy:**
+   - **`dev` always branches out from `main`** (and stays synced from `main` via PR whenever `main` receives release commits).
+   - **Features:** branch `feature/<short-kebab-name>` from `dev`.
+   - **Bug fixes:** branch `bugfix/<short-kebab-name>` from `dev`.
+2. **Never commit, push, or merge directly onto `dev` or `main`:** Active GitHub Rulesets block direct pushes and non-PR merges on both branches for every contributor (including admins).
 3. **AI Agents MUST ONLY open Pull Requests (Never Merge):** Once verified, an agent pushes its `feature/*` or `bugfix/*` branch and opens a Pull Request targeting `dev` (`gh pr create --base dev --head <branch>`) for the **repository owner** to review and merge.
 4. **Only open a `dev -> main` Pull Request when deployment is needed** (merging `dev` into `main` in `cohab-hackathon-ui` automatically deploys to DigitalOcean App Platform).
 
 ```mermaid
 flowchart LR
-    DEV["dev (Integration Branch)"] -->|"git checkout -b feature/<name>"| FEAT["feature/<name>"]
+    MAIN["main (Production / Release)"] -->|"dev goes out from main\n(keep synced via PR)"| DEV["dev (Integration Branch)"]
+    DEV -->|"git checkout -b feature/<name>"| FEAT["feature/<name>"]
     DEV -->|"git checkout -b bugfix/<name>"| FIX["bugfix/<name>"]
     FEAT -->|"Push branch & open PR to dev"| PRDEV["Pull Request -> dev\n(Owner Merges)"]
     FIX -->|"Push branch & open PR to dev"| PRDEV
-    PRDEV -->|"Owner merges"| DEV
+    PRDEV -->|"Owner merges (Ruleset Enforced)"| DEV
     DEV -->|"ONLY when deploy needed:\nOpen PR -> main"| PRMAIN["Pull Request -> main\n(Owner Merges)"]
-    PRMAIN -->|"Owner merges"| MAIN["main (Production / Release)"]
+    PRMAIN -->|"Owner merges (Ruleset Enforced)"| MAIN
     MAIN -->|"cohab-hackathon-ui"| DO["DigitalOcean App Platform Deploy"]
 ```
 
@@ -80,16 +82,17 @@ gh pr create --base main --head dev --title "Release vX.Y.Z" --body "Promotes ve
 
 ---
 
-## GitHub Server-Side Branch Protection / Rulesets
+## GitHub Server-Side Branch Protection / Rulesets (Active)
 
-To enforce **"block direct merges/pushes without a Pull Request on `dev` and `main` for every contributor (including admins)"** at the GitHub server level across all 3 repositories (`orlinzer/cohabs-hackathon`, `orlinzer/cohab-hackathon-ui`, `orlinzer/cohab-hackathon-scriper`):
+All three repositories are **Public** with active GitHub Rulesets (`Protect dev and main (PR-only)`) enforcing Pull-Request-only changes on both `dev` and `main` for **every contributor (including admins — zero bypass actors)**:
 
-- **Current GitHub Plan Limitation:** All three repositories are **private** under a personal GitHub Free account. Calling GitHub's Rulesets or Branch Protection APIs returns:
-  `HTTP 403: "Upgrade to GitHub Pro or make this repository public to enable this feature."`
-- **How to Enable Server-Side Enforcement Anytime:** Upgrade `orlinzer` to **GitHub Pro** (or change repository visibility to **Public** under **Settings -> Danger Zone**), then configure **Rules -> Rulesets** (or **Branches -> Branch protection rules**) on `dev` and `main` in all 3 repos with:
-  - Target branches: `dev`, `main`
-  - **Require a pull request before merging** (Bypass list: *None*, i.e., **Do not allow bypassing the above settings** / enforce for administrators & every contributor)
-  - **Block force pushes** and **Restrict deletions**
+| Repository | Ruleset ID | Target Branches | Enforced Rules | Bypass Actors |
+| --- | --- | --- | --- | --- |
+| `orlinzer/cohabs-hackathon` | `29294276` | `refs/heads/main`, `refs/heads/dev` | `pull_request`, `non_fast_forward`, `deletion` | `[]` (None) |
+| `orlinzer/cohab-hackathon-ui` | `29294280` | `refs/heads/main`, `refs/heads/dev` | `pull_request`, `non_fast_forward`, `deletion` | `[]` (None) |
+| `orlinzer/cohab-hackathon-scriper` | `29294281` | `refs/heads/main`, `refs/heads/dev` | `pull_request`, `non_fast_forward`, `deletion` | `[]` (None) |
+
+`required_approving_review_count` is set to `0` so the solo repository owner (`orlinzer`) can review and merge Pull Requests directly on GitHub while still blocking all direct pushes, force pushes, branch deletions, and non-PR merges across every contributor.
 
 ---
 

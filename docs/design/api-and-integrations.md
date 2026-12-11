@@ -2,21 +2,21 @@
 
 ## 1. Public & Pantry Endpoints (`cohab-hackathon-ui`)
 
-When `DEMO_MODE=true` (default for demo), Pantry write endpoints allow 1-click demo interaction; when `DEMO_MODE=false`, writes require an authenticated session (`401` otherwise).
+With `DEMO_MODE=false` (default), all Pantry read/write endpoints require an authenticated session (`401 Unauthorized` when missing), and `POST /api/pantry/reset` requires an `admin` role (`403 Forbidden` for members). Setting `DEMO_MODE=true` explicitly re-enables open demo access only for isolated local staging if needed.
 
-| Method & Path | Description |
-| --- | --- |
-| `GET /api/health` | Runs `SELECT 1` against Postgres (`200` connected / `503` disconnected) |
-| `GET /api/pantry?houseId=...` | Auto-seeds if empty and returns `{ house, houses, catalog, members, batch, latestOrder, recentOrders, demoMode }` |
-| `PATCH /api/pantry/members/[id]` | Toggles `isAwayThisWeek` or updates `dietary` |
-| `POST /api/pantry/batch` | Adds or increments a batch item |
-| `PATCH /api/pantry/batch/[id]` | Updates `quantity`, `status`, `splitMode`, `optedInMemberIds`, or `isRecurring` |
-| `DELETE /api/pantry/batch/[id]` | Removes a batch item |
-| `POST /api/pantry/products` | Creates a custom house catalog item (`source: "custom"`) |
-| `POST /api/pantry/houses` | Creates a new Cohabs house with unique `inviteCode` |
-| `POST /api/pantry/join` | Joins an existing house by `inviteCode` |
-| `POST /api/pantry/orders` | Creates a `batch_orders` snapshot with reference code & summary text |
-| `POST /api/pantry/reset` | Resets houses, members, batch, orders, and custom products back to `SEED_CATALOG.json` |
+| Method & Path | Access | Description |
+| --- | --- | --- |
+| `GET /api/health` | Public | Runs `SELECT 1` against Postgres (`200` connected / `503` disconnected) |
+| `GET /api/pantry?houseId=...` | Authenticated (`401` if anon) | Auto-seeds if empty, auto-links/creates `house_members.user_id` for the signed-in user, and returns `{ house, houses, catalog, members, batch, latestOrder, recentOrders, demoMode, currentUser, currentMemberId }` |
+| `PATCH /api/pantry/members/[id]` | Authenticated | Toggles `isAwayThisWeek` or updates `dietary` |
+| `POST /api/pantry/batch` | Authenticated | Adds or increments a batch item |
+| `PATCH /api/pantry/batch/[id]` | Authenticated | Updates `quantity`, `status`, `splitMode`, `optedInMemberIds`, or `isRecurring` |
+| `DELETE /api/pantry/batch/[id]` | Authenticated | Removes a batch item |
+| `POST /api/pantry/products` | Authenticated | Creates a custom house catalog item (`source: "custom"`) |
+| `POST /api/pantry/houses` | Authenticated | Creates a new Cohabs house with unique `inviteCode` |
+| `POST /api/pantry/join` | Authenticated | Joins an existing house by `inviteCode` |
+| `POST /api/pantry/orders` | Authenticated | Creates a `batch_orders` snapshot with reference code & summary text |
+| `POST /api/pantry/reset` | Admin (`403` for members) | Resets houses, members, batch, orders, and custom products back to `SEED_CATALOG.json` |
 
 ## 2. Auth & Strict Admin RBAC Endpoints
 

@@ -29,7 +29,7 @@ services:
     environment:
       DATABASE_URL: postgresql://postgres:postgres@db:5432/cohabs_hackathon
       COOKIE_SECURE: "false"
-      DEMO_MODE: "true"
+      DEMO_MODE: "false"
       INITIAL_ADMIN_EMAIL: orlinzer@gmail.com
       NODE_ENV: production
     healthcheck:

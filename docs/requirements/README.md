@@ -13,7 +13,7 @@ This directory contains the **Requirements** for **Cohabs Pantry — Maison Loui
 | [non-functional-requirements.md](./non-functional-requirements.md)                   | Quantifiable quality attributes — security, accounting accuracy, mobile-first UX, reliability, Next.js 16 / DB compatibility, and performance.    | `NFR-*`          |
 | [architectural-technical-requirements.md](./architectural-technical-requirements.md) | Structural submodule boundaries, DB contracts, Next.js 16 invariants, POSIX `./run.sh` tooling, Docker Compose, migrations, and CI/CD pipelines.  | `ARC-*`, `TEC-*` |
 | [requirements-verification.md](./requirements-verification.md)                       | Verification results covering conflicts, duplications, taxonomy, ISO/IEC/IEEE 29148 quality criteria, and end-to-end traceability.                | Audit Report     |
-| [implementation-status.md](./implementation-status.md)                               | Live per-requirement implementation tracker (`47` Implemented, `0` Partial, `0` Planned at `v0.2.0`) linked to code, tests, CI runs, and live URL.  | Status Tracker   |
+| [implementation-status.md](./implementation-status.md)                               | Live per-requirement implementation tracker (`47` Implemented, `0` Partial, `0` Planned at `v0.3.0`) linked to code, tests, CI runs, and live URL.  | Status Tracker   |
 
 ---
 
@@ -31,8 +31,9 @@ This directory contains the **Requirements** for **Cohabs Pantry — Maison Loui
 
 Every requirement row in the tables across this directory carries a live `Status` column synchronized with [implementation-status.md](./implementation-status.md):
 
-- **`Implemented (v0.1.0)`** — Delivered and verified in the initial Hackathon MVP (`10 / 47` IDs).
-- **`Implemented (v0.2.0)`** — Delivered and verified in the Multi-Submodule, Admin Console, Product Images & Scraper Cloud release (`37 / 47` IDs; `47 / 47` cumulative).
+- **`Implemented (v0.1.0)`** — Delivered and verified in the initial Hackathon MVP (`9 / 47` IDs).
+- **`Implemented (v0.2.0)`** — Delivered and verified in the Multi-Submodule, Admin Console, Product Images & Scraper Cloud release (`32 / 47` IDs; `41 / 47` cumulative).
+- **`Implemented (v0.3.0)`** — Delivered and verified in the Real-World Credentialed Auth, Switch User & Remembered Accounts release (`6 / 47` IDs; `47 / 47` cumulative).
 - **`Partial (v0.1.0 -> v0.X.0)`** — Working foundation verified; remaining acceptance criteria tracked for a follow-up milestone (`0` open).
 - **`Planned (v0.X.0)`** — Specified in design docs and scheduled for upcoming implementation (`0` open).
 
@@ -59,4 +60,4 @@ Every functional, non-functional, and technical requirement specifies how it ope
 
 - **`Live`** — Runs continuously in both local Docker Compose and the live DigitalOcean App Platform deployment backed by PostgreSQL 17.
 - **`Local On-Demand`** — Executed manually when needed via `./run.sh scrape` or `docker compose --profile scraper run --rm scraper`, keeping the web UI free of external supermarket API calls.
-- **`Demo/Fallback`** — Demo-accelerator or resilience mode (1-click Demo Persona Switcher, `DEMO_MODE=true` toggle, `localStorage` offline fallback, or offline scraper fixture fallback).
+- **`Demo/Fallback`** — Resilience and optional staging mode (explicit `DEMO_MODE=true` staging opt-in, `localStorage` offline fallback, or offline scraper fixture fallback).

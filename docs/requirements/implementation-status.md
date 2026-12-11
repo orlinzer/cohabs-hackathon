@@ -1,44 +1,45 @@
-# Requirements Implementation Status (`v0.2.0`) — Cohabs Pantry
+# Requirements Implementation Status (`v0.3.0`) — Cohabs Pantry
 
-This document tracks per-requirement implementation status across all **47 implementation requirements** (`21 FR`, `11 NFR`, `7 ARC`, `8 TEC`) mapped to **8 stakeholder needs** (`STK-001`–`STK-008`) at **`v0.2.0`** (Multi-Submodule, Admin Console, Product Images, On-Demand Scraper & Cloud Release).
+This document tracks per-requirement implementation status across all **47 implementation requirements** (`21 FR`, `11 NFR`, `7 ARC`, `8 TEC`) mapped to **8 stakeholder needs** (`STK-001`–`STK-008`) at **`v0.3.0`** (Real-World Credentialed Auth, Switch User, Device-Remembered Accounts & Admin User Management).
 
 It mirrors the `Status` column inside [functional-requirements.md](./functional-requirements.md), [non-functional-requirements.md](./non-functional-requirements.md), and [architectural-technical-requirements.md](./architectural-technical-requirements.md), backed by verified code artifacts, unit & Postgres integration suites, GitHub Actions CI/CD runs, and live cloud verification at `https://cohabs-hackathon-2dp2h.ondigitalocean.app`.
 
 ---
 
-## Executive Scorecard (`v0.2.0`)
+## Executive Scorecard (`v0.3.0`)
 
-| Requirement Category         | Total | `Implemented (v0.1.0–v0.2.0)` | `Partial` | `Planned` | Spec Source                                                                                                                               |
+| Requirement Category         | Total | `Implemented (v0.1.0–v0.3.0)` | `Partial` | `Planned` | Spec Source                                                                                                                               |
 | ---------------------------- | ----: | ----------------------------: | --------: | --------: | ----------------------------------------------------------------------------------------------------------------------------------------- |
 | **Functional (`FR-*`)**      |    21 |                            21 |         0 |         0 | [functional-requirements.md](./functional-requirements.md)                                                                                |
 | **Non-Functional (`NFR-*`)** |    11 |                            11 |         0 |         0 | [non-functional-requirements.md](./non-functional-requirements.md)                                                                        |
 | **Architectural (`ARC-*`)**  |     7 |                             7 |         0 |         0 | [architectural-technical-requirements.md](./architectural-technical-requirements.md#2-architectural-requirements-arc-001--arc-007)        |
 | **Technical (`TEC-*`)**      |     8 |                             8 |         0 |         0 | [architectural-technical-requirements.md](./architectural-technical-requirements.md#3-technical--operational-requirements-tec-001--tec-008) |
-| **Total**                    | **47** |                       **47** |     **0** |     **0** | **All 3 Requirement Suites (100% Complete; 0 Open `v0.1.0`–`v0.2.0` Items)**                                                             |
+| **Total**                    | **47** |                       **47** |     **0** |     **0** | **All 3 Requirement Suites (100% Complete; 0 Open `v0.1.0`–`v0.3.0` Items)**                                                             |
 
 ### Delivery Milestones Breakdown
 
-| Milestone | Version Tag | Status at `v0.2.0` | Requirements Completed at Exit                                                     |
+| Milestone | Version Tag | Status at `v0.3.0` | Requirements Completed at Exit                                                     |
 | --------- | ----------- | ------------------ | ---------------------------------------------------------------------------------- |
-| **MVP**   | `v0.1.0`    | `Verified Complete` | `10` `Implemented (v0.1.0)` (core auth, Maison Louise pantry/catalog, split fallback) |
-| **Cloud & Modular Release** | `v0.2.0` | `Verified Complete` | `37` newly `Implemented (v0.2.0)` (`47` cumulative Implemented; `0` open items)     |
+| **MVP**   | `v0.1.0`    | `Verified Complete` | `9` `Implemented (v0.1.0)` (core auth, house dietary/presence, pantry/catalog, split fallback) |
+| **Cloud & Modular Release** | `v0.2.0` | `Verified Complete` | `32` newly `Implemented (v0.2.0)` (`41` cumulative Implemented)                    |
+| **Real-World Auth Release** | `v0.3.0` | `Verified Complete` | `6` newly `Implemented (v0.3.0)` (`47` cumulative Implemented; `0` open items)     |
 
 ---
 
-## 1. Fully Implemented Requirements (`47` IDs — `v0.1.0` through `v0.2.0`)
+## 1. Fully Implemented Requirements (`47` IDs — `v0.1.0` through `v0.3.0`)
 
 Every requirement below satisfies its acceptance criteria cleanly and is verified by automated tests, CI/CD checks, or live endpoint verification.
 
 | ID               | Category | Status                 | Implemented Artifacts / Code                                                                                                                       | Verification Evidence                                                                                                          |
 | ---------------- | -------- | ---------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------ |
 | **FR-AUTH-001**  | `FR`     | `Implemented (v0.1.0)` | `cohab-hackathon-ui/src/app/{login,signup,dashboard}/page.tsx`, `src/app/api/auth/{login,signup,logout}/route.ts`, `src/app/api/me/route.ts`, `src/app/actions/auth.ts` | Preserved signup/login/logout/dashboard flows; live `/login` `200`, authenticated E2E verified on `390x844`                     |
-| **FR-AUTH-002**  | `FR`     | `Implemented (v0.2.0)` | `cohab-hackathon-ui/src/components/persona-switcher.tsx`, `src/components/pantry-provider.tsx`, `src/lib/pantry-store.ts` (`DEMO_MODE`)            | 1-click Demo Persona Switcher active; `DEMO_MODE=true` live (`GET /api/pantry` confirms `demoMode: true`)                      |
+| **FR-AUTH-002**  | `FR`     | `Implemented (v0.3.0)` | `cohab-hackathon-ui/src/lib/remembered-accounts.ts`, `src/components/{login-form,persona-switcher,pantry-provider}.tsx`, `src/app/login/page.tsx` | Unauthenticated `/pantry` redirects (`307`) to `/login`; `390x844` E2E verified Sign out retention, Switch user (`/login?switch=1`), and Forget actions |
 | **FR-AUTH-003**  | `FR`     | `Implemented (v0.2.0)` | `cohab-hackathon-ui/src/lib/auth-service.ts` (`getOwnerAdminEmail()` -> `orlinzer@gmail.com`), `src/app/api/admin/users/route.ts`                  | Signup & Admin E2E verified `orlinzer@gmail.com` receives `admin`, others receive `member`, owner demotion blocked             |
 | **FR-AUTH-004**  | `FR`     | `Implemented (v0.2.0)` | `cohab-hackathon-ui/src/proxy.ts`, `src/lib/auth.ts`, `src/app/admin/page.tsx`, `src/app/api/admin/{users,houses,products,orders}/route.ts`        | Live `GET /api/admin/users` -> `401`, `GET /admin` -> `307`; local E2E verified `member@example.com` redirected to `/dashboard?error=forbidden` |
-| **FR-HOUSE-001** | `FR`     | `Implemented (v0.1.0)` | `cohab-hackathon-ui/src/lib/pantry-store.ts` (`ensureSeeded`), `src/lib/seed-data.ts`, `src/app/api/pantry/reset/route.ts`, `src/app/(pantry)/account/page.tsx` | Live `GET /api/pantry` returns `Cohabs Maison Louise`, `6` members, `12` catalog items                                         |
+| **FR-HOUSE-001** | `FR`     | `Implemented (v0.3.0)` | `cohab-hackathon-ui/src/lib/pantry-store.ts` (`ensureSeeded`, `ensureUserLinkedMember`), `src/app/api/pantry/reset/route.ts`, `src/components/account-preferences-client.tsx` | Idempotent seed + auto-linked `house_members.user_id` on authenticated `/api/pantry`; admin-only reset in `reset/route.ts` |
 | **FR-HOUSE-002** | `FR`     | `Implemented (v0.1.0)` | `cohab-hackathon-ui/src/app/api/pantry/members/[id]/route.ts`, `src/app/(pantry)/pantry/page.tsx`, `src/components/account-preferences-client.tsx` | Home/Away toggle & dietary updates persisted to Postgres and reflected live in `/batch` splits                                 |
 | **FR-HOUSE-003** | `FR`     | `Implemented (v0.2.0)` | `cohab-hackathon-ui/src/app/api/pantry/{houses,join}/route.ts`, `src/app/(pantry)/join/[code]/page.tsx`, `src/components/account-preferences-client.tsx` | Multi-house creation, `/join/[code]` onboarding, and house switching implemented & built (`29` routes green)                   |
-| **FR-HOUSE-004** | `FR`     | `Implemented (v0.2.0)` | `cohab-hackathon-ui/src/components/pantry-provider.tsx` (12s visible-tab polling, focus refresh, `localStorage` fallback)                          | Immediate seed hydration + 12s visible-tab sync + `cohabs_pantry_state_v2` offline fallback verified                           |
+| **FR-HOUSE-004** | `FR`     | `Implemented (v0.3.0)` | `cohab-hackathon-ui/src/app/(pantry)/layout.tsx` (`PantryAuthGate`), `src/components/pantry-provider.tsx` (12s visible-tab polling, `401` guard) | Server-authenticated `initialUser` hydration + 12s visible-tab sync + clean `/login` redirect on `401`                         |
 | **FR-PANTRY-001**| `FR`     | `Implemented (v0.1.0)` | `cohab-hackathon-ui/src/app/(pantry)/pantry/page.tsx`, `src/components/app-shell.tsx`                                                              | Categorized pantry (`Kitchen Basics`, `Coffee & Drinks`, `Cleaning & Home`, `Fresh Shared`) verified on `390x844` mobile       |
 | **FR-PANTRY-002**| `FR`     | `Implemented (v0.1.0)` | `cohab-hackathon-ui/src/app/(pantry)/catalog/page.tsx`, `src/app/api/pantry/batch/route.ts`, `src/app/api/pantry/batch/[id]/route.ts`              | Search, category & dietary filtering, and `all_home`/`opt_in` batch queuing verified live `200` and E2E                        |
 | **FR-PANTRY-003**| `FR`     | `Implemented (v0.2.0)` | `cohab-hackathon-ui/src/app/api/pantry/products/route.ts`, `src/app/(pantry)/catalog/page.tsx`, `src/app/api/pantry/batch/[id]/route.ts`           | Custom product creation (`source: "custom"`) and recurring weekly staple toggle (`is_recurring`) implemented and tested         |
@@ -53,7 +54,7 @@ Every requirement below satisfies its acceptance criteria cleanly and is verifie
 | **FR-SCRAPE-001**| `FR`     | `Implemented (v0.2.0)` | `cohab-hackathon-scriper/src/providers/open-prices.ts`, `src/normalizer.ts`, `src/offline-fixture.ts`                                              | `normalizer.test.ts` (`4/4`) passes; Open Prices Belgium Delhaize query verified with fixture fallback support                 |
 | **FR-SCRAPE-002**| `FR`     | `Implemented (v0.2.0)` | `cohab-hackathon-scriper/src/index.ts`, `src/db-writer.ts` (`ON CONFLICT (external_code)` + `scrape_runs`)                                         | `./run.sh scrape -- --store delhaize --limit 6` upserted 6 Delhaize items into Postgres and logged `scrape_runs`               |
 | **NFR-SEC-001**  | `NFR`    | `Implemented (v0.1.0)` | `cohab-hackathon-ui/src/lib/password.ts` (`scrypt`), `src/lib/session.ts` (`sha256` token hash, HTTP-only cookie)                                  | Auth flows store hashed passwords/tokens cleanly and honor `COOKIE_SECURE`                                                     |
-| **NFR-SEC-002**  | `NFR`    | `Implemented (v0.2.0)` | `cohab-hackathon-ui/src/proxy.ts`, `src/lib/auth.ts` (`requireUser`, `requireRole`), `src/lib/admin-api.ts`, `src/lib/pantry-store.ts`             | `GET /api/admin/users` (`401` anon, `403` member), `GET /admin` (`307` anon, redirect member) verified                         |
+| **NFR-SEC-002**  | `NFR`    | `Implemented (v0.3.0)` | `cohab-hackathon-ui/src/proxy.ts`, `src/lib/auth.ts` (`requireAuth`, `requireRole`), `src/app/api/pantry/route.ts`, `src/lib/remembered-accounts.ts` | `GET /pantry` (`307`), `GET /api/pantry` (`401`), `GET /api/admin/users` (`401`/`403`) verified + `6/6` `remembered-accounts.test.ts` |
 | **NFR-SEC-003**  | `NFR`    | `Implemented (v0.2.0)` | `cohab-hackathon-ui/src/lib/{pantry-validation,validation}.ts`, `cohab-hackathon-scriper/src/index.ts`, `drizzle` queries                          | All UI API mutations Zod-validated; parameterized Drizzle/pg queries throughout; zero secrets in repos                         |
 | **NFR-SEC-004**  | `NFR`    | `Implemented (v0.2.0)` | `cohab-hackathon-ui/src/lib/auth-service.ts`, `src/app/api/admin/users/route.ts`                                                                   | Only `orlinzer@gmail.com` auto-bootstraps `admin`; owner demotion rejected in API & UI                                         |
 | **NFR-ACC-001**  | `NFR`    | `Implemented (v0.2.0)` | `cohab-hackathon-ui/src/lib/split.ts` (`distributeCents`), `src/lib/split.test.ts`                                                                 | `11/11` unit tests pass confirming `sum(member.totalEur) === grandTotal` with zero `±€0.01` rounding drift                     |
@@ -68,14 +69,14 @@ Every requirement below satisfies its acceptance criteria cleanly and is verifie
 | **ARC-003**      | `ARC`    | `Implemented (v0.1.0)` | `cohab-hackathon-ui/src/lib/split.ts` (`import type` only), `src/lib/split.test.ts`                                                                | Executes natively via `node --experimental-strip-types --test src/lib/split.test.ts` (`11/11` passing)                        |
 | **ARC-004**      | `ARC`    | `Implemented (v0.2.0)` | `cohab-hackathon-ui/src/proxy.ts`, `src/lib/{auth,auth-service,admin-api}.ts`, `src/app/admin/page.tsx`                                            | Server-enforced route & API protection verified (`401`/`403`/`307`) with `middleware.ts` absent                                |
 | **ARC-005**      | `ARC`    | `Implemented (v0.2.0)` | `cohab-hackathon-ui/src/db/schema.ts` (`houses`, `products`, `house_members`, `batch_items`, `batch_orders`)                                       | Multi-house relations migrated via `0002_remarkable_meggan.sql` and tested in `integration.test.ts` (`2/2` passing)          |
-| **ARC-006**      | `ARC`    | `Implemented (v0.2.0)` | `cohab-hackathon-ui/src/components/pantry-provider.tsx`, `src/components/persona-switcher.tsx`                                                       | `cohabs_active_member_id` & `cohabs_active_house_id` isolated per device while batch items sync via Postgres                   |
+| **ARC-006**      | `ARC`    | `Implemented (v0.3.0)` | `cohab-hackathon-ui/src/lib/pantry-store.ts` (`ensureUserLinkedMember`), `src/lib/remembered-accounts.ts`, `src/components/{pantry-provider,login-form}.tsx` | Verified server-resolved `currentMemberId` + credential-free `cohabs_remembered_accounts_v1` in `remembered-accounts.test.ts` & E2E |
 | **ARC-007**      | `ARC`    | `Implemented (v0.2.0)` | `docker-compose.yml` (`profiles: ["scraper"]`), `cohab-hackathon-ui/{.do/app.yaml,Dockerfile,.github/workflows/deploy.yml}`                        | Local Compose validates cleanly; DigitalOcean deploys directly from `orlinzer/cohab-hackathon-ui` `main` (`48738576965`)       |
 | **TEC-001**      | `TEC`    | `Implemented (v0.2.0)` | `VERSION.txt`, `run.sh`, `scripts/{help,version,version-update,start,stop,restart,build,migrate,scrape,test,validate-sh}.sh`                       | `./run.sh validate-sh` & `./run.sh test` pass locally and in Workspace CI (`48739104964`)                                      |
-| **TEC-002**      | `TEC`    | `Implemented (v0.2.0)` | `docker-compose.yml`, `cohab-hackathon-ui/Dockerfile`, `cohab-hackathon-scriper/Dockerfile`                                                        | `docker compose config` passes in CI; `./run.sh start` verified healthy with full browser E2E                                  |
+| **TEC-002**      | `TEC`    | `Implemented (v0.3.0)` | `docker-compose.yml` (`DEMO_MODE="false"`), `cohab-hackathon-ui/Dockerfile`, `cohab-hackathon-scriper/Dockerfile`                                  | `docker compose config` passes in CI; `./run.sh start` verified healthy with full `11`-step `390x844` auth E2E                 |
 | **TEC-003**      | `TEC`    | `Implemented (v0.2.0)` | `docs/SEED_CATALOG.json`, `cohab-hackathon-ui/data/SEED_CATALOG.json`, `cohab-hackathon-ui/public/images/products/{p1..p12.jpg,fallback.svg}`       | Live `GET /images/products/p1.jpg` -> `200`; `GET /api/pantry` returns `12` products referencing `p*.jpg`                      |
 | **TEC-004**      | `TEC`    | `Implemented (v0.2.0)` | `cohab-hackathon-ui/drizzle/0000..0002_*.sql`, `cohab-hackathon-ui/scripts/migrate.mjs`                                                            | Applied cleanly in CI Postgres (`48738576965`) and DigitalOcean App Platform `pre_deploy` against Managed Dev DB               |
 | **TEC-005**      | `TEC`    | `Implemented (v0.2.0)` | `cohab-hackathon-scriper/src/{providers/open-prices,normalizer,offline-fixture,db-writer,index,types}.ts`, `Dockerfile`                            | Verified `npm run verify` (`4/4` tests) locally & in `Scraper CI` (`48737558151`) plus live Delhaize Postgres upsert           |
-| **TEC-006**      | `TEC`    | `Implemented (v0.2.0)` | `cohab-hackathon-ui/src/lib/{split,integration}.test.ts`, `cohab-hackathon-scriper/src/normalizer.test.ts`, `package.json` `verify` scripts        | `./run.sh test` (`11/11` UI unit, `4/4` scraper unit, `tsc`, `eslint`, `next build`) & `integration.test.ts` (`2/2`) pass      |
+| **TEC-006**      | `TEC`    | `Implemented (v0.2.0)` | `cohab-hackathon-ui/src/lib/{split,remembered-accounts,integration}.test.ts`, `cohab-hackathon-scriper/src/normalizer.test.ts`, `package.json` `verify` | `./run.sh test` (`17/17` UI unit, `4/4` scraper unit, `tsc`, `eslint`, `next build`) & `integration.test.ts` (`2/2`) pass      |
 | **TEC-007**      | `TEC`    | `Implemented (v0.2.0)` | `.github/workflows/ci.yml`, `cohab-hackathon-ui/.github/workflows/deploy.yml`, `cohab-hackathon-ui/.do/app.yaml`, `cohab-hackathon-scriper/.github/workflows/ci.yml` | Runs [`48739104964`](https://github.com/orlinzer/cohabs-hackathon/actions/runs/48739104964), [`48738576965`](https://github.com/orlinzer/cohab-hackathon-ui/actions/runs/48738576965), [`48737558151`](https://github.com/orlinzer/cohab-hackathon-scriper/actions/runs/48737558151) all green |
 | **TEC-008**      | `TEC`    | `Implemented (v0.2.0)` | `README.md`, `AGENTS.md`, `CLAUDE.md`, `.github/copilot-instructions.md`, `.agents/rules/*`, submodule `AGENTS.md`, `docs/{plans,requirements,design,adr,workflow,usage}/*` | Complete ISO/IEC/IEEE 29148 plan, requirements, design, SDLC/git-branching, ADR & verification logs (`55` IDs, `0` broken links) |
 
@@ -83,13 +84,13 @@ Every requirement below satisfies its acceptance criteria cleanly and is verifie
 
 ## 2. Partially Implemented Foundations (`0` IDs)
 
-All `47` implementation requirements are **`Implemented`** at `v0.2.0` (`0` partial items remain).
+All `47` implementation requirements are **`Implemented`** at `v0.3.0` (`0` partial items remain).
 
 ---
 
 ## 3. Planned Requirements (`0` IDs)
 
-All planned scope through `v0.2.0` is **`Implemented`** across the parent workspace and both submodules (`0` open items remain).
+All planned scope through `v0.3.0` is **`Implemented`** across the parent workspace and both submodules (`0` open items remain).
 
 ---
 

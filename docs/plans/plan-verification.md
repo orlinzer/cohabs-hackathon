@@ -1,0 +1,29 @@
+# Plan Verification — Cohabs Pantry
+
+This document records **Plan-Level Verification** results for [docs/plans/README.md](./README.md) against [PRD.md](../PRD.md), [DATA_MODEL.md](../DATA_MODEL.md), [workflow/sdlc.md](../workflow/sdlc.md), [requirements/README.md](../requirements/README.md), and [design/README.md](../design/README.md).
+
+---
+
+## 1. Verification Summary Scorecard
+
+| Plan Check Dimension                         | Status        | Verified Result                                                                                                                                                           |
+| -------------------------------------------- | ------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| **Goal <-> Scope <-> Constraints Alignment** | `Pass (100%)` | Mobile-first `390px` Coliving Pantry, owner-protected Admin Console, on-demand scraper isolation, and 3-repo submodule boundaries align with zero contradictions.          |
+| **Milestone Dependency Soundness**           | `Pass (100%)` | `v0.1.0` (MVP) -> `v0.2.0` (Submodules, Cloud, Admin, Scraper, SDLC Docs) -> `v0.3.0` (Future Agile increments) preserve strict backward compatibility and clean gates.   |
+| **Submodule & Cloud Deployment Realism**     | `Pass (100%)` | DigitalOcean App Platform deploys directly from `cohab-hackathon-ui` `main` while local `dev` integration keeps `main` clean until explicit release promotion.            |
+| **SDLC Change-Control Log Integrity**        | `Pass (100%)` | Every feature or bugfix checks and logs Planning impact here before moving to Requirements (`requirements-verification.md`) and Design (`design-verification.md`).         |
+
+---
+
+## 2. Baseline Plan Checks
+
+- **Domain & Demo Alignment:** Planning scope covers all 4 core screens (`/pantry`, `/catalog`, `/batch`, `/account`), Demo Persona Switcher, `/join/[code]`, `/admin` RBAC, and `cohab-hackathon-scriper` without violating [PRD.md](../PRD.md) core constraints.
+- **No Unapproved Cloud Cost Drift:** Uses existing single DigitalOcean App Platform service (`cohabs-hackathon`) + Managed Dev DB, plus `$0` local Docker Compose (`./run.sh start`) and Open Prices Belgium public retail pricing + offline fixture.
+
+---
+
+## 3. Verification Change Log
+
+| Date       | Branch / Change | Plan Conflict Check Result | Actions Taken |
+| ---------- | --------------- | -------------------------- | ------------- |
+| 2026-12-11 | `feature/sdlc-workflow-and-verification-docs` | `Pass (0 conflicts)` — Enforcing the cumulative 11-step SDLC workflow (`Plan -> Requirements -> Design -> Implementation -> Tests -> Merge`) formalizes Milestone `v0.2.0` constraints cleanly with zero conflict against MVP goals, cloud CI, or submodule independence. | Added [docs/plans/README.md](./README.md) and initialized this [plan-verification.md](./plan-verification.md) scorecard & change log. |

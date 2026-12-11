@@ -40,9 +40,14 @@ git checkout -b feature/my-short-feature-name   # or bugfix/my-short-fix-name
 
 > **Tip for multi-submodule changes:** If your change modifies code in `cohab-hackathon-ui` or `cohab-hackathon-scriper`, create the matching `feature/<name>` or `bugfix/<name>` branch from `dev` inside that submodule first, then also branch `cohabs-hackathon` from `dev` so the parent workspace pins the updated submodule commit on `dev`.
 
-### 2. Verify Before Merging
+### 2. Complete SDLC Conflict Checks & Verify Before Merging
 
-Run verification gates from the parent workspace root (and inside the touched submodule when applicable):
+Before writing application code or merging back into `dev`, execute the full cumulative [11-Step SDLC Workflow](./sdlc.md):
+
+1. Check/update **Plan** ([docs/plans/README.md](../plans/README.md)) and log in [plan-verification.md](../plans/plan-verification.md).
+2. Check/update **Requirements** (`docs/requirements/*`) and log in [requirements-verification.md](../requirements/requirements-verification.md).
+3. Check/update **Design** (`docs/design/*`, `docs/adr/*`) and log in [design-verification.md](../design/design-verification.md).
+4. Implement changes, add/update tests, run verification gates from the parent workspace root, confirm zero contradictions with old requirements, and log results in [implementation-verification.md](../design/implementation-verification.md):
 
 ```sh
 ./run.sh validate-sh

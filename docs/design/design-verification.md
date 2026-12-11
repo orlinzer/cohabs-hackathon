@@ -1,0 +1,87 @@
+# Design Verification — Cohabs Pantry
+
+This document records the **Design Verification** audit for **Cohabs Pantry — Maison Louise (`cohabs-hackathon`)**, verifying [`docs/design/`](./README.md) and [`docs/adr/`](../adr/README.md) against [`docs/requirements/`](../requirements/README.md) (`55` requirements: `8 STK`, `47` implementation IDs), [`docs/plans/`](../plans/README.md), and [`docs/workflow/sdlc.md`](../workflow/sdlc.md).
+
+---
+
+## 1. Verification Summary Scorecard
+
+| Design Audit Dimension                     | Status            | Verified Result                                                                                                                                                 |
+| ------------------------------------------ | ----------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| **Implementation Requirements Coverage**   | `Pass (100%)`     | `47 / 47` implementation requirements (`21 FR`, `11 NFR`, `7 ARC`, `8 TEC`) explicitly mapped to covering Design & ADR specifications (`0` uncovered, `0` unknown). |
+| **Stakeholder Need Coverage (Transitive)** | `Pass (100%)`     | `8 / 8` stakeholder needs (`STK-001`–`STK-008`) covered end-to-end across Architecture, Data/Storage, API/Integrations, ADRs, and Workflow specs (`0` orphaned). |
+| **Design Completeness (Zero Undecided)**   | `Pass (100%)`     | All Next.js 16 `cacheComponents` & `proxy.ts` rules, Drizzle schema/migrations, DigitalOcean Dev DB workarounds, owner RBAC, and scraper contracts locked.       |
+| **Cross-Suite & SDLC Consistency**         | `Pass (100%)`     | Consistent across [Planning](../plans/README.md), [Requirements](../requirements/README.md), `ADR-001`–`003`, `./run.sh`, and submodule boundaries.              |
+
+---
+
+## 2. Implementation-Readiness Audit
+
+| Engineering Area             | Locked Concrete Decisions Verified                                                                                                                               | Authoritative Spec |
+| ---------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------- | ------------------ |
+| **System & Submodule Split** | 3-repo topology (`cohabs-hackathon`, `cohab-hackathon-ui`, `cohab-hackathon-scriper`), Next.js 16 `cacheComponents: true` + `src/proxy.ts`, 12s visible-tab sync | [system-architecture.md](./system-architecture.md), [ADR-001](../adr/ADR-001-submodule-architecture.md) |
+| **Data, Schema & Splitting** | 8 Postgres tables (`users`, `sessions`, `houses`, `products`, `scrape_runs`, `house_members`, `batch_items`, `batch_orders`), 3 Drizzle SQL migrations, `distributeCents` | [data-and-storage.md](./data-and-storage.md) |
+| **APIs, RBAC & Scraper**     | `/api/health`, `/api/pantry/*` (`DEMO_MODE`), `/api/admin/*` + `INITIAL_ADMIN_EMAIL` (`orlinzer@gmail.com`), Open Prices Belgium + `offline-fixture.ts`          | [api-and-integrations.md](./api-and-integrations.md), [ADR-002](../adr/ADR-002-scraper-and-catalog-sync.md), [ADR-003](../adr/ADR-003-admin-rbac-and-demo-mode.md) |
+| **SDLC & Automation CLI**    | POSIX `./run.sh` + `scripts/*.sh`, Docker Compose profiles, cumulative 11-step workflow, `dev -> feature/* | bugfix/* -> dev -> main` (deploy only)             | [sdlc.md](../workflow/sdlc.md), [git-branching.md](../workflow/git-branching.md), [scripts-convention.md](../workflow/scripts-convention.md) |
+
+---
+
+## 3. Bidirectional Requirements-to-Design Coverage (`47 / 47`)
+
+| Requirement ID    | Parent Stakeholder(s)           | Covering Design / ADR Spec(s) | Status |
+| ----------------- | ------------------------------- | ----------------------------- | ------ |
+| `ARC-001`         | `STK-008`                       | [system-architecture.md](./system-architecture.md), [ADR-001](../adr/ADR-001-submodule-architecture.md) | `Covered` |
+| `ARC-002`         | `STK-006`, `STK-008`            | [api-and-integrations.md](./api-and-integrations.md), [ADR-002](../adr/ADR-002-scraper-and-catalog-sync.md) | `Covered` |
+| `ARC-003`         | `STK-004`, `STK-007`            | [system-architecture.md](./system-architecture.md), [data-and-storage.md](./data-and-storage.md) | `Covered` |
+| `ARC-004`         | `STK-001`, `STK-005`, `STK-007` | [system-architecture.md](./system-architecture.md), [ADR-003](../adr/ADR-003-admin-rbac-and-demo-mode.md) | `Covered` |
+| `ARC-005`         | `STK-002`, `STK-003`, `STK-007` | [data-and-storage.md](./data-and-storage.md) | `Covered` |
+| `ARC-006`         | `STK-002`, `STK-007`            | [system-architecture.md](./system-architecture.md) | `Covered` |
+| `ARC-007`         | `STK-007`, `STK-008`            | [system-architecture.md](./system-architecture.md), [ADR-001](../adr/ADR-001-submodule-architecture.md) | `Covered` |
+| `FR-ADMIN-001`    | `STK-005`                       | [api-and-integrations.md](./api-and-integrations.md), [ADR-003](../adr/ADR-003-admin-rbac-and-demo-mode.md) | `Covered` |
+| `FR-ADMIN-002`    | `STK-005`                       | [api-and-integrations.md](./api-and-integrations.md), [data-and-storage.md](./data-and-storage.md) | `Covered` |
+| `FR-ADMIN-003`    | `STK-005`                       | [api-and-integrations.md](./api-and-integrations.md), [data-and-storage.md](./data-and-storage.md) | `Covered` |
+| `FR-AUTH-001`     | `STK-001`                       | [api-and-integrations.md](./api-and-integrations.md), [data-and-storage.md](./data-and-storage.md) | `Covered` |
+| `FR-AUTH-002`     | `STK-001`                       | [api-and-integrations.md](./api-and-integrations.md), [system-architecture.md](./system-architecture.md), [ADR-003](../adr/ADR-003-admin-rbac-and-demo-mode.md) | `Covered` |
+| `FR-AUTH-003`     | `STK-001`, `STK-005`            | [api-and-integrations.md](./api-and-integrations.md), [ADR-003](../adr/ADR-003-admin-rbac-and-demo-mode.md) | `Covered` |
+| `FR-AUTH-004`     | `STK-001`, `STK-005`            | [system-architecture.md](./system-architecture.md), [api-and-integrations.md](./api-and-integrations.md), [ADR-003](../adr/ADR-003-admin-rbac-and-demo-mode.md) | `Covered` |
+| `FR-BATCH-001`    | `STK-004`                       | [data-and-storage.md](./data-and-storage.md) | `Covered` |
+| `FR-BATCH-002`    | `STK-004`                       | [DATA_MODEL.md](../DATA_MODEL.md), [data-and-storage.md](./data-and-storage.md) | `Covered` |
+| `FR-BATCH-003`    | `STK-004`                       | [api-and-integrations.md](./api-and-integrations.md), [data-and-storage.md](./data-and-storage.md) | `Covered` |
+| `FR-BATCH-004`    | `STK-004`                       | [api-and-integrations.md](./api-and-integrations.md), [data-and-storage.md](./data-and-storage.md) | `Covered` |
+| `FR-HOUSE-001`    | `STK-002`                       | [api-and-integrations.md](./api-and-integrations.md), [data-and-storage.md](./data-and-storage.md) | `Covered` |
+| `FR-HOUSE-002`    | `STK-002`                       | [api-and-integrations.md](./api-and-integrations.md), [data-and-storage.md](./data-and-storage.md) | `Covered` |
+| `FR-HOUSE-003`    | `STK-002`                       | [api-and-integrations.md](./api-and-integrations.md), [data-and-storage.md](./data-and-storage.md) | `Covered` |
+| `FR-HOUSE-004`    | `STK-002`                       | [system-architecture.md](./system-architecture.md) | `Covered` |
+| `FR-PANTRY-001`   | `STK-003`                       | [PRD.md](../PRD.md), [api-and-integrations.md](./api-and-integrations.md) | `Covered` |
+| `FR-PANTRY-002`   | `STK-003`                       | [PRD.md](../PRD.md), [api-and-integrations.md](./api-and-integrations.md) | `Covered` |
+| `FR-PANTRY-003`   | `STK-003`                       | [api-and-integrations.md](./api-and-integrations.md), [data-and-storage.md](./data-and-storage.md) | `Covered` |
+| `FR-PANTRY-004`   | `STK-003`                       | [data-and-storage.md](./data-and-storage.md), [PRD.md](../PRD.md) | `Covered` |
+| `FR-SCRAPE-001`   | `STK-006`                       | [api-and-integrations.md](./api-and-integrations.md), [ADR-002](../adr/ADR-002-scraper-and-catalog-sync.md) | `Covered` |
+| `FR-SCRAPE-002`   | `STK-006`                       | [api-and-integrations.md](./api-and-integrations.md), [data-and-storage.md](./data-and-storage.md), [ADR-002](../adr/ADR-002-scraper-and-catalog-sync.md) | `Covered` |
+| `NFR-ACC-001`     | `STK-004`, `STK-007`            | [data-and-storage.md](./data-and-storage.md) | `Covered` |
+| `NFR-PERF-001`    | `STK-007`, `STK-008`            | [system-architecture.md](./system-architecture.md) | `Covered` |
+| `NFR-PERF-002`    | `STK-007`, `STK-008`            | [system-architecture.md](./system-architecture.md), [ADR-002](../adr/ADR-002-scraper-and-catalog-sync.md) | `Covered` |
+| `NFR-REL-001`     | `STK-007`                       | [system-architecture.md](./system-architecture.md), [data-and-storage.md](./data-and-storage.md) | `Covered` |
+| `NFR-REL-002`     | `STK-007`                       | [system-architecture.md](./system-architecture.md), [api-and-integrations.md](./api-and-integrations.md) | `Covered` |
+| `NFR-SEC-001`     | `STK-007`                       | [data-and-storage.md](./data-and-storage.md), [api-and-integrations.md](./api-and-integrations.md) | `Covered` |
+| `NFR-SEC-002`     | `STK-001`, `STK-007`            | [system-architecture.md](./system-architecture.md), [api-and-integrations.md](./api-and-integrations.md), [ADR-003](../adr/ADR-003-admin-rbac-and-demo-mode.md) | `Covered` |
+| `NFR-SEC-003`     | `STK-007`                       | [system-architecture.md](./system-architecture.md), [api-and-integrations.md](./api-and-integrations.md) | `Covered` |
+| `NFR-SEC-004`     | `STK-001`, `STK-005`, `STK-007` | [api-and-integrations.md](./api-and-integrations.md), [ADR-003](../adr/ADR-003-admin-rbac-and-demo-mode.md) | `Covered` |
+| `NFR-UX-001`      | `STK-003`, `STK-007`            | [PRD.md](../PRD.md), [system-architecture.md](./system-architecture.md) | `Covered` |
+| `NFR-UX-002`      | `STK-002`, `STK-007`            | [system-architecture.md](./system-architecture.md) | `Covered` |
+| `TEC-001`         | `STK-008`                       | [scripts-convention.md](../workflow/scripts-convention.md), [system-architecture.md](./system-architecture.md) | `Covered` |
+| `TEC-002`         | `STK-007`, `STK-008`            | [system-architecture.md](./system-architecture.md), [ADR-001](../adr/ADR-001-submodule-architecture.md) | `Covered` |
+| `TEC-003`         | `STK-003`, `STK-008`            | [data-and-storage.md](./data-and-storage.md), [SEED_CATALOG.json](../SEED_CATALOG.json) | `Covered` |
+| `TEC-004`         | `STK-007`, `STK-008`            | [system-architecture.md](./system-architecture.md), [data-and-storage.md](./data-and-storage.md) | `Covered` |
+| `TEC-005`         | `STK-006`, `STK-008`            | [api-and-integrations.md](./api-and-integrations.md), [ADR-002](../adr/ADR-002-scraper-and-catalog-sync.md) | `Covered` |
+| `TEC-006`         | `STK-004`, `STK-006`, `STK-008` | [system-architecture.md](./system-architecture.md), [scripts-convention.md](../workflow/scripts-convention.md) | `Covered` |
+| `TEC-007`         | `STK-007`, `STK-008`            | [system-architecture.md](./system-architecture.md), [ADR-001](../adr/ADR-001-submodule-architecture.md) | `Covered` |
+| `TEC-008`         | `STK-008`                       | [sdlc.md](../workflow/sdlc.md), [git-branching.md](../workflow/git-branching.md), [design-verification.md](./design-verification.md) | `Covered` |
+
+---
+
+## 4. Verification Change Log
+
+| Date       | Branch / Change | Design, Requirements & Plan Conflict Check | Actions Taken |
+| ---------- | --------------- | ------------------------------------------ | ------------- |
+| 2026-12-11 | `feature/sdlc-workflow-and-verification-docs` | `Pass (0 conflicts)` — Checked against [system-architecture.md](./system-architecture.md), [data-and-storage.md](./data-and-storage.md), [api-and-integrations.md](./api-and-integrations.md), `ADR-001`–`003`, `47/47` requirements, and [docs/plans/README.md](../plans/README.md); zero contradictions found. | Created [design-verification.md](./design-verification.md) (`47/47` requirement coverage) and [implementation-verification.md](./implementation-verification.md); updated [docs/design/README.md](./README.md). |

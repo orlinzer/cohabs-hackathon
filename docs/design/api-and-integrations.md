@@ -10,9 +10,11 @@ With `DEMO_MODE=false` (default), all `/api/community/*` read/write endpoints re
 | `GET /api/community?houseId=...` | Authenticated (`401` if anon) | Auto-seeds Brussels community houses/members/sparks if empty, auto-links `house_members.user_id`, and returns `{ house, houses, members, sparks, participants, messages, demoMode, currentUser, currentMemberId, health }` |
 | `POST /api/community/match` | Authenticated | Runs `generateProactiveSparks` for the active city/house or a target resident and persists new non-duplicate Sparks |
 | `POST /api/community/sparks` | Authenticated | Creates a custom or 2-person buddy Spark and automatically joins the creator |
-| `POST /api/community/sparks/[id]/respond` | Authenticated | Records `join`, `pass`, or `leave` and updates Spark status to `confirmed` when `joined >= minParticipants` |
+| `POST /api/community/sparks/[id]/respond` | Authenticated | Records `join`, `pass`, `leave`, `lock_in`, or `tentative` and updates Spark status to `confirmed` when `joined >= minParticipants` |
+| `POST /api/community/sparks/[id]/finalize` | Authenticated | Locks a group-finalized `finalizedPlan` in chat and posts a confirmation message |
+| `POST /api/community/sparks/[id]/dinner-kit` | Authenticated | Enables/disables a Cohabs HelloFresh Dinner Kit, toggles `bring_items` vs `cohabs_box`, or claims/unclaims an ingredient item |
 | `POST /api/community/sparks/[id]/messages` | Authenticated | Posts a group icebreaker chat message to `spark_messages` |
-| `PATCH /api/community/members/[id]` | Authenticated | Updates `interests`, `wantToTry`, `availability`, `groupSizePref`, `openToCrossHouse`, `isAwayThisWeek`, `job`, or `bio` |
+| `PATCH /api/community/members/[id]` | Authenticated | Updates `interests`, `wantToTry`, `availability`, `groupSizePref`, `openToCrossHouse`, `isAwayThisWeek`, `optedInThisWeekend`, `weekendNote`, `socialScope`, `job`, or `bio` |
 | `POST /api/community/kudos` | Authenticated | Awards `+1` House Hero kudos point (`hero_points`) to a fellow resident |
 | `POST /api/community/join` | Authenticated | Joins a Cohabs house via `inviteCode` with optional initial interests & availability |
 | `POST /api/community/reset` | Admin (`403` for members) | Resets houses, members, sparks, participants, and messages back to `SEED_COMMUNITY.json` |

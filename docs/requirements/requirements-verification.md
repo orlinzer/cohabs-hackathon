@@ -79,3 +79,11 @@ Every `FR-*` and `NFR-*` row is stated unambiguously with concrete pass/fail ver
 ## Sign-Off Status
 
 **Requirements Approved & Verified (`100%` Coverage at `v0.2.0`):** All 5 verification dimensions pass at `100%` with zero open conflicts, zero duplicate IDs, zero taxonomy drift, and complete bidirectional traceability across all `55` requirements (`8 STK`, `47 / 47` Implemented across `cohab-hackathon-ui`, `cohab-hackathon-scriper`, and `cohabs-hackathon`), verified locally and live in DigitalOcean App Platform at `https://cohabs-hackathon-2dp2h.ondigitalocean.app`.
+
+---
+
+## Verification Change Log
+
+| Date       | Branch / Change | Requirements & Plan Conflict Check | Actions Taken |
+| ---------- | --------------- | ---------------------------------- | ------------- |
+| 2026-12-11 | `feature/sdlc-workflow-and-verification-docs` | `Pass (0 conflicts)` — Checked against `STK-001`–`STK-008`, `FR-*`, `NFR-*`, `ARC-*`, `TEC-*`, and [docs/plans/README.md](../plans/README.md); expanding `TEC-008` to require the cumulative SDLC + verification-log workflow aligns with `STK-008` without altering any existing acceptance criteria. | Updated `TEC-008` in [architectural-technical-requirements.md](./architectural-technical-requirements.md) and [implementation-status.md](./implementation-status.md); re-verified all `55` IDs and `8/8` `STK-*` counts (`0` broken links). |

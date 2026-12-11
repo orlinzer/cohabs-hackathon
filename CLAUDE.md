@@ -1,11 +1,19 @@
 # Claude Code Instructions — `cohabs-hackathon`
 
-Read [AGENTS.md](./AGENTS.md) and [docs/workflow/git-branching.md](./docs/workflow/git-branching.md) before modifying code in this repository or its submodules (`cohab-hackathon-ui`, `cohab-hackathon-scriper`).
+Read [AGENTS.md](./AGENTS.md), [docs/workflow/sdlc.md](./docs/workflow/sdlc.md), and [docs/workflow/git-branching.md](./docs/workflow/git-branching.md) before implementing **anything** in this repository or its submodules (`cohab-hackathon-ui`, `cohab-hackathon-scriper`).
 
-## Mandatory Git Branching Rule
-- **Always branch from `dev` to `feature/<short-name>` or `bugfix/<short-name>`** for every feature or bugfix.
-- Never commit feature or bugfix work directly onto `main` or `dev`.
-- Once verified (`./run.sh validate-sh` and `./run.sh test`), **merge the branch back into `dev`** and push `origin dev`.
-- **Only merge `dev` into `main` when deployment is needed** (pushing `cohab-hackathon-ui` `main` triggers DigitalOcean App Platform deploy).
+## Mandatory 11-Step Cumulative SDLC & Branching Workflow
+Modeled on `linzer-examples-ffapp`, execute these steps in exact order on every feature or bugfix:
+1. Checkout a new branch from `dev`: `feature/<short-name>` or `bugfix/<short-name>` (never work directly on `main` or `dev`).
+2. Check for conflicts against the Plan ([docs/plans/README.md](./docs/plans/README.md)); resolve or ask clarifying questions if needed.
+3. Update [docs/plans/README.md](./docs/plans/README.md) if needed and log in [docs/plans/plan-verification.md](./docs/plans/plan-verification.md).
+4. Check for conflicts against Requirements (`docs/requirements/*`) and the Plan; resolve or ask questions if needed.
+5. Update affected Requirements + `implementation-status.md` if needed and log in [docs/requirements/requirements-verification.md](./docs/requirements/requirements-verification.md).
+6. Check for conflicts against Design (`docs/design/*`, `docs/adr/*`), Requirements, and Plan; resolve or ask questions if needed.
+7. Update Design/ADRs if needed and log in [docs/design/design-verification.md](./docs/design/design-verification.md).
+8. Update the implementation to satisfy the updated Requirements and Design.
+9. Update/add tests for the new/fixed requirements and run `./run.sh validate-sh` + `./run.sh test`.
+10. Verify the implementation fulfills all new requirements without contradicting any old requirements; log observed checks in [docs/design/implementation-verification.md](./docs/design/implementation-verification.md).
+11. Merge back into `dev` and push `origin dev` (merge `dev` -> `main` **only if deployment is needed**).
 
 See [AGENTS.md](./AGENTS.md) for all Next.js 16, DigitalOcean Dev DB, owner RBAC, and verification invariants.

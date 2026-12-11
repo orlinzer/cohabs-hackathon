@@ -29,6 +29,8 @@ This document identifies every user persona and stakeholder group for **Cohabs P
 | **STK-006** | P4, P5         | Operators need an on-demand local Belgian supermarket scraper (`cohab-hackathon-scriper`) that refreshes EUR retail products and logs audit runs into Postgres without exposing external scraping APIs in the web UI.                 | `Should` |
 | **STK-007** | P1, P2, P4, P6 | All stakeholders need Zod-validated APIs, secure session cookies, Next.js 16 `cacheComponents` & `proxy.ts` safety, DigitalOcean Dev DB migration compatibility, offline `localStorage` fallback, and strict 390px mobile UX.       | `Must`   |
 | **STK-008** | P6             | Developers and AI agents need cleanly separated UI and Scraper git submodules, unified POSIX `./run.sh` scripts, automated unit/Postgres integration/CI pipelines, and structured requirements/design/ADR documentation.              | `Must`   |
+| **STK-009** | P1, P2, P3     | Coliving residents across Cohabs Brussels houses need proactive small-group activity matching based on interests, "want to try" goals, and weekly availability — forming confirmed micro-events at quorum with zero manual event organizing, icebreaker chat, calendar `.ics` export, and House Hero kudos. | `Must`   |
+| **STK-010** | P4             | Cohabs Community Managers and Ops admins need a live **Ops Health & Retention Radar** in `/admin` tracking per-house engagement, isolated residents with 0 joined sparks, 1-click auto-spark matchmaking, cross-house connection rate, CM hours saved, and estimated renewal retention EUR impact. | `Must`   |
 
 ---
 

@@ -1,22 +1,24 @@
 # API & Integrations
 
-## 1. Public & Pantry Endpoints (`cohab-hackathon-ui`)
+## 1. Community Matching Endpoints (`cohab-hackathon-ui`)
 
-With `DEMO_MODE=false` (default), all Pantry read/write endpoints require an authenticated session (`401 Unauthorized` when missing), and `POST /api/pantry/reset` requires an `admin` role (`403 Forbidden` for members). Setting `DEMO_MODE=true` explicitly re-enables open demo access only for isolated local staging if needed.
+With `DEMO_MODE=false` (default), all `/api/community/*` read/write endpoints require an authenticated session (`401 Unauthorized` when missing), and `POST /api/community/reset` + `/api/admin/*` require an `admin` role (`403 Forbidden` for members).
 
 | Method & Path | Access | Description |
 | --- | --- | --- |
 | `GET /api/health` | Public | Runs `SELECT 1` against Postgres (`200` connected / `503` disconnected) |
-| `GET /api/pantry?houseId=...` | Authenticated (`401` if anon) | Auto-seeds if empty, auto-links/creates `house_members.user_id` for the signed-in user, and returns `{ house, houses, catalog, members, batch, latestOrder, recentOrders, demoMode, currentUser, currentMemberId }` |
-| `PATCH /api/pantry/members/[id]` | Authenticated | Toggles `isAwayThisWeek` or updates `dietary` |
-| `POST /api/pantry/batch` | Authenticated | Adds or increments a batch item |
-| `PATCH /api/pantry/batch/[id]` | Authenticated | Updates `quantity`, `status`, `splitMode`, `optedInMemberIds`, or `isRecurring` |
-| `DELETE /api/pantry/batch/[id]` | Authenticated | Removes a batch item |
-| `POST /api/pantry/products` | Authenticated | Creates a custom house catalog item (`source: "custom"`) |
-| `POST /api/pantry/houses` | Authenticated | Creates a new Cohabs house with unique `inviteCode` |
-| `POST /api/pantry/join` | Authenticated | Joins an existing house by `inviteCode` |
-| `POST /api/pantry/orders` | Authenticated | Creates a `batch_orders` snapshot with reference code & summary text |
-| `POST /api/pantry/reset` | Admin (`403` for members) | Resets houses, members, batch, orders, and custom products back to `SEED_CATALOG.json` |
+| `GET /api/community?houseId=...` | Authenticated (`401` if anon) | Auto-seeds Brussels community houses/members/sparks if empty, auto-links `house_members.user_id`, and returns `{ house, houses, members, sparks, participants, messages, demoMode, currentUser, currentMemberId, health }` |
+| `POST /api/community/match` | Authenticated | Runs `generateProactiveSparks` for the active city/house or a target resident and persists new non-duplicate Sparks |
+| `POST /api/community/sparks` | Authenticated | Creates a custom or 2-person buddy Spark and automatically joins the creator |
+| `POST /api/community/sparks/[id]/respond` | Authenticated | Records `join`, `pass`, or `leave` and updates Spark status to `confirmed` when `joined >= minParticipants` |
+| `POST /api/community/sparks/[id]/messages` | Authenticated | Posts a group icebreaker chat message to `spark_messages` |
+| `PATCH /api/community/members/[id]` | Authenticated | Updates `interests`, `wantToTry`, `availability`, `groupSizePref`, `openToCrossHouse`, `isAwayThisWeek`, `job`, or `bio` |
+| `POST /api/community/kudos` | Authenticated | Awards `+1` House Hero kudos point (`hero_points`) to a fellow resident |
+| `POST /api/community/join` | Authenticated | Joins a Cohabs house via `inviteCode` with optional initial interests & availability |
+| `POST /api/community/reset` | Admin (`403` for members) | Resets houses, members, sparks, participants, and messages back to `SEED_COMMUNITY.json` |
+| `GET/POST/DELETE /api/admin/community` | Admin only | Inspects Ops Health & Retention Radar metrics, triggers city-wide or isolated-resident Auto-Spark matching, and cancels/moderates Sparks |
+
+*(Legacy `/api/pantry/*` endpoints remain available for backward compatibility.)*
 
 ## 2. Auth & Strict Admin RBAC Endpoints
 

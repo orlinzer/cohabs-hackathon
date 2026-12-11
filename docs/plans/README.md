@@ -15,11 +15,11 @@ This directory contains the **Planning** baseline for **Cohabs Pantry — Maison
 
 ## 1. Project Goal & Scope
 
-- **Goal:** Deliver a polished, mobile-first (`390px`) weekly shared staples, batch replenishment, cent-exact EUR cost-splitting, owner-protected Admin Console, and on-demand Belgian supermarket price scraper demo for **Cohabs Maison Louise (Ixelles, Brussels)**.
+- **Goal:** Deliver a polished, mobile-first (`390px`) **Cohabs Spark** community activity matching & retention platform (evolved from the Cohabs Pantry foundation) for **Cohabs Brussels houses (`Flagey 10`, `Chatelain 50`, `Ambiorix 37`, `Parvis 16`)**, matching residents proactively by interests, "want to try" skills, and weekly availability without manual event organizing — while preserving credentialed authentication, multi-house `/join/[code]` onboarding, owner-protected Admin Console (`/admin` Ops Health & Retention Radar), CI/CD, and backward-safe Postgres tables.
 - **Three-Repo Scope:**
   1. `cohabs-hackathon` (Parent Workspace): Shared specs (`docs/`), `./run.sh` + `scripts/*.sh` POSIX automation, `docker-compose.yml`, and root CI.
-  2. `cohab-hackathon-ui` (UI Submodule): Next.js 16 App Router UI, API route handlers, Drizzle schema/migrations, 12 studio product images (`p1.jpg`–`p12.jpg`) + fallback, and DigitalOcean App Platform CI/CD.
-  3. `cohab-hackathon-scriper` (Scraper Submodule): On-demand local Belgian supermarket CLI (`Delhaize`, `Colruyt`, `Carrefour Market` via Open Prices Belgium + offline fixture) writing into PostgreSQL `products` and `scrape_runs`.
+  2. `cohab-hackathon-ui` (UI Submodule): Next.js 16 App Router UI (`/matches`, `/explore`, `/my-sparks`, `/account`, `/join/[code]`, `/admin`), `/api/community/*` & `/api/admin/community` API route handlers, Drizzle schema/migrations (`0003_community_matching.sql`), pure matching engine (`src/lib/matcher.ts`), and DigitalOcean App Platform CI/CD.
+  3. `cohab-hackathon-scriper` (Scraper Submodule): Preserved on-demand Belgian supermarket CLI (`Delhaize`, `Colruyt`, `Carrefour Market`) writing into legacy `products` and `scrape_runs` tables so existing submodule contracts and CI stay green.
 
 ---
 
@@ -30,6 +30,7 @@ This directory contains the **Planning** baseline for **Cohabs Pantry — Maison
 | **`v0.1.0` — Hackathon MVP** | Initial auth (`/login`, `/signup`, `/dashboard`, `/account`), Demo Persona Switcher, `/pantry`, `/catalog`, `/batch` (`split.ts`), `localStorage` fallback, initial Drizzle Postgres schema | `Complete` |
 | **`v0.2.0` — Multi-Submodule Cloud, Admin & Scraper Release** | Split into UI & Scraper submodules, owner-bootstrapped `/admin` console (`orlinzer@gmail.com`), multi-house `/join/[code]`, 12s live sync, cent-exact `distributeCents`, custom items & recurring staples, Order History, WhatsApp/Payconiq/Tricount export, 12 product photos, DigitalOcean Cloud App, ISO/IEC/IEEE 29148 requirements & cumulative SDLC workflow | `Complete` |
 | **`v0.3.0` — Real-World Credentialed Auth & Remembered Accounts** | Replaced passwordless Demo Persona Switcher with required sign-up/sign-in (`DEMO_MODE=false`), signed-in Sign Out / Switch User flows, device-remembered accounts on `/login` (`email` + `name` only) with inline Forget controls, auto-linked `house_members.user_id`, and strict `/admin` User Management RBAC | `Complete & Verified` |
+| **`v0.4.0` — Cohabs Spark Community Matching & Ops Retention Radar** | Pivoted primary product flow from weekly grocery batch splitting to proactive micro-group community activity matching (`/matches`, `/explore`, `/my-sparks`, `/account`) with pure `matcher.ts` scoring & quorum confirmation, icebreaker chat, House Hero kudos, live pitch QR join, `/admin` Ops Health & Retention Radar, and additive zero-drop migration `0003_community_matching.sql` while preserving auth, house management, CI/CD, and legacy DB tables | `Complete & Verified` |
 
 ---
 

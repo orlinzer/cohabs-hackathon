@@ -31,6 +31,7 @@ This document identifies every user persona and stakeholder group for **Cohabs P
 | **STK-008** | P6             | Developers and AI agents need cleanly separated UI and Scraper git submodules, unified POSIX `./run.sh` scripts, automated unit/Postgres integration/CI pipelines, and structured requirements/design/ADR documentation.              | `Must`   |
 | **STK-009** | P1, P2, P3     | Coliving residents across Cohabs Brussels houses need proactive small-group activity matching based on interests, "want to try" goals, and weekly availability — forming confirmed micro-events at quorum with zero manual event organizing, icebreaker chat, calendar `.ics` export, and House Hero kudos. | `Must`   |
 | **STK-010** | P4             | Cohabs Community Managers and Ops admins need a live **Ops Health & Retention Radar** in `/admin` tracking per-house engagement, isolated residents with 0 joined sparks, 1-click auto-spark matchmaking, cross-house connection rate, CM hours saved, and estimated renewal retention EUR impact. | `Must`   |
+| **STK-011** | P1, P2, P3, P4 | Hackathon judges and residents need explicit *"Free This Weekend?"* opt-in (avoiding passive no-shows), chat-driven plan closing with explicit attendance lock-in, a 1-tap `My House Only` vs `All {City}` social scope toggle, measurable differentiation from static Ben clubs, and **"Cohabs HelloFresh" shared dinner kit logistics** with dietary adaptation and cent-exact splitting. | `Must`   |
 
 ---
 

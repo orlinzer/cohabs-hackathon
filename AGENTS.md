@@ -1,8 +1,8 @@
 # Workspace Rules — Cohabs Batch Grocery Demo
 
-## Mandatory SDLC, Branching & Verification Workflow (Always Follow Before Implementing Anything)
+## Mandatory SDLC, PR-Only Branching & Verification Workflow (Always Follow Before Implementing Anything)
 Modeled on `linzer-examples-ffapp`, **every human and AI agent MUST execute these steps in exact order** ([docs/workflow/sdlc.md](./docs/workflow/sdlc.md) and [docs/workflow/git-branching.md](./docs/workflow/git-branching.md)):
-1. **Checkout new branch from `dev`:** `git checkout dev && git pull origin dev && git checkout -b feature/<short-name>` (or `bugfix/<short-name>`). Never implement work directly on `main` or `dev`.
+1. **Checkout new branch from `dev`:** `git checkout dev && git pull origin dev && git checkout -b feature/<short-name>` (or `bugfix/<short-name>`). **Never commit, push, or merge directly onto `main` or `dev`.**
 2. **Check Plan conflicts:** Inspect [docs/plans/README.md](./docs/plans/README.md) for conflicts against the user prompt; resolve cleanly or ask clarifying questions if needed.
 3. **Update Plan + log:** Update [docs/plans/README.md](./docs/plans/README.md) if needed and record the check in [docs/plans/plan-verification.md](./docs/plans/plan-verification.md).
 4. **Check Requirements conflicts (vs. Requirements & Plan):** Inspect `docs/requirements/*` and the updated Plan for conflicts or gaps; resolve or ask clarifying questions if needed.
@@ -12,7 +12,7 @@ Modeled on `linzer-examples-ffapp`, **every human and AI agent MUST execute thes
 8. **Update Implementation:** Implement changes across the target repos strictly following the verified Plan, Requirements, and Design.
 9. **Update & Run Tests:** Add/update tests for the new or fixed requirements, then run `./run.sh validate-sh` and `./run.sh test` (plus `npm --prefix cohab-hackathon-ui run test:integration` for DB changes).
 10. **Verify Non-Contradiction + log:** Verify the implementation fulfills all new requirements without contradicting any old requirements; sync `docs/requirements/implementation-status.md` and log observed checks in [docs/design/implementation-verification.md](./docs/design/implementation-verification.md).
-11. **Merge to `dev` (and `main` only when deployment is needed):** Merge back into `dev`, delete the temporary branch, and push `origin dev`. **Only merge `dev` into `main` when deployment is needed** (e.g., deploying `cohab-hackathon-ui` to DigitalOcean App Platform).
+11. **Push Feature Branch & Open PR to `dev` (AI Agents MUST NOT Merge):** Push your `feature/*` or `bugfix/*` branch and create a Pull Request targeting `dev` (`gh pr create --base dev --head <branch>`). **Never merge PRs or push directly to `dev` or `main` — only the human repository owner merges.** Open a `dev -> main` PR only when deployment is needed (e.g., deploying `cohab-hackathon-ui` to DigitalOcean App Platform).
 
 ---
 

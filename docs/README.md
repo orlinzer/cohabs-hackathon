@@ -9,7 +9,7 @@ Welcome to the documentation hub for **Cohabs Pantry** (`orlinzer/cohabs-hackath
 | Suite | Entry Point | Contents |
 | --- | --- | --- |
 | **Usage & Getting Started** | [usage/README.md](./usage/README.md) | Quickstart, `./run.sh` CLI, Docker Compose, On-Demand Scraper, Owner/Admin Console (`orlinzer@gmail.com`) |
-| **Workflow & Scripts** | [workflow/README.md](./workflow/README.md) | [11-Step SDLC Workflow](./workflow/sdlc.md), [Git Branching & AI Agent Workflow](./workflow/git-branching.md), and [Scripts Convention](./workflow/scripts-convention.md) |
+| **Workflow & Scripts** | [workflow/README.md](./workflow/README.md) | [11-Step SDLC Workflow](./workflow/sdlc.md), [Git Branching & PR-Only AI Workflow](./workflow/git-branching.md), and [Scripts Convention](./workflow/scripts-convention.md) |
 | **Product & Domain Specs** | [PRD.md](./PRD.md) | [PRD](./PRD.md), [Data Model & Split Logic](./DATA_MODEL.md), [Seed Catalog](./SEED_CATALOG.json) |
 | **1. Planning** | [plans/README.md](./plans/README.md) | [Project Plan & Milestones](./plans/README.md) and [Plan Verification Log](./plans/plan-verification.md) |
 | **2. Requirements Analysis** | [requirements/README.md](./requirements/README.md) | [Stakeholder (`STK-*`)](./requirements/stakeholder-requirements.md), [Functional (`FR-*`)](./requirements/functional-requirements.md), [Non-Functional (`NFR-*`)](./requirements/non-functional-requirements.md), [Architectural & Technical (`ARC-*`, `TEC-*`)](./requirements/architectural-technical-requirements.md), [Verification](./requirements/requirements-verification.md), and [Implementation Status (`v0.3.0`)](./requirements/implementation-status.md) (`47` Implemented, `0` Partial, `0` Planned) |

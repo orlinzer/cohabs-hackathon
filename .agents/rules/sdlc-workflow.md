@@ -1,9 +1,9 @@
 ---
 trigger: always_on
-description: Mandatory 11-step cumulative SDLC workflow (branch from dev -> Plan -> Requirements -> Design -> Implementation -> Tests -> Verification logs -> merge to dev) modeled on linzer-examples-ffapp.
+description: Mandatory 11-step cumulative SDLC workflow (branch from dev -> Plan -> Requirements -> Design -> Implementation -> Tests -> Verification logs -> open PR to dev; NEVER merge directly into dev or main) modeled on linzer-examples-ffapp.
 ---
 
-# Mandatory SDLC & Verification Workflow (Always On)
+# Mandatory SDLC & PR-Only Verification Workflow (Always On)
 
 Before implementing **anything** in `cohabs-hackathon`, `cohab-hackathon-ui`, or `cohab-hackathon-scriper`, execute these steps in exact order (modeled on `linzer-examples-ffapp`, full guide in [docs/workflow/sdlc.md](../../docs/workflow/sdlc.md)):
 
@@ -17,4 +17,7 @@ Before implementing **anything** in `cohabs-hackathon`, `cohab-hackathon-ui`, or
 8. **Update Implementation:** Implement code changes strictly aligned with the verified Plan, Requirements, and Design.
 9. **Update Tests:** Add or update unit/integration tests covering the new or fixed requirements, and run `./run.sh validate-sh` + `./run.sh test` (plus `test:integration` for DB changes).
 10. **Verify Non-Contradiction & Log Results:** Confirm the implementation satisfies all new/updated requirements and contradicts zero existing requirements; sync `docs/requirements/implementation-status.md` and log exact observed verification results in `docs/design/implementation-verification.md`.
-11. **Merge to `dev` (and `main` Only If Deployment Is Needed):** Merge back into `dev`, delete the temporary branch, and push `origin dev` (push submodule `dev` before parent `dev`). Only merge `dev` -> `main` when a cloud deployment or release promotion is explicitly needed.
+11. **Push Feature Branch & Open PR to `dev` (NEVER Merge Directly into `dev` or `main`):**
+    - Push only `feature/<short-name>` or `bugfix/<short-name>` (`git push -u origin <branch>`).
+    - Open a Pull Request targeting `dev` (`gh pr create --base dev --head <branch>`) for the owner to review and merge.
+    - **AI agents MUST NOT merge PRs or push directly to `dev` or `main`.** Open a `dev` -> `main` PR (`gh pr create --base main --head dev`) only when deployment is needed, and let the owner merge it.

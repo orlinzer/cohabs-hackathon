@@ -1,5 +1,16 @@
 # Workspace Rules — Cohabs Batch Grocery Demo
 
+## Git Branching & Release Workflow (Mandatory)
+For **every new feature or bugfix** in the parent repo (`cohabs-hackathon`) or submodules (`cohab-hackathon-ui`, `cohab-hackathon-scriper`), **always follow `dev` -> `feature/...` or `bugfix/...` -> `dev`**:
+1. Start from `dev`: `git checkout dev && git pull origin dev && git checkout -b feature/<short-name>` (or `bugfix/<short-name>`). Never implement work directly on `main` or `dev`.
+2. Commit and verify (`./run.sh validate-sh` and `./run.sh test`) on the `feature/*` or `bugfix/*` branch.
+3. Merge completed work back into `dev` (`git checkout dev && git merge --no-ff <branch>`), delete the temporary branch, and push `origin dev`.
+4. **Only merge `dev` into `main` when deployment is needed** (e.g., deploying `cohab-hackathon-ui` to DigitalOcean App Platform or cutting a release).
+
+Read [docs/workflow/git-branching.md](./docs/workflow/git-branching.md) for multi-submodule steps and promotion commands.
+
+---
+
 ## Project Context
 This is a 24-hour hackathon MVP built on top of an existing Next.js (App Router) + TypeScript app with basic account management. The goal is a polished, mobile-first demo for a Cohabs coliving house in Ixelles, Brussels.
 

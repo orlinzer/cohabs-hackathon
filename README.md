@@ -70,6 +70,7 @@ Run `./run.sh help` to list all commands:
 
 Start at [`docs/README.md`](./docs/README.md) for:
 - [Usage & Getting Started](./docs/usage/README.md)
+- [Requirements Analysis (`STK`, `FR`, `NFR`, `ARC`, `TEC`)](./docs/requirements/README.md)
 - [System Architecture](./docs/design/system-architecture.md)
 - [Data & Storage](./docs/design/data-and-storage.md)
 - [API & Integrations](./docs/design/api-and-integrations.md)

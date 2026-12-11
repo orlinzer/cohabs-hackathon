@@ -16,7 +16,7 @@ This is a 24-hour hackathon MVP built on top of an existing Next.js (App Router)
 - After every milestone, run `./run.sh validate-sh` and `./run.sh test` (which runs `verify` across `cohab-hackathon-ui` and `cohab-hackathon-scriper`) and fix all TypeScript/lint errors before reporting completion.
 
 ## Codebase Handoff & Invariants
-Read `docs/README.md` and `docs/design/system-architecture.md` before modifying database, auth, submodule, or deployment files. Key invariants:
+Read `docs/README.md`, `docs/requirements/README.md`, and `docs/design/system-architecture.md` before modifying database, auth, submodule, or deployment files. Key invariants:
 - **Submodule Topology:** UI/API/migrations live in `cohab-hackathon-ui` (`orlinzer/cohab-hackathon-ui`); on-demand scraper lives in `cohab-hackathon-scriper` (`orlinzer/cohab-hackathon-scriper`); shared docs & `./run.sh` scripts live in this parent repo.
 - **Next.js 16 `cacheComponents: true`:** Wrap components reading `cookies()`, `usePathname()`, `useParams()`, or `searchParams` in `<Suspense>`, and call `await connection()` in dynamic `GET` route handlers (`/api/pantry`, `/api/health`).
 - **Next.js 16 Proxy:** Route protection lives in `cohab-hackathon-ui/src/proxy.ts` (do not create `middleware.ts`).

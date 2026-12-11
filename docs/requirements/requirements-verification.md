@@ -1,0 +1,81 @@
+# Requirements Verification — Cohabs Pantry
+
+This document records the **Requirements Verification** results for **Cohabs Pantry — Maison Louise (`cohabs-hackathon`)** (`55` requirements across [`docs/requirements/`](./README.md): `8 STK`, `21 FR`, `11 NFR`, `7 ARC`, `8 TEC`), cross-checked against [docs/README.md](../README.md), [PRD.md](../PRD.md), [DATA_MODEL.md](../DATA_MODEL.md), [system-architecture.md](../design/system-architecture.md), [data-and-storage.md](../design/data-and-storage.md), [api-and-integrations.md](../design/api-and-integrations.md), and [ADRs (ADR-001–003)](../adr/README.md).
+
+## Verification Summary Scorecard
+
+| Check Dimension                                  | Status        | Verified Result                                                                                                                                                                        |
+| ------------------------------------------------ | ------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| **Conflicts and Contradictions**                 | `Pass (100%)` | `0` security, RBAC, Next.js 16 `cacheComponents`, DigitalOcean Dev DB migration, submodule boundary, or offline-fallback conflicts remaining across specs and implemented code.        |
+| **Duplications and Repetitions**                 | `Pass (100%)` | `55 / 55` unique IDs (`8 STK`, `21 FR`, `11 NFR`, `7 ARC`, `8 TEC`); strict Single-Responsibility Layer separation across `STK`, `FR`, `NFR`, `ARC`, and `TEC`.                        |
+| **Taxonomy and Cross-Document Drift**            | `Pass (100%)` | `0` redundant scope tags (`All` never paired with `UI`/`Scraper`), `0` canonical tag-order violations, `5 / 5` NFR attributes active, and all `7 / 7` `ARC-*` rows include fitness checks. |
+| **Quality and Consistency (ISO/IEC/IEEE 29148)** | `Pass (100%)` | Quantifiable defaults anchored across all `32` `FR`/`NFR` statements (e.g., `390px` viewport, 12s visible sync, €5.95 delivery fee, 7d cookie TTL, `0` cent drift, `401`/`403`/`307`).  |
+| **Traceability**                                 | `Pass (100%)` | `8 / 8` `STK` traced to child requirements (`0` orphaned), `47 / 47` implementation IDs trace upward (`100%`), `47 / 47` synced in [implementation-status.md](./implementation-status.md). |
+
+---
+
+## Conflicts and Contradictions
+
+All key engineering tension points identified in [PRD.md](../PRD.md), [AGENTS.md](../../AGENTS.md), and the `v0.2.0` upgrade are resolved consistently across requirements and implementation:
+
+- **One-Click Hackathon Demo vs. Strict Admin RBAC (`CNF-1`):** `FR-AUTH-001`, `FR-AUTH-002`, `FR-AUTH-003`, `FR-AUTH-004`, `NFR-SEC-002`, and `NFR-SEC-004` preserve existing `/login`/`/signup`/`/account` authentication, allow 1-click Demo Persona Switching when `DEMO_MODE=true` (gating Pantry writes when `DEMO_MODE=false`), restrict automatic admin bootstrap solely to `orlinzer@gmail.com`, and enforce server-side `requireRole("admin")` checks on `/admin` and `/api/admin/*`.
+- **No External Supermarket APIs in Web UI vs. Live Supermarket Data (`CNF-2`):** `ARC-002`, `FR-PANTRY-002`, `FR-SCRAPE-001`, and `FR-SCRAPE-002` keep `cohab-hackathon-ui` isolated from external retail endpoints (`SEED_CATALOG.json` + Postgres `products` only) while delegating live Open Prices Belgium scraping to the on-demand `cohab-hackathon-scriper` submodule.
+- **Submodule CI Independence vs. Private Submodules in Parent CI (`CNF-3`):** `ARC-001` and `TEC-007` separate `cohab-hackathon-ui` cloud deploys from `cohab-hackathon-scriper` and parent `Workspace CI` (which runs `./run.sh validate-sh` and `docker compose config` without `submodules: recursive` fetch failures on private submodules).
+- **DigitalOcean Managed Dev DB Permissions vs. Drizzle Migrations (`CNF-4`):** `NFR-REL-001` and `TEC-004` resolve `SQLSTATE 42501` (`CREATE SCHEMA` denied) and `SELF_SIGNED_CERT_IN_CHAIN` by applying Drizzle SQL files directly in `public` under advisory locking and stripping `sslmode` when `DATABASE_CA_CERT` is present.
+
+---
+
+## Duplications and Repetitions
+
+- **Unique ID Integrity:** `55 / 55` requirement IDs (`8 STK`, `21 FR`, `11 NFR`, `7 ARC`, `8 TEC`) are unique with zero duplicates.
+- **Single-Responsibility Layer Separation:** `STK-*` captures stakeholder goals, `FR-*` specifies observable behaviors (`The system shall...`), `NFR-*` specifies verifiable security/accounting/UX/reliability thresholds, `ARC-*` captures structural boundaries and fitness functions, and `TEC-*` specifies exact scripts, containers, migrations, test suites, and CI workflows.
+
+---
+
+## Taxonomy and Cross-Document Drift
+
+- **Canonical Scope Tag Ordering:** Every row uses canonical order (`Workspace`, `UI`, `Scraper`, `All`) with `0` redundant combinations (`All` is never combined with `UI` or `Scraper`).
+- **Active Requirement Attributes:** All `6 / 6` FR domain prefixes (`AUTH`, `HOUSE`, `PANTRY`, `BATCH`, `ADMIN`, `SCRAPE`), all `5 / 5` NFR attribute prefixes (`SEC`, `ACC`, `UX`, `REL`, `PERF`), and all `3 / 3` Delivery Modes (`Live`, `Local On-Demand`, `Demo/Fallback`) are actively used and defined in [requirements/README.md](./README.md).
+- **Cross-Suite Alignment:** [implementation-status.md](./implementation-status.md) mirrors the exact `Status` (`Implemented (v0.1.0)` or `Implemented (v0.2.0)`) of all `47` implementation IDs across [functional-requirements.md](./functional-requirements.md), [non-functional-requirements.md](./non-functional-requirements.md), and [architectural-technical-requirements.md](./architectural-technical-requirements.md).
+
+---
+
+## Quality and Consistency
+
+Every `FR-*` and `NFR-*` row is stated unambiguously with concrete pass/fail verification criteria:
+
+- **Security & RBAC Metrics:** `crypto.scrypt` + SHA-256 session tokens (`7` days), HTTP `401`/`403`/`307` status assertions on protected endpoints, and strict Zod schema parsing on mutations.
+- **Accounting Precision Metrics:** Integer-cent rounding and `distributeCents` reconciliation tested by `11/11` assertions in `split.test.ts` with `€0.00` total drift.
+- **Mobile & Runtime Constraints:** `390px` mobile-first viewport (`0` horizontal overflow), `12s` visible-tab polling pause when hidden, `cacheComponents: true` compliance across all Next.js 16 routes, and clean `docker compose config` / `./run.sh validate-sh` checks.
+
+---
+
+## Traceability
+
+### Quantitative Verification Metrics
+
+| Traceability Link                                                                     | Verified Count                               | Coverage | Status |
+| ------------------------------------------------------------------------------------- | -------------------------------------------- | -------: | ------ |
+| **Stakeholder (`STK-001`–`STK-008`) -> Child Implementation Requirements**            | `8 / 8` `STK` have children (`0` orphaned)   | `100.0%` | `Pass` |
+| **Implementation (`FR`/`NFR`/`ARC`/`TEC`) -> Parent Stakeholder (`STK-*`)**           | `47 / 47` trace upward (`0` unmotivated)     | `100.0%` | `Pass` |
+| **Implementation (`FR`/`NFR`/`ARC`/`TEC`) -> [implementation-status.md](./implementation-status.md)** | `47 / 47` synchronized (`0` mismatches)      | `100.0%` | `Pass` |
+| **Internal Cross-References & Relative Markdown Links**                               | `0` unknown IDs, `0` broken relative links   | `100.0%` | `Pass` |
+
+### Stakeholder Coverage Breakdown (`STK-001` – `STK-008`)
+
+| Stakeholder ID | Mapped Child Requirements (`FR` / `NFR` / `ARC` / `TEC`)                                                                                                          | Count |
+| -------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------- | ----: |
+| `STK-001`      | `Auth, Demo Switcher & Owner RBAC` (`FR-AUTH-001`–`004`, `NFR-SEC-002`, `NFR-SEC-004`, `ARC-004`)                                                                  |     7 |
+| `STK-002`      | `Multi-House, Invites & Live Sync` (`FR-HOUSE-001`–`004`, `NFR-UX-002`, `ARC-005`, `ARC-006`)                                                                     |     7 |
+| `STK-003`      | `Pantry, Catalog, Images & Custom Items` (`FR-PANTRY-001`–`004`, `NFR-UX-001`, `ARC-005`, `TEC-003`)                                                              |     7 |
+| `STK-004`      | `Batch Cart, Cent-Exact Splits & Orders` (`FR-BATCH-001`–`004`, `NFR-ACC-001`, `ARC-003`, `TEC-006`)                                                              |     7 |
+| `STK-005`      | `Admin Console Governance` (`FR-AUTH-003`, `FR-AUTH-004`, `FR-ADMIN-001`–`003`, `NFR-SEC-004`, `ARC-004`)                                                          |     7 |
+| `STK-006`      | `On-Demand Belgian Supermarket Scraper` (`FR-SCRAPE-001`, `FR-SCRAPE-002`, `ARC-002`, `TEC-005`, `TEC-006`)                                                       |     5 |
+| `STK-007`      | `Security, Next.js 16 & Cloud Reliability` (`NFR-SEC-001`–`004`, `NFR-ACC-001`, `NFR-UX-001`, `002`, `NFR-REL-001`, `002`, `NFR-PERF-001`, `002`, `ARC-003`–`007`, `TEC-002`, `004`, `007`) |    19 |
+| `STK-008`      | `Submodule Architecture, CLI Scripts & Docs` (`NFR-PERF-001`, `002`, `ARC-001`, `ARC-002`, `ARC-007`, `TEC-001`–`008`)                                            |    13 |
+
+---
+
+## Sign-Off Status
+
+**Requirements Approved & Verified (`100%` Coverage at `v0.2.0`):** All 5 verification dimensions pass at `100%` with zero open conflicts, zero duplicate IDs, zero taxonomy drift, and complete bidirectional traceability across all `55` requirements (`8 STK`, `47 / 47` Implemented across `cohab-hackathon-ui`, `cohab-hackathon-scriper`, and `cohabs-hackathon`), verified locally and live in DigitalOcean App Platform at `https://cohabs-hackathon-2dp2h.ondigitalocean.app`.

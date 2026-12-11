@@ -13,8 +13,9 @@ const geistMono = Geist_Mono({
 });
 
 export const metadata: Metadata = {
-  title: "Cohabs Hackathon",
-  description: "Cohabs Hackathon frontend",
+  title: "Cohabs Pantry — Maison Louise",
+  description:
+    "Shared house staples & weekly batch grocery replenishment for Cohabs Maison Louise, Ixelles.",
 };
 
 export default function RootLayout({ children }: LayoutProps<"/">) {

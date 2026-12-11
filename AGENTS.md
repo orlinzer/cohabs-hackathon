@@ -20,8 +20,9 @@ Modeled on `linzer-examples-ffapp`, **every human and AI agent MUST execute thes
 This is a mobile-first coliving weekly pantry, batch replenishment, cent-exact EUR cost-splitting, owner-protected Admin Console, and on-demand Belgian supermarket scraper platform for **Cohabs Maison Louise (Ixelles, Brussels)**.
 
 ## Architecture & Coding Constraints
-- **Preserve existing auth/account management:** Do not break, delete, or rewrite existing login/account routes. Keep the non-destructive "Demo Persona Switcher" banner/modal so judges can switch between pre-seeded housemates in one click during the live pitch.
-- **Mobile-first UI:** Design for a 390px viewport first (judges will scan a QR code on their phones), scaling cleanly to desktop.
+- **Real-world credentialed auth & remembered accounts:** Never allow unauthenticated passwordless switching between users (`DEMO_MODE=false` default). Protect `/pantry`, `/catalog`, `/batch`, `/account`, `/join/[code]`, `/dashboard`, `/admin`, and `/api/pantry/*` with real sessions, provide **Sign out** and **Switch user** (`/login?switch=1`), and remember only `{ email, name, initials, lastSignedInAt }` on-device (`cohabs_remembered_accounts_v1`) with inline **Forget** buttons on `/login`.
+- **Owner-only admin & User Management:** Only `INITIAL_ADMIN_EMAIL` (`orlinzer@gmail.com`) receives `admin` automatically on signup and cannot be demoted; other users start as `member` and admins manage user roles in `/admin`.
+- **Mobile-first UI:** Design for a 390px viewport first, scaling cleanly to desktop.
 - **Visual Language:** Warm, clean, modern coliving aesthetic (off-white background `#FAF8F5`, deep charcoal text `#1C1917`, warm terracotta/olive accents `#C85A32` / `#3D5A45`, generous whitespace, rounded cards).
 - **No external supermarket APIs in the web UI:** Use `cohab-hackathon-ui/data/SEED_CATALOG.json` (mirrored from `docs/SEED_CATALOG.json`) as the seed catalog; live supermarket syncing lives exclusively in the on-demand `cohab-hackathon-scriper` submodule.
 - **Persistence:** Reuse PostgreSQL + Drizzle ORM (`cohab-hackathon-ui/src/db/`), with `localStorage` fallback when offline.

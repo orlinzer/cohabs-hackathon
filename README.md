@@ -70,8 +70,10 @@ Run `./run.sh help` to list all commands:
 
 Start at [`docs/README.md`](./docs/README.md) for:
 - [Usage & Getting Started](./docs/usage/README.md)
+- [11-Step SDLC & Verification Workflow](./docs/workflow/sdlc.md) & [Git Branching Workflow](./docs/workflow/git-branching.md)
+- [Planning & Plan Verification](./docs/plans/README.md)
 - [Requirements Analysis (`STK`, `FR`, `NFR`, `ARC`, `TEC`)](./docs/requirements/README.md)
-- [System Architecture](./docs/design/system-architecture.md)
+- [System Architecture](./docs/design/system-architecture.md), [Design Verification](./docs/design/design-verification.md), & [Implementation Verification Log](./docs/design/implementation-verification.md)
 - [Data & Storage](./docs/design/data-and-storage.md)
 - [API & Integrations](./docs/design/api-and-integrations.md)
 - [ADRs](./docs/adr/README.md)

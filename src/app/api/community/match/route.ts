@@ -53,6 +53,8 @@ export async function POST(request: Request) {
         created: result.created,
         proposals: result.proposals,
         engineMode: result.engineMode,
+        usedLiveEmbedding: result.usedLiveEmbedding,
+        usedModel: result.usedModel,
         budgetStatus: result.budgetStatus,
         suppressedReason: result.suppressedReason ?? null,
         snapshot,

@@ -32,6 +32,9 @@ services:
       DEMO_MODE: "false"
       INITIAL_ADMIN_EMAIL: orlinzer@gmail.com
       NODE_ENV: production
+      GEMINI_API_KEY: "${GEMINI_API_KEY:-}"
+      GEMINI_PROPOSAL_MODEL: "${GEMINI_PROPOSAL_MODEL:-gemini-2.5-flash}"
+      GEMINI_EMBEDDING_MODEL: "${GEMINI_EMBEDDING_MODEL:-gemini-embedding-001}"
     healthcheck:
       test:
         [

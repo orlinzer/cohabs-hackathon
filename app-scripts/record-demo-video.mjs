@@ -428,13 +428,15 @@ export async function recordDemoScenes({ baseUrlOverride } = {}) {
       );
       await wait(1000);
 
-      await touchClick(page, page.getByRole("button", { name: /Pottery|Ceramic|Padel/i }));
+      await touchClick(page, page.getByRole("button", { name: /Pottery|Padel/i }));
       await wait(550);
-      await touchClick(page, page.getByRole("button", { name: /Next: Availability/i }));
+      await touchClick(page, page.getByRole("button", { name: /Next: Preferences/i }));
       await wait(1000);
 
-      await touchClick(page, page.getByRole("button", { name: /Sun Morn/i }));
-      await wait(550);
+      await touchClick(page, page.getByRole("button", { name: /Sunday Morning/i }));
+      await wait(450);
+      await touchClick(page, page.getByRole("button", { name: /Up to €15/i }));
+      await wait(450);
       await touchClick(page, page.getByRole("button", { name: /Find My Meetups/i }));
       await page
         .getByText(/Alfred's First Meetup Picks/i)
@@ -467,17 +469,17 @@ export async function recordDemoScenes({ baseUrlOverride } = {}) {
         baseUrl,
         "/feed",
       );
-      await wait(1200);
-      await touchScroll(page, 460, 1300);
+      await wait(1000);
+      await touchClick(page, page.getByRole("button", { name: /Unlock door/i }));
+      await wait(950);
+      await touchScroll(page, 520, 1250);
       await wait(1000);
       await touchClick(page, page.locator('a[href="/home"]'));
       await page.waitForURL(/\/home/, { timeout: 10000 }).catch(() => {});
-      await wait(1100);
-      await touchClick(page, page.getByRole("button", { name: /Unlock door/i }));
-      await wait(1100);
-      await touchScroll(page, 430, 1250);
-      await wait(1000);
-      await touchScroll(page, 840, 1200);
+      await wait(1050);
+      await touchScroll(page, 440, 1200);
+      await wait(950);
+      await touchScroll(page, 880, 1200);
       await wait(900);
 
       await paceRemaining(actionStartMs, readyOffsetSec, targetFor(sceneId));
@@ -497,24 +499,30 @@ export async function recordDemoScenes({ baseUrlOverride } = {}) {
         "/matches",
       );
       await wait(1000);
-      await touchClick(page, page.getByRole("button", { name: /Alfred Availability Check-In/i }));
-      await wait(850);
-      const moodInput = page.locator("#alfred-mood-input");
+      await touchClick(page, page.getByRole("button", { name: /^Plan a Meetup$/i }));
+      await wait(800);
+      const modal = page.getByRole("dialog", { name: /Plan a meetup with Alfred/i });
+      const moodInput = modal.locator("#alfred-mood-input");
       if (await moodInput.isVisible().catch(() => false)) {
         await touchType(page, moodInput, "Homemade pasta dinner & board games", { delay: 22 });
-        await wait(350);
-        await touchClick(page, page.getByRole("button", { name: /All Brussels/i }));
-        await wait(250);
-        await touchClick(page, page.getByRole("button", { name: /^Virtual$/i }));
-        await wait(250);
-        await touchClick(page, page.getByRole("button", { name: /6–8/i }));
-        await wait(350);
-        await touchClick(page, page.getByRole("button", { name: /Find Matching Meetups/i }));
-        await wait(2100);
+        await wait(300);
+        await touchClick(page, modal.getByRole("button", { name: /All Brussels/i }));
+        await wait(200);
+        await touchClick(page, modal.getByRole("button", { name: /^Virtual$/i }));
+        await wait(200);
+        await touchClick(page, modal.getByRole("button", { name: /6–8/i }));
+        await wait(200);
+        await touchClick(page, modal.getByRole("button", { name: /Up to €15/i }));
+        await wait(300);
+        await touchClick(page, modal.getByRole("button", { name: /Find Matching Meetups/i }));
+        await modal.waitFor({ state: "detached", timeout: 15000 }).catch(() => {});
+        await wait(1000);
       }
       await touchScroll(page, 420, 1100);
       await wait(600);
-      await touchClick(page, page.getByRole("button", { name: /How Alfred calculated/i }).first());
+      await touchClick(page, page.getByRole("button", { name: /How Alfred calculated/i }).first(), {
+        timeout: 1500,
+      });
       await wait(1300);
       const dinnerJoinBtn = page
         .locator("div.flex.flex-col")
@@ -565,13 +573,15 @@ export async function recordDemoScenes({ baseUrlOverride } = {}) {
       await wait(1000);
       await touchScroll(page, 400, 1000);
       await wait(600);
-      const teroLink = page.locator('a[href*="tero_padel"], a:has-text("Tero Padel")').first();
+      const teroLink = page.locator('a[href*="tero-padel"], a:has-text("Tero Padel")').first();
       if (!(await touchClick(page, teroLink, { timeout: 3000 }))) {
-        await page.goto(`${baseUrl}/perks?perk=perk_tero_padel`, { waitUntil: "domcontentloaded" });
+        await page.goto(`${baseUrl}/perks?perk=tero-padel`, { waitUntil: "domcontentloaded" });
       }
-      await wait(1100);
-      await touchClick(page, page.getByRole("button", { name: /Code:/i }));
-      await wait(1100);
+      await wait(950);
+      await touchScroll(page, 340, 950);
+      await wait(950);
+      await touchClick(page, page.getByRole("button", { name: /Code:/i }), { timeout: 800 });
+      await wait(900);
 
       await paceRemaining(actionStartMs, readyOffsetSec, targetFor(sceneId));
       const saved = await closeAndSaveScene(page, sceneId);
@@ -718,7 +728,7 @@ export async function recordDemoScenes({ baseUrlOverride } = {}) {
       await page.addInitScript(buildTouchIndicatorScript("desktop"));
       await page.goto(`${baseUrl}/admin`, { waitUntil: "domcontentloaded", timeout: 25000 });
       await page
-        .getByText(/Resident Engagement|Stay Length|Ops Health Radar/i)
+        .getByText(/Average stay|Active residents|Ops Health Radar/i)
         .first()
         .waitFor({ state: "visible", timeout: 15000 })
         .catch(() => {});
@@ -728,7 +738,11 @@ export async function recordDemoScenes({ baseUrlOverride } = {}) {
       const readyOffsetSec = Math.max(0, (Date.now() - createdMs - 250) / 1000);
       const actionStartMs = Date.now();
 
-      await wait(1200);
+      await wait(900);
+      await touchClick(page, page.getByRole("button", { name: /Explain Average stay/i }), {
+        timeout: 2000,
+      });
+      await wait(1100);
       await touchClick(page, page.getByRole("button", { name: /^Brussels$/i }), {
         timeout: 2500,
       });

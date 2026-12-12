@@ -84,7 +84,7 @@ function buildFlowMarkup() {
         <li><strong>Micro-Group Quorum</strong><span>3–8 compatible neighbors invited</span></li>
         <li><strong>Auto Plan &amp; Venue</strong><span>Living room, Perk, or Video call</span></li>
         <li><strong>Attendance Lock-In</strong><span>Confirms who is truly showing up</span></li>
-        <li><strong>Perk Dinner Kit</strong><span>Cent-exact HelloFresh box splits</span></li>
+        <li><strong>22 Partner Perks</strong><span>Instant promo codes &amp; venues</span></li>
       </ul>
     </div>
   </div>`;

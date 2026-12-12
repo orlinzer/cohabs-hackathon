@@ -1,13 +1,13 @@
 {
   "name": "cohabs-hackathon",
-  "version": "0.19.0",
+  "version": "0.20.0",
   "private": true,
   "scripts": {
     "dev": "next dev",
     "build": "next build",
     "start": "next start",
     "lint": "eslint",
-    "test": "node --test src/lib/admin-user-policy.test.ts src/lib/cohabs-app-data.test.ts src/lib/cohabs-perks.test.ts src/lib/cohabs-profile-catalog.test.ts src/lib/gemini-config.test.ts src/lib/matcher.test.ts src/lib/remembered-accounts.test.ts src/lib/split.test.ts src/lib/version.test.ts src/lib/video-storyboard.test.ts",
+    "test": "node --test src/lib/admin-user-policy.test.ts src/lib/cohabs-app-data.test.ts src/lib/cohabs-perks.test.ts src/lib/cohabs-profile-catalog.test.ts src/lib/gemini-config.test.ts src/lib/matcher.test.ts src/lib/remembered-accounts.test.ts src/lib/version.test.ts src/lib/video-storyboard.test.ts",
     "test:integration": "node --test src/lib/integration.test.ts",
     "verify": "npx next typegen && npx tsc --noEmit && npm run lint && npm test && npm run build",
     "db:generate": "drizzle-kit generate",

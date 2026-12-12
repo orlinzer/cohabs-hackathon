@@ -128,9 +128,9 @@ export default function FeedPage() {
       suffix: " Tap Matches to lock in your plan.",
     },
     {
-      prefix: "Cohabs HelloFresh: ",
-      italic: "Shared Dinner Kits.",
-      suffix: " Split groceries cleanly with housemates.",
+      prefix: "Explore 22 Partner Perks: ",
+      italic: "Padel, Coffee & Culture.",
+      suffix: " Turn local offers into effortless group plans.",
     },
   ];
   const currentSlide = slides[heroSlide % slides.length];

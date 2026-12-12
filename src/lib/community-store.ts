@@ -20,7 +20,6 @@ import type {
   CommunityHouse,
   CommunityMember,
   CommunitySnapshot,
-  DinnerKitConfig,
   GroupSizePref,
   NotificationDelivery,
   PartnerRecord,
@@ -32,7 +31,6 @@ import type {
 } from "./community-types";
 import {
   computeCommunityHealth,
-  createDinnerKitFromPreset,
   generateProactiveMeetups,
   generateVideoCallLink,
 } from "./matcher";
@@ -132,12 +130,10 @@ function mapMeetupRow(row: typeof meetups.$inferSelect): MeetupRecord {
     origin: row.origin,
     createdByMemberId: row.createdByMemberId,
     finalizedPlan: row.finalizedPlan,
-    dinnerKit: row.dinnerKit ?? null,
     scope: row.scope ?? "city",
     videoLink: row.videoLink ?? null,
     partnerPerkId: row.partnerPerkId ?? null,
     aiWhyMatched: row.aiWhyMatched ?? "",
-    estimatedCost: row.estimatedCost ?? "Free",
     createdAt: row.createdAt.toISOString(),
   };
 }
@@ -155,6 +151,22 @@ function mapPartnerRow(row: typeof partners.$inferSelect): PartnerRecord {
     websiteUrl: row.websiteUrl,
     isFeaturedSponsor: row.isFeaturedSponsor,
   };
+}
+
+export async function listAllHouseMembers() {
+  await ensureCommunitySeeded();
+  const db = getDb();
+  const rows = await db
+    .select({
+      id: houseMembers.id,
+      houseId: houseMembers.houseId,
+      userId: houseMembers.userId,
+      name: houseMembers.name,
+      room: houseMembers.room,
+    })
+    .from(houseMembers)
+    .orderBy(asc(houseMembers.sortOrder));
+  return rows;
 }
 
 function mapParticipantRow(
@@ -221,17 +233,12 @@ async function runEnsureCommunitySeeded(): Promise<void> {
     [{ houseCount }],
     [{ memberCount }],
     [{ meetupCount }],
-    [{ ramenKitCount }],
     [{ partnerCount }],
     [{ globalVirtualCount }],
   ] = await Promise.all([
     db.select({ houseCount: count() }).from(houses),
     db.select({ memberCount: count() }).from(houseMembers),
     db.select({ meetupCount: count() }).from(meetups),
-    db
-      .select({ ramenKitCount: count() })
-      .from(meetups)
-      .where(eq(meetups.title, "Flagey 10 Friday Ramen & Dinner Kit")),
     db.select({ partnerCount: count() }).from(partners),
     db
       .select({ globalVirtualCount: count() })
@@ -242,8 +249,7 @@ async function runEnsureCommunitySeeded(): Promise<void> {
   if (
     houseCount >= 20 &&
     memberCount >= 100 &&
-    meetupCount > 0 &&
-    ramenKitCount > 0 &&
+    meetupCount >= 10 &&
     partnerCount >= 22 &&
     globalVirtualCount > 0
   ) {
@@ -344,48 +350,28 @@ async function runEnsureCommunitySeeded(): Promise<void> {
             origin: s.origin,
             createdByMemberId: s.createdByMemberId,
             finalizedPlan: s.finalizedPlan,
-            dinnerKit: s.dinnerKit,
             scope: s.scope ?? "city",
             videoLink: s.videoLink ?? null,
             partnerPerkId: s.partnerPerkId ?? null,
             aiWhyMatched: s.aiWhyMatched ?? "",
-            estimatedCost: s.estimatedCost ?? "Free",
             createdAt: new Date(s.createdAt),
           })),
         )
         .onConflictDoNothing();
     }
 
-    const seedPartners = [
-      {
-        id: "hellofresh-featured",
-        name: "HelloFresh",
-        category: "Food & Drinks",
-        city: "Global",
-        offerHeadline: "Cohabs House Dinner Kits — up to 35% off group boxes",
-        description:
-          "Official Cohabs coliving sponsor powering shared Ramen, Tacos, and Risotto house dinner kits across all 24 houses.",
-        offerTerms: [
-          "Delivered straight to your Cohabs kitchen",
-          "Supports Bring Items or Split Box €9.50/member",
-        ],
-        promoCode: "COHABS-FRESH35",
-        websiteUrl: "https://www.hellofresh.com",
-        isFeaturedSponsor: true,
-      },
-      ...COHABS_PERKS_CATALOG.map((perk) => ({
-        id: perk.id,
-        name: perk.name,
-        category: perk.category,
-        city: perk.city,
-        offerHeadline: perk.offerHeadline,
-        description: perk.description,
-        offerTerms: perk.offerTerms,
-        promoCode: perk.promoCode ?? null,
-        websiteUrl: perk.websiteUrl,
-        isFeaturedSponsor: false,
-      })),
-    ];
+    const seedPartners = COHABS_PERKS_CATALOG.map((perk) => ({
+      id: perk.id,
+      name: perk.name,
+      category: perk.category,
+      city: perk.city,
+      offerHeadline: perk.offerHeadline,
+      description: perk.description,
+      offerTerms: perk.offerTerms,
+      promoCode: perk.promoCode ?? null,
+      websiteUrl: perk.websiteUrl,
+      isFeaturedSponsor: false,
+    }));
 
     for (const batch of chunkArray(seedPartners, 50)) {
       await tx.insert(partners).values(batch).onConflictDoNothing();
@@ -404,33 +390,6 @@ async function runEnsureCommunitySeeded(): Promise<void> {
           })),
         )
         .onConflictDoNothing();
-    }
-
-    // Backfill v0.6.0 fields onto existing v0.5.0 seeded rows if upgrading in-place
-    if (houseCount >= 20 && ramenKitCount === 0) {
-      for (const m of COMMUNITY_SEED_DATA.members.filter(
-        (entry) => entry.optedInThisWeekend || entry.socialScope === "house_only",
-      )) {
-        await tx
-          .update(houseMembers)
-          .set({
-            optedInThisWeekend: m.optedInThisWeekend,
-            weekendNote: m.weekendNote,
-            socialScope: m.socialScope,
-          })
-          .where(and(eq(houseMembers.id, m.id), isNull(houseMembers.userId)));
-      }
-      for (const s of COMMUNITY_SEED_DATA.meetups.filter(
-        (entry) => Boolean(entry.dinnerKit) || Boolean(entry.finalizedPlan),
-      )) {
-        await tx
-          .update(meetups)
-          .set({
-            finalizedPlan: s.finalizedPlan,
-            dinnerKit: s.dinnerKit,
-          })
-          .where(eq(meetups.id, s.id));
-      }
     }
 
     // Backfill v0.9.0 leases/clubs fields onto existing seeded members when upgrading in-place
@@ -996,7 +955,6 @@ export async function createMeetup(input: {
   videoLink?: string;
   partnerPerkId?: string;
   aiWhyMatched?: string;
-  estimatedCost?: string;
   starterPlanNote?: string;
   participantIds?: string[];
 }): Promise<MeetupRecord> {
@@ -1042,7 +1000,6 @@ export async function createMeetup(input: {
       videoLink: resolvedVideoLink,
       partnerPerkId: input.partnerPerkId ?? null,
       aiWhyMatched: input.aiWhyMatched ?? "",
-      estimatedCost: input.estimatedCost ?? "Free",
     })
     .returning();
 
@@ -1084,11 +1041,7 @@ export async function createMeetup(input: {
 
   const starterMsg =
     input.starterPlanNote?.trim() ||
-    `Starter Plan: Meet ${input.scheduledLabel} at ${input.location}${
-      input.estimatedCost && input.estimatedCost !== "Free"
-        ? ` (~${input.estimatedCost})`
-        : ""
-    }. Tap Lock In once you're confirmed!`;
+    `Starter Plan: Meet ${input.scheduledLabel} at ${input.location}. Tap Lock In once you're confirmed!`;
 
   await db.insert(meetupMessages).values({
     meetupId: id,
@@ -1131,63 +1084,6 @@ export async function finalizeMeetupPlan(
   });
 
   return mapMeetupRow(updated);
-}
-
-export async function updateMeetupDinnerKit(
-  meetupId: string,
-  memberId: string,
-  memberName: string,
-  payload:
-    | { action: "enable"; presetKey: string }
-    | { action: "set_mode"; mode: "bring_items" | "cohabs_box" }
-    | { action: "claim_item"; itemId: string }
-    | { action: "disable" },
-): Promise<MeetupRecord | null> {
-  await ensureCommunitySeeded();
-  const db = getDb();
-
-  const [meetupRow] = await db
-    .select()
-    .from(meetups)
-    .where(eq(meetups.id, meetupId))
-    .limit(1);
-  if (!meetupRow) {
-    return null;
-  }
-
-  let nextKit: DinnerKitConfig | null = meetupRow.dinnerKit ?? null;
-  const firstName = memberName.trim().split(/\s+/)[0] || memberName;
-
-  if (payload.action === "enable") {
-    nextKit = createDinnerKitFromPreset(payload.presetKey, memberId, memberName);
-  } else if (payload.action === "disable") {
-    nextKit = null;
-  } else if (payload.action === "set_mode" && nextKit) {
-    nextKit = { ...nextKit, mode: payload.mode };
-  } else if (payload.action === "claim_item" && nextKit) {
-    nextKit = {
-      ...nextKit,
-      items: nextKit.items.map((item) => {
-        if (item.id !== payload.itemId) {
-          return item;
-        }
-        const alreadyClaimedByMe = item.claimedByMemberId === memberId;
-        return {
-          ...item,
-          claimedByMemberId: alreadyClaimedByMe ? null : memberId,
-          claimedByName: alreadyClaimedByMe ? null : firstName,
-        };
-      }),
-    };
-  }
-
-  const [updated] = await db
-    .update(meetups)
-    .set({ dinnerKit: nextKit, updatedAt: new Date() })
-    .where(eq(meetups.id, meetupId))
-    .returning();
-
-  return updated ? mapMeetupRow(updated) : null;
 }
 
 export async function addMeetupMessage(input: {

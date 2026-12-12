@@ -111,15 +111,15 @@
       "stepNumber": 7,
       "kind": "mobile",
       "route": "/meetups",
-      "badge": "07 · LOCK-IN & DINNER SPLITS",
-      "captionHeadline": "Lock Attendance & Split Fairly",
-      "captionSubline": "Confirm showing up, finalize plans in chat, and enjoy perk-powered HelloFresh dinners.",
+      "badge": "07 · LOCK-IN & LIVE CHAT",
+      "captionHeadline": "Lock Attendance & Finalize Plans",
+      "captionSubline": "Confirm showing up, finalize plans in chat, and share calendar invites.",
       "featurePills": [
         "Show-Up Confirmation",
         "Group Finalized Plan",
-        "HelloFresh Box Split"
+        "Calendar & WhatsApp"
       ],
-      "voiceover": "No flaky group chats: residents lock in attendance, finalize the plan right inside the chat, and turn Cohabs perks—like a shared HelloFresh box—into effortless dinner events split down to the exact cent with dietary alerts.",
+      "voiceover": "No flaky group chats: residents lock in attendance, finalize the plan right inside the chat, and turn Cohabs perks into effortless group outings with one-tap calendar and WhatsApp coordination.",
       "tailPadSec": 0.7
     },
     {

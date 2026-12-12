@@ -1,20 +1,18 @@
-# Requirements Implementation Status (`v0.19.0`) — Cohabs Meetups
+# Requirements Implementation Status (`v0.20.0`) — Cohabs Meetups
 
-This document tracks per-requirement implementation status across all **78 implementation requirements** (`49 FR`, `12 NFR`, `8 ARC`, `9 TEC`) mapped to **16 stakeholder needs** (`STK-001`–`STK-016`) at **`v0.19.0`** (Authentic Cohabs Visual Parity, Clean You Tab & Settings Meetups Section).
-
-It mirrors the `Status` column inside [functional-requirements.md](./functional-requirements.md), [non-functional-requirements.md](./non-functional-requirements.md), and [architectural-technical-requirements.md](./architectural-technical-requirements.md), backed by verified code artifacts, unit & Postgres 17 integration suites, and build verification.
+This document tracks per-requirement implementation status across all **78 requirements** mapped to **17 stakeholder needs** (`STK-001`–`STK-017`) at **`v0.20.0`** (Zero Payment Sharing + Authentic Cohabs `Feedback`, `My stay`, and `Payments` Mock Screens). Starting in `v0.20.0`, the `17` legacy Pantry/Catalog/Batch-Split/Scraper requirements (`FR-PANTRY-001`–`004`, `FR-BATCH-001`–`004`, `FR-ADMIN-003`, `FR-SCRAPE-001`–`002`, `FR-COMM-010`, `NFR-ACC-001`, `ARC-002`, `ARC-003`, `TEC-003`, `TEC-005`) are explicitly retired as `Removed (v0.20.0 — Out of Scope)` leaving `61/61` active requirements (`100%` implemented).
 
 ---
 
-## Executive Scorecard (`v0.17.0`)
+## Executive Scorecard (`v0.20.0`)
 
-| Requirement Category         | Total | `Implemented (v0.1.0–v0.17.0)` | `Partial` | `Planned` | Spec Source                                                                                                                               |
-| ---------------------------- | ----: | -----------------------------: | --------: | --------: | ----------------------------------------------------------------------------------------------------------------------------------------- |
-| **Functional (`FR-*`)**      |    49 |                             49 |         0 |         0 | [functional-requirements.md](./functional-requirements.md)                                                                                |
-| **Non-Functional (`NFR-*`)** |    12 |                             12 |         0 |         0 | [non-functional-requirements.md](./non-functional-requirements.md)                                                                        |
-| **Architectural (`ARC-*`)**  |     8 |                              8 |         0 |         0 | [architectural-technical-requirements.md](./architectural-technical-requirements.md#2-architectural-requirements-arc-001--arc-007)        |
-| **Technical (`TEC-*`)**      |     9 |                              9 |         0 |         0 | [architectural-technical-requirements.md](./architectural-technical-requirements.md#3-technical--operational-requirements-tec-001--tec-008) |
-| **Total**                    | **78** |                        **78** |     **0** |     **0** | **All 3 Requirement Suites (100% Complete; 0 Open `v0.1.0`–`v0.17.0` Items)**                                                             |
+| Requirement Category         | Active Total | `Implemented` | `Removed (v0.20.0)` | `Planned` | Spec Source |
+| ---------------------------- | -----------: | ------------: | ------------------: | --------: | ----------- |
+| **Functional (`FR-*`)**      |           37 |            37 |                  12 |         0 | [functional-requirements.md](./functional-requirements.md) |
+| **Non-Functional (`NFR-*`)** |           11 |            11 |                   1 |         0 | [non-functional-requirements.md](./non-functional-requirements.md) |
+| **Architectural (`ARC-*`)**  |            6 |             6 |                   2 |         0 | [architectural-technical-requirements.md](./architectural-technical-requirements.md) |
+| **Technical (`TEC-*`)**      |            7 |             7 |                   2 |         0 | [architectural-technical-requirements.md](./architectural-technical-requirements.md) |
+| **Total**                    |       **61** |        **61** |              **17** |     **0** | **100% of Active Requirements Implemented** |
 
 ### Delivery Milestones Breakdown
 
@@ -38,6 +36,7 @@ It mirrors the `Status` column inside [functional-requirements.md](./functional-
 | **Automated Pitch Video Pipeline** | `v0.17.0` | `Verified Complete` | Added `TEC-009` (`./run.sh generate-video`, `data/VIDEO_STORYBOARD.json`, Gemini TTS + Playwright + `ffmpeg` 16:9 compositor; `78` cumulative Implemented) |
 | **Pitch Video v2 (Touch, Diagram, 2:30 & Admin)** | `v0.18.0` | `Verified Complete` | Upgraded `TEC-009` with touch/scroll finger indicators, `150s` (`2:30`) calibration, Alfred-only branding, `docs/usage/alfred-matchmaking-diagram.png`, live `/admin` Scene 9, & `--local` mode (`78` cumulative Implemented) |
 | **Cohabs Visual Parity & Clean You/Settings** | `v0.19.0` | `Verified Complete` | Aligned UI to 81 Cohabs screenshots (`Switch`, warm-sand chips, `Feed`/`Home`/`Edit profile`/`Milestones`/clean `You` tab + `Settings -> Meetups & Alfred`; `78` cumulative Implemented) |
+| **Zero Payment Sharing & Authentic Mock Screens** | `v0.20.0` | `Verified Complete` | Removes all payment sharing / splitting / Pantry code & docs (`17` legacy IDs retired); ships native `Feedback`, `My stay`, and read-only `Payments` screens (`61/61` active Implemented) |
 
 ---
 
@@ -106,7 +105,7 @@ Every requirement below satisfies its acceptance criteria cleanly and is verifie
 | **FR-OPS-001**   | `FR`     | `Implemented (v0.9.0)` | `cohab-hackathon-ui/src/components/{admin-console-client,pitch-screen-client}.tsx`, `src/app/pitch/page.tsx`, `src/components/{hackathon/*,ui/*}`, `components.json` | `@hackathon/ui` (`Logo`, `Wordmark`, `QrCode`, `Button`, `Badge`, `Card`, `Switch`, `Progress`, `Alert`, `Tabs`, `Separator`) + `leases.csv` stay-length lift & renewal risk verified (`36/36` UI unit tests, `next build` `45` routes) |
 | **NFR-ACC-002**  | `NFR`    | `Implemented (v0.4.0)` | `cohab-hackathon-ui/src/lib/matcher.ts`, `src/lib/matcher.test.ts` | `7/7` unit tests pass directly in Node (`24/24` total UI unit tests) |
 | **FR-UX-001**    | `FR`     | `Implemented (v0.10.0)` | `cohab-hackathon-ui/src/app/(community)/onboarding/page.tsx`, `src/app/actions/auth.ts`, `src/app/signup/page.tsx`, `src/proxy.ts`, `src/lib/community-store.ts`, `src/app/api/admin/users/route.ts`, `src/components/admin-console-client.tsx` | Verified `/onboarding` (`200`), signup random assignment (`flagey-10` / `jourdan-20`), non-admin house lock & admin `PATCH /api/admin/users` house reassignment (`200`) |
-| **FR-UX-002**    | `FR`     | `Implemented (v0.19.0)` | `src/app/(community)/account/page.tsx`, `src/components/{profile-preferences-client,account-sub-views}.tsx`, `src/lib/cohabs-profile-catalog.ts` | Clean `You` tab without noise below `Log out`, `Payments` dinner splits (`?view=payments`), `Settings -> Meetups & Alfred` (`?view=settings`), `0` overflow & `0` console errors in `390×844` Playwright check |
+| **FR-UX-002**    | `FR`     | `Implemented (v0.20.0)` | `src/app/(community)/account/page.tsx`, `src/components/{profile-preferences-client,account-sub-views,cohabs-ui}.tsx`, `src/lib/cohabs-profile-catalog.ts` | Clean `You` tab without noise, native `Feedback` (`?view=feedback`), `My stay` (`?view=my-stay`), read-only `Payments` mockup (`?view=payments` with zero payment sharing), and `Settings -> Meetups & Alfred` (`?view=settings`) |
 | **FR-UX-003**    | `FR`     | `Implemented (v0.10.0)` | `cohab-hackathon-ui/src/hackathon-theme.css`, `src/components/ui/{button,badge,switch,tabs}.tsx`, `src/components/{hackathon/wordmark,weekend-optin-modal,cohabs-ui}.tsx`, `src/app/(community)/{matches,feed,home,explore,perks}/page.tsx`, `src/lib/matcher.ts` (`isFoodOrDinnerSpark`) | Verified zero `#feff77` yellow tokens, Meetups/Alfred branding, score breakdown toggle, and food-only HelloFresh kits in `matcher.test.ts` (`39/39` total UI unit tests) |
 | **FR-UX-004**    | `FR`     | `Implemented (v0.10.0)` | `cohab-hackathon-ui/src/app/api/community/{sparks/[id]/respond,match}/route.ts`, `src/components/community-provider.tsx`, `src/lib/{matcher,gemini-matcher}.ts`, `drizzle/0006_v0100_onboarding_and_prefs.sql` | Verified `0006` Postgres 17 migration, `integration.test.ts` (`4/4`), `POST /respond` atomic snapshot + `mutationEpochRef` race guard, passed `(tag, slot)` exclusion, and push-only notification limits (`39/39` UI unit tests, `40/40` concurrent burst) |
 | **FR-UX-005**    | `FR`     | `Implemented (v0.11.0)` | `cohab-hackathon-ui/drizzle/0007_rename_sparks_to_meetups.sql`, `src/app/(community)/meetups/page.tsx`, `src/app/api/community/meetups/*`, `src/lib/{community-types,community-validation,cohabs-perks,matcher,community-store,gemini-matcher}.ts`, `src/components/{admin-console-client,pitch-screen-client,community-provider,app-shell,persona-switcher}.tsx` | Zero remaining `spark` product identifiers in `cohab-hackathon-ui/src/` & `SEED_COMMUNITY.json`; `0007` Postgres 17 migration + `integration.test.ts` (`4/4`) + `next build` (`44` routes) passing |

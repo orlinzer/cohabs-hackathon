@@ -14,13 +14,10 @@ import {
   checkMemberSuggestionBudget,
   computeBuddyMatches,
   computeCommunityHealth,
-  computeDinnerKitLogistics,
   computeHybridScore,
   cosineSimilarity,
-  createDinnerKitFromPreset,
   generateProactiveMeetups,
   generateVideoCallLink,
-  isFoodOrDinnerMeetup,
   scoreMemberToMeetup,
 } from "./matcher.ts";
 
@@ -230,36 +227,6 @@ describe("computeBuddyMatches & computeCommunityHealth", () => {
   });
 });
 
-describe("computeDinnerKitLogistics (Cohabs HelloFresh)", () => {
-  it("computes cent-exact shares, dietary adaptations, and WhatsApp shopping export", () => {
-    const kit = createDinnerKitFromPreset("pasta", "m1", "Ada Nakamura");
-    const crew = [
-      {
-        ...COMMUNITY_SEED_DATA.members[0],
-        dietary: "vegan" as const,
-      },
-      {
-        ...COMMUNITY_SEED_DATA.members[1],
-        dietary: "vegetarian" as const,
-      },
-      {
-        ...COMMUNITY_SEED_DATA.members[2],
-        dietary: "none" as const,
-      },
-    ];
-
-    const summary = computeDinnerKitLogistics(kit, crew, "Friday Pasta");
-    const sumShares = Number(
-      summary.perPersonSharesEur.reduce((a, b) => a + b, 0).toFixed(2),
-    );
-    assert.equal(sumShares, kit.totalBoxEur);
-    assert.equal(summary.dietaryAlerts.length, 2);
-    assert.equal(summary.claimedCount, 1);
-    assert.equal(summary.whatsAppShoppingText.includes("Cohabs HelloFresh"), true);
-    assert.equal(summary.whatsAppShoppingText.includes("Ada"), true);
-  });
-});
-
 describe("buildMeetupIcs & buildMeetupWhatsAppText", () => {
   it("formats valid VCALENDAR and WhatsApp share summaries", () => {
     const meetup = COMMUNITY_SEED_DATA.meetups[0];
@@ -366,37 +333,7 @@ describe("v0.9.0 Hybrid Scoring, Budgets, Video Links & Stay-Length Retention", 
   });
 });
 
-describe("v0.10.0 UX Guards: Food-Only Dinner Kits, Passed Memory & Readable Emojis/Slots", () => {
-  it("restricts HelloFresh Dinner Kits strictly to food or cooking meetups", () => {
-    assert.equal(
-      isFoodOrDinnerMeetup({
-        title: "Sunday Pasta Dinner",
-        activityTag: "Cooking",
-        description: "Cook homemade ragu together",
-        scope: "house_only",
-      }),
-      true,
-    );
-    assert.equal(
-      isFoodOrDinnerMeetup({
-        title: "Sunrise Bois de la Cambre 5K",
-        activityTag: "Running",
-        description: "Casual 5K run with neighbors",
-        scope: "city",
-      }),
-      false,
-    );
-    assert.equal(
-      isFoodOrDinnerMeetup({
-        title: "Global Virtual Pizza Chat",
-        activityTag: "Cooking",
-        description: "Remote catchup across cities",
-        scope: "global_virtual",
-      }),
-      false,
-    );
-  });
-
+describe("v0.10.0 UX Guards: Passed Memory & Readable Emojis/Slots", () => {
   it("remembers declined/passed (activityTag, timeSlot) pairs when generating proactive meetups", () => {
     const focus = {
       ...COMMUNITY_SEED_DATA.members[0],

@@ -9,15 +9,12 @@ import {
   Lock,
   MapPin,
   MessageCircle,
-  Package,
   Plus,
   Search,
   Send,
   Share2,
   ShieldCheck,
-  ShoppingBag,
   Sparkles,
-  UtensilsCrossed,
   Video,
 } from "lucide-react";
 import Link from "next/link";
@@ -30,13 +27,9 @@ import {
 import { useCommunity } from "@/components/community-provider";
 import { Badge } from "@/components/ui/badge";
 import { getShortHouseName } from "@/lib/cohabs-app-data";
-import type { CommunityMember } from "@/lib/community-types";
 import {
   buildMeetupIcs,
   buildMeetupWhatsAppText,
-  computeDinnerKitLogistics,
-  DINNER_KIT_PRESETS,
-  isFoodOrDinnerMeetup,
 } from "@/lib/matcher";
 
 const QUICK_ICEBREAKERS = [
@@ -66,7 +59,6 @@ export default function MyMeetupsPage() {
     postMessage,
     respondMeetup,
     finalizePlan,
-    updateDinnerKit,
     showToast,
   } = useCommunity();
 
@@ -76,9 +68,6 @@ export default function MyMeetupsPage() {
   const [drafts, setDrafts] = useState<Record<string, string>>({});
   const [planDrafts, setPlanDrafts] = useState<Record<string, string>>({});
   const [editingPlanId, setEditingPlanId] = useState<string | null>(null);
-  const [presetByMeetup, setPresetByMeetup] = useState<Record<string, string>>(
-    {},
-  );
 
   const memberMap = useMemo(
     () => new Map(members.map((m) => [m.id, m])),
@@ -119,14 +108,6 @@ export default function MyMeetupsPage() {
       .map((id) => memberMap.get(id)?.name.split(" ")[0])
       .filter((n): n is string => Boolean(n));
     const text = buildMeetupWhatsAppText(entry.meetup, hostName, names);
-    window.open(
-      `https://wa.me/?text=${encodeURIComponent(text)}`,
-      "_blank",
-      "noopener,noreferrer",
-    );
-  }
-
-  function handleWhatsAppDinnerKit(text: string) {
     window.open(
       `https://wa.me/?text=${encodeURIComponent(text)}`,
       "_blank",
@@ -321,23 +302,12 @@ export default function MyMeetupsPage() {
         const { meetup } = entry;
         const hostHouse = houseMap.get(meetup.houseId);
         const meetupMsgs = messages.filter((m) => m.meetupId === meetup.id);
-        const joinedMembers = entry.joinedMemberIds
-          .map((id) => memberMap.get(id))
-          .filter((m): m is CommunityMember => m !== undefined);
 
         const isLockedIn = entry.myCommitmentStatus === "locked_in";
         const lockPct =
           entry.joinedCount > 0
             ? Math.round((entry.lockedInCount / entry.joinedCount) * 100)
             : 0;
-        const kitLogistics =
-          meetup.dinnerKit && meetup.dinnerKit.enabled
-            ? computeDinnerKitLogistics(
-                meetup.dinnerKit,
-                joinedMembers,
-                meetup.title,
-              )
-            : null;
 
         return (
           <article
@@ -528,190 +498,6 @@ export default function MyMeetupsPage() {
                 </p>
               )}
             </div>
-
-            {/* "Cohabs HelloFresh" Shared Dinner Kit & Logistics */}
-            {meetup.dinnerKit?.enabled && kitLogistics ? (
-              <div className="rounded-sm border border-[#E5DDD0] bg-[#FBF6EE] p-3.5">
-                <div className="flex flex-wrap items-start justify-between gap-2">
-                  <div>
-                    <span className="inline-flex items-center gap-1 rounded-full bg-[#C2E5CE] px-2.5 py-0.5 text-[10px] font-semibold text-[#141413]">
-                      <UtensilsCrossed className="h-3 w-3" aria-hidden="true" />
-                      Cohabs HelloFresh Kit
-                    </span>
-                    <h3 className="mt-1 font-serif text-base font-medium text-[#141413]">
-                      {meetup.dinnerKit.recipeName}
-                    </h3>
-                    <p className="text-[11px] text-[#6B655D]">
-                      €{kitLogistics.totalEur.toFixed(2)} total ·{" "}
-                      <strong className="text-[#141413]">
-                        {kitLogistics.perPersonLabel}
-                      </strong>{" "}
-                      ({kitLogistics.headcount} people)
-                    </p>
-                  </div>
-
-                  <button
-                    type="button"
-                    onClick={() =>
-                      void updateDinnerKit(meetup.id, { action: "disable" })
-                    }
-                    className="text-[10px] font-medium text-[#6B655D] hover:text-[#141413]"
-                  >
-                    Remove Kit
-                  </button>
-                </div>
-
-                <div className="mt-2.5 grid grid-cols-2 gap-1.5 rounded-full border border-[#E5DDD0] bg-white p-1">
-                  <button
-                    type="button"
-                    onClick={() =>
-                      void updateDinnerKit(meetup.id, {
-                        action: "set_mode",
-                        mode: "bring_items",
-                      })
-                    }
-                    className={`inline-flex h-8 items-center justify-center gap-1 rounded-full font-serif text-xs font-medium transition ${
-                      meetup.dinnerKit.mode === "bring_items"
-                        ? "bg-[#D9DFEA] font-semibold text-[#141413]"
-                        : "text-[#6B655D]"
-                    }`}
-                  >
-                    <ShoppingBag className="h-3 w-3" aria-hidden="true" />
-                    Split Ingredients
-                  </button>
-                  <button
-                    type="button"
-                    onClick={() =>
-                      void updateDinnerKit(meetup.id, {
-                        action: "set_mode",
-                        mode: "cohabs_box",
-                      })
-                    }
-                    className={`inline-flex h-8 items-center justify-center gap-1 rounded-full font-serif text-xs font-medium transition ${
-                      meetup.dinnerKit.mode === "cohabs_box"
-                        ? "bg-[#C2E5CE] font-semibold text-[#141413]"
-                        : "text-[#6B655D]"
-                    }`}
-                  >
-                    <Package className="h-3 w-3" aria-hidden="true" />
-                    Cohabs Dinner Box
-                  </button>
-                </div>
-
-                {kitLogistics.dietaryAlerts.length > 0 ? (
-                  <div className="mt-2 rounded-sm bg-[#DCEEE1] px-2.5 py-1.5 text-[11px] font-medium text-[#141413]">
-                    🥗 Auto-adapted for group:{" "}
-                    {kitLogistics.dietaryAlerts.join(" · ")}
-                  </div>
-                ) : null}
-
-                {meetup.dinnerKit.mode === "bring_items" ? (
-                  <div className="mt-2.5 flex flex-col gap-1.5">
-                    {meetup.dinnerKit.items.map((item) => {
-                      const mine = item.claimedByMemberId === activeMember.id;
-                      return (
-                        <button
-                          key={item.id}
-                          type="button"
-                          onClick={() =>
-                            void updateDinnerKit(meetup.id, {
-                              action: "claim_item",
-                              itemId: item.id,
-                            })
-                          }
-                          className={`flex items-center justify-between gap-2 rounded-sm border px-3 py-2 text-left text-xs transition ${
-                            mine
-                              ? "border-[#141413] bg-[#DCEEE1]"
-                              : "border-[#E5DDD0] bg-white hover:border-[#141413]/40"
-                          }`}
-                        >
-                          <div className="min-w-0">
-                            <p className="truncate font-medium text-[#141413]">
-                              {item.name}
-                            </p>
-                            <p className="text-[10px] text-[#6B655D]">
-                              Qty: {item.qty}
-                            </p>
-                          </div>
-                          <span
-                            className={`shrink-0 rounded-full px-2.5 py-0.5 text-[10px] font-semibold ${
-                              item.claimedByName
-                                ? mine
-                                  ? "bg-[#141413] text-white"
-                                  : "bg-[#D9DFEA] text-[#141413]"
-                                : "border border-[#141413] bg-[#BDD1FF] text-[#141413]"
-                            }`}
-                          >
-                            {item.claimedByName
-                              ? mine
-                                ? "You bring ✓"
-                                : `${item.claimedByName}`
-                              : "Claim"}
-                          </span>
-                        </button>
-                      );
-                    })}
-                  </div>
-                ) : (
-                  <div className="mt-2.5 rounded-sm border border-[#E5DDD0] bg-white p-2.5 text-xs text-[#141413]">
-                    <p className="font-semibold text-[#2E4A3E]">
-                      Shared Cohabs Box ready ({kitLogistics.perPersonLabel})
-                    </p>
-                    <p className="mt-0.5 text-[11px] text-[#6B655D]">
-                      Cent-exact shares:{" "}
-                      {kitLogistics.perPersonSharesEur
-                        .map((s) => `€${s.toFixed(2)}`)
-                        .join(" + ")}{" "}
-                      = €{kitLogistics.totalEur.toFixed(2)}
-                    </p>
-                  </div>
-                )}
-
-                <button
-                  type="button"
-                  onClick={() =>
-                    handleWhatsAppDinnerKit(kitLogistics.whatsAppShoppingText)
-                  }
-                  className="cohabs-outline-pill mt-2.5 h-8 w-full px-3 text-xs"
-                >
-                  <Share2 className="h-3 w-3" aria-hidden="true" />
-                  Export Shopping &amp; Roles to WhatsApp
-                </button>
-              </div>
-            ) : isFoodOrDinnerMeetup(meetup) ? (
-              <div className="flex flex-wrap items-center gap-2 rounded-sm border border-dashed border-[#DDD5C9] bg-[#F8F1E7]/60 px-3 py-2.5">
-                <select
-                  aria-label="Choose dinner kit recipe"
-                  value={presetByMeetup[meetup.id] ?? "ramen"}
-                  onChange={(e) =>
-                    setPresetByMeetup((prev) => ({
-                      ...prev,
-                      [meetup.id]: e.target.value,
-                    }))
-                  }
-                  className="h-8 min-w-0 flex-1 rounded-full border border-[#DDD5C9] bg-white px-3 text-[11px] text-[#141413]"
-                >
-                  {DINNER_KIT_PRESETS.map((p) => (
-                    <option key={p.key} value={p.key}>
-                      {p.recipeName} (€{p.totalBoxEur.toFixed(2)})
-                    </option>
-                  ))}
-                </select>
-                <button
-                  type="button"
-                  onClick={() =>
-                    void updateDinnerKit(meetup.id, {
-                      action: "enable",
-                      presetKey: presetByMeetup[meetup.id] ?? "ramen",
-                    })
-                  }
-                  className="cohabs-cta-pill h-8 shrink-0 px-3.5 text-xs"
-                >
-                  <UtensilsCrossed className="h-3 w-3" aria-hidden="true" />
-                  Add Dinner Kit
-                </button>
-              </div>
-            ) : null}
 
             {/* Calendar & WhatsApp Actions */}
             <div className="grid grid-cols-2 gap-2">

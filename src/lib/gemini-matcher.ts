@@ -47,7 +47,6 @@ export interface GeminiMatchProposal {
   suggested_venue_or_perk: string;
   time_slot: AvailabilitySlot;
   scheduled_label: string;
-  estimated_cost: string;
   short_pitch: string;
   why_you_matched: string;
   activity_tag: string;
@@ -88,7 +87,6 @@ const geminiProposalSchema = z.object({
         title: z.string().trim().min(3).max(90),
         suggested_venue_or_perk: z.string().trim().min(2).max(120),
         time_slot: z.string().trim(),
-        estimated_cost: z.string().trim().max(40).default("Free"),
         short_pitch: z.string().trim().min(8).max(260),
         why_you_matched: z.string().trim().min(8).max(320),
         activity_tag: z.string().trim().min(2).max(40).default("Social"),
@@ -330,12 +328,10 @@ export async function runGeminiMatchPipeline(options: {
     origin: r.origin,
     createdByMemberId: r.createdByMemberId,
     finalizedPlan: r.finalizedPlan,
-    dinnerKit: r.dinnerKit ?? null,
     scope: r.scope ?? "city",
     videoLink: r.videoLink ?? null,
     partnerPerkId: r.partnerPerkId ?? null,
     aiWhyMatched: r.aiWhyMatched ?? "",
-    estimatedCost: r.estimatedCost ?? "Free",
     createdAt: r.createdAt.toISOString(),
   }));
 
@@ -630,7 +626,6 @@ Return strict JSON matching:
       "title": "short catchy title (max 80 chars)",
       "suggested_venue_or_perk": "venue or Cohabs perk name",
       "time_slot": "one allowed enum",
-      "estimated_cost": "e.g. Free or €9.50 or €12",
       "short_pitch": "1-2 inviting sentences",
       "why_you_matched": "transparent AI explanation referencing shared interests/clubs/perk/free slot",
       "activity_tag": "1-2 word tag e.g. Cooking, Running, Board games",
@@ -676,7 +671,6 @@ Return strict JSON matching:
               matchingPartner?.name ?? item.suggested_venue_or_perk,
             time_slot: validSlot,
             scheduled_label: validSlotMeta.defaultScheduleLabel,
-            estimated_cost: item.estimated_cost,
             short_pitch: item.short_pitch,
             why_you_matched: item.why_you_matched,
             activity_tag: item.activity_tag,
@@ -747,11 +741,6 @@ Return strict JSON matching:
           suggested_venue_or_perk: perk?.name ?? draft.meetup.location,
           time_slot: draft.meetup.timeSlot,
           scheduled_label: draft.meetup.scheduledLabel,
-          estimated_cost: perk?.isFeaturedSponsor
-            ? "€9.50/member"
-            : perk
-              ? "Perk Discount"
-              : "Free",
           short_pitch:
             idx === 0 && perk
               ? `${draft.meetup.description} Powered by Cohabs Perk: ${perk.offerHeadline}.`
@@ -792,7 +781,6 @@ Return strict JSON matching:
               : matchedPerk?.name ?? `${focusHouse?.name ?? "Maison"} Shared Lounge`,
           time_slot: dominantSlot,
           scheduled_label: slotMeta.defaultScheduleLabel,
-          estimated_cost: matchedPerk ? "Perk Discount" : "Free",
           short_pitch: `Curated small-group Meetup for 6–8 neighbors (${topNames || "local residents"}) with matching free ${slotMeta.label} time.`,
           why_you_matched: `Hybrid 40/30/20/10 match across shared interests (${focusTags.slice(0, 3).join(", ")}), zero RSVP slot conflicts, and ${matchedPerk?.name ?? "local house"} fit.`,
           activity_tag: adHocTag,
@@ -830,7 +818,6 @@ Return strict JSON matching:
       videoLink: proposal.video_link ?? undefined,
       partnerPerkId: proposal.partner_perk_id ?? undefined,
       aiWhyMatched: proposal.why_you_matched,
-      estimatedCost: proposal.estimated_cost,
       starterPlanNote: `AI Starter Plan: ${proposal.short_pitch} Why matched: ${proposal.why_you_matched} (${proposal.scheduled_label} · ${proposal.suggested_venue_or_perk}).`,
     });
     created.push(meetup);

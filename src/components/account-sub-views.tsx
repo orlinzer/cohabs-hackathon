@@ -10,37 +10,42 @@ import {
   Check,
   ChevronDown,
   ChevronRight,
+  ClipboardList,
   Clock,
-  CreditCard,
+  Copy,
+  DoorOpen,
   ExternalLink,
   FileText,
+  Files,
   FolderLock,
   Globe,
   HeartHandshake,
   Home,
   Languages,
+  List,
   ListChecks,
   Lock,
   MapPin,
-  Package,
   Plane,
+  ReceiptText,
   Search,
-  ShoppingBag,
+  ShoppingCart,
   Sparkles,
   UserCheck,
   UserCircle2,
-  UtensilsCrossed,
   Video,
+  Wallet,
   X,
 } from "lucide-react";
 import Link from "next/link";
 import { useMemo, useState } from "react";
-import { getShortHouseName } from "@/lib/cohabs-app-data";
 import {
+  COHABS_FEEDBACK_ITEMS,
   COHABS_INTEREST_CATEGORIES,
   COHABS_LANGUAGES,
   COHABS_MILESTONE_GROUPS,
   DEFAULT_HOTSPOTS,
+  getHouseStayMockDetails,
   TOTAL_MILESTONE_BADGES,
   type MilestoneBadgeItem,
   type MilestoneCategoryGroup,
@@ -53,15 +58,17 @@ import {
   type AvailabilitySlot,
   type CommunityHouse,
   type CommunityMember,
+  type DietaryTag,
   type GroupSizePref,
-  type MeetupParticipantRecord,
-  type MeetupRecord,
   type NotificationDelivery,
   type SocialScope,
 } from "@/lib/community-types";
-import { computeDinnerKitLogistics } from "@/lib/matcher";
-import type { DietaryTag } from "@/lib/pantry-types";
-import { CohabsProfileArc } from "./cohabs-ui";
+import {
+  AlfredClocheIcon,
+  CohabsProfileArc,
+  CohabsStayDiningHero,
+  FeedbackMoodFace,
+} from "./cohabs-ui";
 import { Switch } from "./ui/switch";
 
 export function SubViewHeader({
@@ -833,157 +840,358 @@ export function MilestonesSubView({
   );
 }
 
-export function PaymentsSubView({
+export function FeedbackSubView({
+  onShowToast,
+  onBack,
+}: {
+  onShowToast: (msg: string) => void;
+  onBack: () => void;
+}) {
+  const [filterTab, setFilterTab] = useState<"pending" | "answered">("pending");
+  const [ratings, setRatings] = useState<Record<string, 1 | 2 | 3 | 4 | 5>>(() => {
+    const initial: Record<string, 1 | 2 | 3 | 4 | 5> = {};
+    for (const item of COHABS_FEEDBACK_ITEMS) {
+      if (item.defaultStatus === "answered" && item.defaultRating) {
+        initial[item.id] = item.defaultRating;
+      }
+    }
+    return initial;
+  });
+
+  const pendingItems = COHABS_FEEDBACK_ITEMS.filter(
+    (item) => ratings[item.id] === undefined,
+  );
+  const answeredItems = COHABS_FEEDBACK_ITEMS.filter(
+    (item) => ratings[item.id] !== undefined,
+  );
+  const visibleItems = filterTab === "pending" ? pendingItems : answeredItems;
+
+  return (
+    <div className="flex flex-col gap-4 pb-6">
+      <SubViewHeader title="Feedback" onBack={onBack} />
+
+      <div className="flex items-center gap-2">
+        <button
+          type="button"
+          onClick={() => setFilterTab("pending")}
+          className={`inline-flex h-9 items-center gap-2 rounded-full px-3.5 font-serif text-sm transition ${
+            filterTab === "pending"
+              ? "bg-[#D9DFEA] font-semibold text-[#141413]"
+              : "border border-[#DDD5C9] bg-transparent text-[#141413]"
+          }`}
+        >
+          <span>Pending</span>
+          <span className="flex h-5 w-5 items-center justify-center rounded-full bg-white font-sans text-[11px] font-bold text-[#141413]">
+            {pendingItems.length}
+          </span>
+        </button>
+
+        <button
+          type="button"
+          onClick={() => setFilterTab("answered")}
+          className={`inline-flex h-9 items-center gap-2 rounded-full px-4 font-serif text-sm transition ${
+            filterTab === "answered"
+              ? "bg-[#D9DFEA] font-semibold text-[#141413]"
+              : "border border-[#DDD5C9] bg-transparent text-[#141413]"
+          }`}
+        >
+          <span>Answered</span>
+        </button>
+      </div>
+
+      <div className="flex flex-col gap-3">
+        {visibleItems.length === 0 ? (
+          <div className="bg-white p-6 text-center text-sm text-[#6B655D]">
+            {filterTab === "pending"
+              ? "All caught up — zero pending feedback requests."
+              : "No answered feedback yet."}
+          </div>
+        ) : (
+          visibleItems.map((item) => {
+            const chosen = ratings[item.id];
+            return (
+              <article key={item.id} className="bg-white p-5">
+                <div className="flex items-start justify-between gap-3">
+                  <h2 className="font-serif text-[18px] leading-snug font-bold text-[#141413]">
+                    {item.question}
+                  </h2>
+                  <span className="shrink-0 pt-0.5 text-xs text-[#6B655D]">
+                    {item.dateLabel}
+                  </span>
+                </div>
+
+                {item.detail ? (
+                  <p className="mt-2 flex items-center gap-1.5 text-xs text-[#6B655D]">
+                    <ClipboardList
+                      className="h-3.5 w-3.5 shrink-0 text-[#6B655D]"
+                      aria-hidden="true"
+                    />
+                    <span>{item.detail}</span>
+                  </p>
+                ) : null}
+
+                <div className="mt-4 grid grid-cols-5 justify-items-center gap-2">
+                  {([1, 2, 3, 4, 5] as const).map((level) => {
+                    const selected = chosen === level;
+                    return (
+                      <button
+                        key={level}
+                        type="button"
+                        aria-label={`Rate satisfaction ${level} of 5`}
+                        onClick={() => {
+                          setRatings((prev) => ({ ...prev, [item.id]: level }));
+                          onShowToast("Feedback submitted — thank you!");
+                        }}
+                        className={`rounded-full p-0.5 transition ${
+                          selected
+                            ? "ring-2 ring-[#141413]"
+                            : chosen !== undefined
+                              ? "opacity-45 hover:opacity-80"
+                              : ""
+                        }`}
+                      >
+                        <FeedbackMoodFace level={level} />
+                      </button>
+                    );
+                  })}
+                </div>
+              </article>
+            );
+          })
+        )}
+      </div>
+    </div>
+  );
+}
+
+export function MyStaySubView({
   house,
-  foodSplitEntries,
-  members,
-  participants,
-  activeMemberId,
-  onUpdateDinnerKit,
+  activeMember,
+  onShowToast,
   onBack,
 }: {
   house: CommunityHouse;
-  foodSplitEntries: { meetup: MeetupRecord }[];
-  members: CommunityMember[];
-  participants: MeetupParticipantRecord[];
-  activeMemberId: string;
-  onUpdateDinnerKit: (
-    meetupId: string,
-    payload: { action: "set_mode"; mode: "bring_items" | "cohabs_box" },
-  ) => Promise<void>;
+  activeMember: CommunityMember;
+  onShowToast: (msg: string) => void;
   onBack: () => void;
 }) {
+  const stay = getHouseStayMockDetails(house, activeMember);
+
+  function handleCopyAddress() {
+    if (typeof navigator !== "undefined" && navigator.clipboard) {
+      void navigator.clipboard.writeText(stay.address);
+    }
+    onShowToast("Address copied");
+  }
+
+  return (
+    <div className="flex flex-col pb-6">
+      <div className="mb-3">
+        <SubViewHeader title="My stay" onBack={onBack} />
+      </div>
+
+      <CohabsStayDiningHero />
+
+      <div className="pt-4">
+        <h2 className="font-serif text-[22px] font-bold tracking-tight text-[#141413]">
+          {stay.houseShort}
+          <span className="mx-1.5 font-normal text-[#9F958A]">·</span>
+          {stay.roomLabel}
+        </h2>
+
+        <div className="mt-1 flex items-center gap-2 text-xs text-[#141413]">
+          <span>{stay.address}</span>
+          <button
+            type="button"
+            aria-label="Copy residence address"
+            onClick={handleCopyAddress}
+            className="inline-flex h-6 w-6 items-center justify-center rounded-sm text-[#6B655D] hover:bg-black/5 hover:text-[#141413]"
+          >
+            <Copy className="h-3.5 w-3.5" aria-hidden="true" />
+          </button>
+        </div>
+      </div>
+
+      <div className="mt-4 grid grid-cols-2 divide-x divide-[#E5DDD0] border-y border-[#E5DDD0] py-4 text-center">
+        <div>
+          <p className="text-xs text-[#6B655D]">Move in</p>
+          <p className="mt-1 font-serif text-xl font-bold text-[#141413]">
+            {stay.moveInDate}
+          </p>
+        </div>
+        <div>
+          <p className="text-xs text-[#6B655D]">Move out</p>
+          <p className="mt-1 font-serif text-xl font-bold text-[#141413]">
+            {stay.moveOutDate}
+          </p>
+        </div>
+      </div>
+
+      <div className="mt-2 divide-y divide-[#E5DDD0]">
+        {[
+          {
+            label: "Documents",
+            icon: Files,
+            msg: `Lease & welcome pack ready for ${stay.houseShort}`,
+          },
+          {
+            label: "Room inventory",
+            icon: List,
+            msg: `Check-in photos verified for ${stay.roomLabel}`,
+          },
+          {
+            label: "Manage packs",
+            icon: ShoppingCart,
+            msg: "Bedding & welcome pack active",
+          },
+          {
+            label: "Request move-out",
+            icon: DoorOpen,
+            msg: `Current notice period opens 60 days before ${stay.moveOutDate}`,
+          },
+        ].map(({ label, icon: Icon, msg }) => (
+          <button
+            key={label}
+            type="button"
+            onClick={() => onShowToast(msg)}
+            className="flex w-full items-center justify-between py-4 text-left transition hover:bg-black/[0.02]"
+          >
+            <span className="flex items-center gap-3 text-sm font-medium text-[#141413]">
+              <Icon className="h-4 w-4 text-[#141413]" aria-hidden="true" />
+              {label}
+            </span>
+            <ChevronRight className="h-4 w-4 text-[#141413]" aria-hidden="true" />
+          </button>
+        ))}
+      </div>
+    </div>
+  );
+}
+
+export function PaymentsSubView({
+  house,
+  activeMember,
+  onShowToast,
+  onBack,
+}: {
+  house: CommunityHouse;
+  activeMember: CommunityMember;
+  onShowToast: (msg: string) => void;
+  onBack: () => void;
+}) {
+  const stay = getHouseStayMockDetails(house, activeMember);
+
   return (
     <div className="flex flex-col gap-5 pb-6">
       <SubViewHeader title="Payments" onBack={onBack} />
 
-      <section className="rounded-2xl border border-[#E5DDD0] bg-white p-4">
-        <div className="flex items-center justify-between gap-2">
-          <div>
-            <p className="text-xs font-semibold uppercase tracking-wide text-[#6B655D]">
-              Monthly Rent &amp; Membership
-            </p>
-            <p className="mt-1 font-serif text-lg text-[#141413]">
-              {getShortHouseName(house.name)} · All settled
-            </p>
-          </div>
-          <span className="rounded-full bg-[#C2E5CE] px-3 py-1 text-[11px] font-semibold text-[#141413]">
-            Paid
+      <div className="flex flex-col gap-3.5 pt-1">
+        <div className="flex items-center justify-between">
+          <span className="text-sm font-medium text-[#141413]">
+            Current payment
           </span>
-        </div>
-      </section>
-
-      <section className="rounded-2xl border border-[#E5DDD0] bg-white p-4">
-        <div className="flex items-center justify-between gap-2">
-          <div className="flex items-center gap-2">
-            <CreditCard className="h-4 w-4 text-[#141413]" aria-hidden="true" />
-            <h2 className="font-serif text-lg font-medium text-[#141413]">
-              Dinner Box Splits
-            </h2>
-          </div>
-          <span className="rounded-full bg-[#DCEEE1] px-2.5 py-0.5 text-[11px] font-semibold text-[#141413]">
-            {foodSplitEntries.length} active
+          <span className="rounded-full bg-[#BCE5C8] px-3 py-1 text-[10px] font-bold uppercase tracking-wider text-[#141413]">
+            PAID
           </span>
         </div>
 
-        <div className="mt-3 flex flex-col gap-2.5">
-          {foodSplitEntries.length === 0 ? (
-            <p className="rounded-xl bg-[#FAF8F5] p-3 text-xs text-[#6B655D]">
-              No active food dinner splits yet. Join any cooking Meetup to split
-              a HelloFresh Cohabs box with housemates.
-            </p>
-          ) : (
-            foodSplitEntries.map(({ meetup }) => {
-              const kit = meetup.dinnerKit;
-              const joinedIds = new Set(
-                participants
-                  .filter(
-                    (p) => p.meetupId === meetup.id && p.status === "joined",
-                  )
-                  .map((p) => p.memberId),
-              );
-              const joinedMembers = members.filter((m) => joinedIds.has(m.id));
-              const logistics = kit
-                ? computeDinnerKitLogistics(kit, joinedMembers, meetup.title)
-                : null;
-              return (
-                <div
-                  key={meetup.id}
-                  className="rounded-xl border border-[#E5DDD0] bg-[#FAF8F5] p-3"
-                >
-                  <div className="flex items-start justify-between gap-2">
-                    <div>
-                      <p className="font-serif text-sm font-medium text-[#141413]">
-                        {meetup.title}
-                      </p>
-                      <p className="text-[11px] text-[#6B655D]">
-                        {meetup.scheduledLabel} ·{" "}
-                        {kit?.enabled && logistics
-                          ? `${logistics.perPersonLabel} (${logistics.headcount} members)`
-                          : "Enable Dinner Kit in Chat"}
-                      </p>
-                    </div>
-                    <Link
-                      href="/meetups"
-                      className="cohabs-outline-pill shrink-0 bg-white px-2.5 py-1 text-[11px]"
-                    >
-                      <UtensilsCrossed className="h-3 w-3" aria-hidden="true" />
-                      Open
-                    </Link>
-                  </div>
+        <div className="flex items-center justify-between">
+          <span className="text-sm font-medium text-[#141413]">
+            Next payment
+          </span>
+          <span className="rounded-full bg-[#D9DFEA] px-3 py-1 text-[10px] font-bold uppercase tracking-wider text-[#141413]">
+            WAITING
+          </span>
+        </div>
+      </div>
 
-                  {kit?.enabled ? (
-                    <div className="mt-2.5 grid grid-cols-2 gap-1.5 rounded-full border border-[#E5DDD0] bg-white p-1">
-                      <button
-                        type="button"
-                        onClick={() =>
-                          void onUpdateDinnerKit(meetup.id, {
-                            action: "set_mode",
-                            mode: "bring_items",
-                          })
-                        }
-                        className={`inline-flex h-8 items-center justify-center gap-1 rounded-full text-[11px] font-medium ${
-                          kit.mode === "bring_items"
-                            ? "bg-[#D9DFEA] font-semibold text-[#141413]"
-                            : "text-[#6B655D]"
-                        }`}
-                      >
-                        <ShoppingBag className="h-3 w-3" aria-hidden="true" />
-                        Bring Items
-                      </button>
-                      <button
-                        type="button"
-                        onClick={() =>
-                          void onUpdateDinnerKit(meetup.id, {
-                            action: "set_mode",
-                            mode: "cohabs_box",
-                          })
-                        }
-                        className={`inline-flex h-8 items-center justify-center gap-1 rounded-full text-[11px] font-medium ${
-                          kit.mode === "cohabs_box"
-                            ? "bg-[#C2E5CE] font-semibold text-[#141413]"
-                            : "text-[#6B655D]"
-                        }`}
-                      >
-                        <Package className="h-3 w-3" aria-hidden="true" />
-                        Cohabs Box
-                      </button>
-                    </div>
-                  ) : null}
+      <div className="grid grid-cols-2 divide-x divide-[#E5DDD0] border-y border-[#E5DDD0] py-5 text-center">
+        <div>
+          <p className="text-xs text-[#6B655D]">Due date</p>
+          <p className="mt-1 font-serif text-2xl font-bold text-[#141413]">
+            {stay.nextDueDate}
+          </p>
+        </div>
+        <div>
+          <p className="text-xs text-[#6B655D]">Amount owing</p>
+          <p className="mt-1 font-serif text-2xl font-bold text-[#141413]">
+            € {stay.amountOwingEur}
+          </p>
+        </div>
+      </div>
 
-                  {kit?.enabled &&
-                  kit.mode === "bring_items" &&
-                  kit.items.some((item) => item.claimedByMemberId === activeMemberId) ? (
-                    <p className="mt-2 text-[11px] font-medium text-[#2E4A3E]">
-                      You claimed an ingredient — tap Open to review roles.
-                    </p>
-                  ) : null}
-                </div>
-              );
-            })
-          )}
+      <p className="text-center text-xs text-[#141413]">
+        Payments must be received by the 1st of the month
+      </p>
+
+      <section className="pt-2">
+        <h2 className="font-serif text-lg font-medium text-[#141413]">
+          Account settings
+        </h2>
+
+        <div className="mt-1 divide-y divide-[#E5DDD0]">
+          <button
+            type="button"
+            onClick={() =>
+              onShowToast(`Payment method: ${stay.paymentMethod}`)
+            }
+            className="flex w-full items-center justify-between py-4 text-left transition hover:bg-black/[0.02]"
+          >
+            <span className="flex items-center gap-3 text-sm font-medium text-[#141413]">
+              <Wallet className="h-4 w-4 text-[#141413]" aria-hidden="true" />
+              Payment method
+            </span>
+            <span className="flex items-center gap-2">
+              <span className="rounded-full border border-[#D7CFC3] bg-transparent px-3.5 py-1 font-serif text-sm text-[#141413]">
+                {stay.paymentMethod}
+              </span>
+              <ChevronRight className="h-4 w-4 text-[#141413]" aria-hidden="true" />
+            </span>
+          </button>
+
+          <button
+            type="button"
+            onClick={() =>
+              onShowToast(
+                `Monthly rent invoices ready (${stay.nextDueDate} upcoming)`,
+              )
+            }
+            className="flex w-full items-center justify-between py-4 text-left transition hover:bg-black/[0.02]"
+          >
+            <span className="flex items-center gap-3 text-sm font-medium text-[#141413]">
+              <ReceiptText
+                className="h-4 w-4 text-[#141413]"
+                aria-hidden="true"
+              />
+              Invoices
+            </span>
+            <ChevronRight className="h-4 w-4 text-[#141413]" aria-hidden="true" />
+          </button>
         </div>
       </section>
+
+      <div className="border-t border-[#E5DDD0] pt-4">
+        <h2 className="font-serif text-base font-medium text-[#141413]">
+          Looking for more information?
+        </h2>
+
+        <button
+          type="button"
+          onClick={() =>
+            onShowToast(
+              `Alfred: Your €${stay.amountOwingEur} monthly rent is due ${stay.nextDueDate} by ${stay.paymentMethod.toLowerCase()}.`,
+            )
+          }
+          className="mt-3 flex w-full items-center gap-2.5 text-left"
+        >
+          <span className="flex h-11 w-11 shrink-0 items-center justify-center rounded-2xl bg-white shadow-2xs">
+            <AlfredClocheIcon />
+          </span>
+          <span className="flex h-11 min-w-0 flex-1 items-center rounded-full bg-white px-4 text-sm text-[#141413] shadow-2xs">
+            Ask Alfred about my invoices
+          </span>
+        </button>
+      </div>
     </div>
   );
 }
@@ -1503,7 +1711,7 @@ export function SettingsViews({
 
           <div className="py-4">
             <p className="text-xs font-semibold uppercase tracking-wide text-[#6B655D]">
-              Dietary Adaptation (Dinner Kits)
+              Dietary Preference
             </p>
             <div className="mt-2.5 flex flex-wrap gap-2">
               {DIETARY_OPTIONS.map((opt) => {

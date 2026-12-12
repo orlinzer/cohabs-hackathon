@@ -3,7 +3,6 @@ import {
   doublePrecision,
   integer,
   jsonb,
-  numeric,
   pgEnum,
   pgTable,
   text,
@@ -15,7 +14,7 @@ import type {
   AvailabilitySlot,
   CohabsCategory,
   CommitmentStatus,
-  DinnerKitConfig,
+  DietaryTag,
   GroupSizePref,
   MeetupOrigin,
   MeetupStatus,
@@ -23,13 +22,6 @@ import type {
   ParticipantStatus,
   SocialScope,
 } from "@/lib/community-types";
-import type {
-  Category,
-  DietaryTag,
-  ProductSource,
-  SplitMode,
-  StockStatus,
-} from "@/lib/pantry-types";
 
 export const userRoleEnum = pgEnum("user_role", ["member", "admin"]);
 
@@ -76,10 +68,6 @@ export const houses = pgTable("houses", {
   city: text("city").notNull().default("Brussels"),
   atmosphere: text("atmosphere").notNull().default("Lively"),
   energyClass: text("energy_class").notNull().default("B"),
-  nextBatchCutoff: text("next_batch_cutoff").notNull().default("Sunday 18:00"),
-  deliveryFeeEur: numeric("delivery_fee_eur", { precision: 10, scale: 2 })
-    .notNull()
-    .default("5.95"),
   inviteCode: text("invite_code").notNull().unique(),
   createdAt: timestamp("created_at", { withTimezone: true })
     .notNull()
@@ -87,45 +75,6 @@ export const houses = pgTable("houses", {
   updatedAt: timestamp("updated_at", { withTimezone: true })
     .notNull()
     .defaultNow(),
-});
-
-export const products = pgTable("products", {
-  id: text("id").primaryKey(),
-  name: text("name").notNull(),
-  brand: text("brand").notNull(),
-  store: text("store").notNull(),
-  category: text("category").$type<Category>().notNull(),
-  unit: text("unit").notNull(),
-  priceEur: numeric("price_eur", { precision: 10, scale: 2 }).notNull(),
-  imageUrl: text("image_url"),
-  dietaryTags: jsonb("dietary_tags")
-    .$type<DietaryTag[]>()
-    .notNull()
-    .default([]),
-  isStaple: boolean("is_staple").notNull().default(false),
-  source: text("source").$type<ProductSource>().notNull().default("seed"),
-  externalCode: text("external_code").unique(),
-  lastScrapedAt: timestamp("last_scraped_at", { withTimezone: true }),
-  createdAt: timestamp("created_at", { withTimezone: true })
-    .notNull()
-    .defaultNow(),
-  updatedAt: timestamp("updated_at", { withTimezone: true })
-    .notNull()
-    .defaultNow(),
-});
-
-export const scrapeRuns = pgTable("scrape_runs", {
-  id: uuid("id").defaultRandom().primaryKey(),
-  store: text("store").notNull(),
-  source: text("source").notNull(),
-  status: text("status").notNull(),
-  itemsFetched: integer("items_fetched").notNull().default(0),
-  itemsUpserted: integer("items_upserted").notNull().default(0),
-  notes: text("notes"),
-  startedAt: timestamp("started_at", { withTimezone: true })
-    .notNull()
-    .defaultNow(),
-  finishedAt: timestamp("finished_at", { withTimezone: true }),
 });
 
 export const houseMembers = pgTable("house_members", {
@@ -206,12 +155,10 @@ export const meetups = pgTable("meetups", {
   origin: text("origin").$type<MeetupOrigin>().notNull().default("auto_match"),
   createdByMemberId: text("created_by_member_id").notNull(),
   finalizedPlan: text("finalized_plan").notNull().default(""),
-  dinnerKit: jsonb("dinner_kit").$type<DinnerKitConfig | null>().default(null),
   scope: text("scope").$type<SocialScope>().notNull().default("city"),
   videoLink: text("video_link"),
   partnerPerkId: text("partner_perk_id"),
   aiWhyMatched: text("ai_why_matched").notNull().default(""),
-  estimatedCost: text("estimated_cost").notNull().default("Free"),
   createdAt: timestamp("created_at", { withTimezone: true })
     .notNull()
     .defaultNow(),
@@ -258,38 +205,6 @@ export const meetupMessages = pgTable("meetup_messages", {
   memberId: text("member_id").notNull(),
   memberName: text("member_name").notNull(),
   body: text("body").notNull(),
-  createdAt: timestamp("created_at", { withTimezone: true })
-    .notNull()
-    .defaultNow(),
-});
-
-export const batchItems = pgTable("batch_items", {
-  id: text("id").primaryKey(),
-  houseId: text("house_id").notNull().default("maison-louise"),
-  productId: text("product_id").notNull(),
-  quantity: integer("quantity").notNull().default(1),
-  status: text("status").$type<StockStatus>().notNull().default("running_low"),
-  splitMode: text("split_mode").$type<SplitMode>().notNull().default("all_home"),
-  optedInMemberIds: jsonb("opted_in_member_ids")
-    .$type<string[]>()
-    .notNull()
-    .default([]),
-  addedByMemberId: text("added_by_member_id").notNull(),
-  isRecurring: boolean("is_recurring").notNull().default(false),
-  sortOrder: integer("sort_order").notNull().default(0),
-  updatedAt: timestamp("updated_at", { withTimezone: true })
-    .notNull()
-    .defaultNow(),
-});
-
-export const batchOrders = pgTable("batch_orders", {
-  id: uuid("id").defaultRandom().primaryKey(),
-  houseId: text("house_id").notNull().default("maison-louise"),
-  referenceCode: text("reference_code").notNull(),
-  totalEur: numeric("total_eur", { precision: 10, scale: 2 }).notNull(),
-  activeMemberCount: integer("active_member_count").notNull(),
-  summaryText: text("summary_text").notNull(),
-  confirmedByMemberId: text("confirmed_by_member_id").notNull(),
   createdAt: timestamp("created_at", { withTimezone: true })
     .notNull()
     .defaultNow(),

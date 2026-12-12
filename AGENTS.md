@@ -17,14 +17,14 @@ Modeled on `linzer-examples-ffapp`, **every human and AI agent MUST execute thes
 ---
 
 ## Project Context
-This is a single-repository, mobile-first Cohabs coliving community matching platform (**Cohabs Meetups** + resident app mockup + owner-protected Admin Console, built on the Cohabs Pantry Next.js/Postgres foundation) for **Cohabs houses**.
+This is a single-repository, mobile-first Cohabs coliving community matching platform (**Cohabs Meetups** + resident app mockup + owner-protected Admin Console) for **Cohabs houses**. Payment sharing and bill splitting are explicitly out of scope.
 
 ## Architecture & Coding Constraints
-- **Real-world credentialed auth & remembered accounts:** Never allow unauthenticated passwordless switching between users (`DEMO_MODE=false` default). Protect `/feed`, `/home`, `/chat`, `/perks`, `/matches`, `/explore`, `/meetups`, `/onboarding`, `/pantry`, `/catalog`, `/batch`, `/account`, `/join/[code]`, `/dashboard`, `/admin`, and `/api/community/*` / `/api/pantry/*` with real sessions, provide **Sign out** and **Switch user** (`/login?switch=1`), and remember only `{ email, name, initials, lastSignedInAt }` on-device (`cohabs_remembered_accounts_v1`) with inline **Forget** buttons on `/login`.
+- **Real-world credentialed auth & remembered accounts:** Never allow unauthenticated passwordless switching between users (`DEMO_MODE=false` default). Protect `/feed`, `/home`, `/chat`, `/perks`, `/matches`, `/explore`, `/meetups`, `/onboarding`, `/account`, `/join/[code]`, `/dashboard`, `/admin`, and `/api/community/*` with real sessions, provide **Sign out** and **Switch user** (`/login?switch=1`), and remember only `{ email, name, initials, lastSignedInAt }` on-device (`cohabs_remembered_accounts_v1`) with inline **Forget** buttons on `/login`.
 - **Owner-only admin & User Management:** Only `INITIAL_ADMIN_EMAIL` (`orlinzer@gmail.com`) receives `admin` automatically on signup and cannot be demoted or removed; other users start as `member` and admins manage roles, houses, and user removal in `/admin`.
 - **Mobile-first UI:** Design for a 390px viewport first, scaling cleanly to desktop.
 - **Visual Language:** Warm Cohabs editorial aesthetic (`#F8F1E7` cream canvas, `#141413` ink, `#BDD1FF` pill CTAs, `#C2E5CE` mint cards, `#D9DFEA` filter pills, `Newsreader` editorial serif + `Geist` sans).
-- **No external supermarket APIs in the web UI:** Use `data/SEED_CATALOG.json` (mirrored from `docs/SEED_CATALOG.json`) as the catalog seed.
+- **Zero Payment Sharing:** Do not implement peer-to-peer cost splitting or batch cart accounting; keep `/account?view=payments` as a read-only native Cohabs rent-status mockup.
 - **Persistence:** Reuse PostgreSQL + Drizzle ORM (`src/db/`), with `localStorage` fallback when offline.
 - **Type Safety:** Strict TypeScript. No `any`. Validate API/Server Action payloads with `zod`.
 - **Dependencies:** Keep dependency footprint minimal.
@@ -35,8 +35,8 @@ This is a single-repository, mobile-first Cohabs coliving community matching pla
 ## Codebase Handoff & Invariants
 Read `docs/README.md`, `docs/plans/README.md`, `docs/requirements/README.md`, `docs/workflow/sdlc.md`, and `docs/design/system-architecture.md` before modifying database, auth, scripts, or deployment files. Key invariants:
 - **Single-Repo Directory Layout (`v0.13.0`):** Application code (`src/`), Drizzle migrations (`drizzle/`), seed data (`data/`), static assets (`public/`), `.do/app.yaml`, `.github/workflows/{ci,deploy}.yml`, and Node app scripts (`app-scripts/migrate.mjs`, `app-scripts/build-seed-from-mock.mjs`) live directly in `cohabs-hackathon` alongside docs (`docs/`) and POSIX `./run.sh` scripts (`scripts/*.sh`). Legacy `cohab-hackathon-scriper` and `cohab-hackathon-ui` submodules have been detached.
-- **Next.js 16 `cacheComponents: true`:** Wrap components reading `cookies()`, `usePathname()`, `useParams()`, or `searchParams` in `<Suspense>`, and call `await connection()` in dynamic `GET` route handlers (`/api/community`, `/api/pantry`, `/api/health`, `/api/version`).
+- **Next.js 16 `cacheComponents: true`:** Wrap components reading `cookies()`, `usePathname()`, `useParams()`, or `searchParams` in `<Suspense>`, and call `await connection()` in dynamic `GET` route handlers (`/api/community`, `/api/health`, `/api/version`).
 - **Next.js 16 Proxy:** Route protection lives in `src/proxy.ts` (do not create `middleware.ts`).
 - **DigitalOcean Dev DB:** `app-scripts/migrate.mjs` (`npm run db:migrate` / `./run.sh migrate`) applies `drizzle/*.sql` directly in `public` without `CREATE SCHEMA` (avoids SQLSTATE `42501`), and strips `sslmode` when `DATABASE_CA_CERT` is present.
 - **Owner-Only Admin Bootstrap:** Only `INITIAL_ADMIN_EMAIL` (`orlinzer@gmail.com`) receives `admin` automatically on signup; all others start as `member`.
-- **Pure Node-testable modules:** Keep `src/lib/split.ts`, `src/lib/matcher.ts`, `src/lib/cohabs-app-data.ts`, `src/lib/cohabs-perks.ts`, `src/lib/remembered-accounts.ts`, `src/lib/admin-user-policy.ts`, `src/lib/version.ts`, and `src/lib/gemini-config.ts` free of `server-only`, React, and DB imports so `npm test` runs directly in Node.
+- **Pure Node-testable modules:** Keep `src/lib/matcher.ts`, `src/lib/cohabs-app-data.ts`, `src/lib/cohabs-perks.ts`, `src/lib/cohabs-profile-catalog.ts`, `src/lib/remembered-accounts.ts`, `src/lib/admin-user-policy.ts`, `src/lib/version.ts`, `src/lib/gemini-config.ts`, and `src/lib/video-storyboard.ts` free of `server-only`, React, and DB imports so `npm test` runs directly in Node.

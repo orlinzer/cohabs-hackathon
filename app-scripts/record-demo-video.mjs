@@ -518,7 +518,7 @@ export async function recordDemoScenes({ baseUrlOverride } = {}) {
       await wait(1300);
       const dinnerJoinBtn = page
         .locator("div.flex.flex-col")
-        .filter({ hasText: /Dinner Kit|Ramen|Pasta|Dinner|Cooking|Taco|Food|Brunch/i })
+        .filter({ hasText: /Ramen|Pasta|Dinner|Cooking|Taco|Food|Brunch/i })
         .getByRole("button", { name: /^I'm In$/i })
         .first();
       if (!(await touchClick(page, dinnerJoinBtn, { timeout: 1800 }))) {
@@ -580,7 +580,7 @@ export async function recordDemoScenes({ baseUrlOverride } = {}) {
     }
 
     // ---------------------------------------------------------
-    // SCENE 7: /meetups (Lock-In, Live Chat, Dinner Box Split)
+    // SCENE 7: /meetups (Lock-In, Finalize Plan & Live Chat)
     // ---------------------------------------------------------
     {
       const sceneId = "scene-07";
@@ -593,33 +593,17 @@ export async function recordDemoScenes({ baseUrlOverride } = {}) {
       await touchClick(page, page.getByRole("button", { name: /Confirm Showing Up/i }), {
         timeout: 2200,
       });
-      await wait(750);
+      await wait(900);
 
-      const kitAnchor = page
-        .getByText(/Cohabs HelloFresh Kit|Cohabs Dinner Box|Choose dinner kit recipe/i)
-        .first();
-      if (await kitAnchor.isVisible().catch(() => false)) {
-        await kitAnchor.scrollIntoViewIfNeeded();
-        await wait(550);
-      } else {
-        await touchScroll(page, 620, 1000);
-      }
-
-      await touchClick(page, page.getByRole("button", { name: /Add Cohabs HelloFresh/i }), {
-        timeout: 1200,
-      });
-      await wait(600);
-      await touchClick(page, page.getByRole("button", { name: /Cohabs Dinner Box/i }), {
-        timeout: 1800,
-      });
-      await wait(1000);
+      await touchScroll(page, 420, 900);
+      await wait(700);
 
       const chatInput = page.locator('input[placeholder*="Coordinate time"], input[placeholder*="plan"]');
       if (await chatInput.first().isVisible().catch(() => false)) {
-        await touchType(page, chatInput, "I'm bringing homemade chili oil!", { delay: 25 });
+        await touchType(page, chatInput, "Count me in — bringing dessert!", { delay: 25 });
         await wait(350);
         await chatInput.first().press("Enter");
-        await wait(1000);
+        await wait(1100);
       }
 
       await paceRemaining(actionStartMs, readyOffsetSec, targetFor(sceneId));
@@ -660,13 +644,18 @@ export async function recordDemoScenes({ baseUrlOverride } = {}) {
         { timeout: 2500 },
       );
       await wait(900);
-      await touchClick(page, page.getByRole("button", { name: /Send Test Alfred Push/i }), {
-        timeout: 2200,
-      });
+      const notifDialog = page.getByRole("dialog", { name: /Alfred Push & Summary Center/i });
+      await touchClick(
+        page,
+        notifDialog.getByRole("button", { name: /Send Test Alfred Push/i }),
+        { timeout: 2200 },
+      );
       await wait(1100);
-      await touchClick(page, page.getByRole("button", { name: /Daily \/ Weekly Summary/i }), {
-        timeout: 2200,
-      });
+      await touchClick(
+        page,
+        notifDialog.getByRole("button", { name: /Daily \/ Weekly Summary/i }),
+        { timeout: 2200 },
+      );
       await wait(1300);
 
       await paceRemaining(actionStartMs, readyOffsetSec, targetFor(sceneId));

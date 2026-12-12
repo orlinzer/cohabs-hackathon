@@ -2,7 +2,6 @@
 
 import {
   BookOpen,
-  CalendarDays,
   ChevronRight,
   Compass,
   Copy,
@@ -319,7 +318,6 @@ export default function HomeTabPage() {
           { label: "House rules", icon: BookOpen, href: null },
           { label: "Community guidelines", icon: FileText, href: "/explore" },
           { label: "House services", icon: SprayCan, href: "/account" },
-          { label: "Book shared Dinner Kit", icon: CalendarDays, href: "/meetups" },
         ].map(({ label, icon: Icon, href }) =>
           href ? (
             <Link

@@ -7,9 +7,8 @@ import {
   listAllUsers,
   setUserRole,
 } from "@/lib/auth-service";
-import { getAdminOverviewData } from "@/lib/pantry-store";
-import { adminUserPatchSchema } from "@/lib/pantry-validation";
-import { deleteUserSchema } from "@/lib/validation";
+import { listAllHouseMembers } from "@/lib/community-store";
+import { adminUserPatchSchema, deleteUserSchema } from "@/lib/validation";
 
 export async function GET() {
   const auth = await requireAdminApi();
@@ -17,15 +16,12 @@ export async function GET() {
     return auth.response;
   }
 
-  const [users, overview] = await Promise.all([
+  const [users, members] = await Promise.all([
     listAllUsers(),
-    getAdminOverviewData(),
+    listAllHouseMembers(),
   ]);
 
-  return NextResponse.json(
-    { users, members: overview.members },
-    { status: 200 },
-  );
+  return NextResponse.json({ users, members }, { status: 200 });
 }
 
 export async function PATCH(request: Request) {

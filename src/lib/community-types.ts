@@ -1,4 +1,4 @@
-import type { DietaryTag } from "./pantry-types";
+export type DietaryTag = "vegan" | "vegetarian" | "pescetarian" | "none";
 
 export type CohabsCategory = "Move" | "Create" | "Connect";
 
@@ -65,7 +65,6 @@ export interface GeminiMatchProposal {
   suggested_venue_or_perk: string;
   time_slot: AvailabilitySlot;
   scheduled_label: string;
-  estimated_cost: string;
   short_pitch: string;
   why_you_matched: string;
   activity_tag: string;
@@ -82,24 +81,6 @@ export type GeminiMatchEngineMode =
   | "suppressed";
 
 export type CommitmentStatus = "tentative" | "locked_in";
-
-export type DinnerKitMode = "bring_items" | "cohabs_box";
-
-export interface DinnerKitItem {
-  id: string;
-  name: string;
-  qty: string;
-  claimedByMemberId: string | null;
-  claimedByName: string | null;
-}
-
-export interface DinnerKitConfig {
-  enabled: boolean;
-  mode: DinnerKitMode;
-  recipeName: string;
-  totalBoxEur: number;
-  items: DinnerKitItem[];
-}
 
 export interface AvailabilitySlotMeta {
   id: AvailabilitySlot;
@@ -336,12 +317,10 @@ export interface MeetupRecord {
   origin: MeetupOrigin;
   createdByMemberId: string;
   finalizedPlan: string;
-  dinnerKit: DinnerKitConfig | null;
   scope?: SocialScope;
   videoLink?: string | null;
   partnerPerkId?: string | null;
   aiWhyMatched?: string;
-  estimatedCost?: string;
   createdAt: string;
 }
 

@@ -638,13 +638,13 @@ export function AskAlfredBar({
           type="button"
           onClick={() => setOpen(true)}
           aria-label={promptText}
-          className="flex min-w-0 flex-1 items-center gap-1.5 text-left transition active:scale-[0.99]"
+          className="flex h-11 min-w-0 flex-1 items-center gap-2.5 rounded-full border border-[#EFE7DB] bg-white px-3.5 text-left shadow-sm transition active:scale-[0.99]"
         >
-          <span className="flex h-11 w-11 shrink-0 items-center justify-center rounded-2xl bg-white shadow-sm">
+          <span className="flex h-7 w-7 shrink-0 items-center justify-center">
             <ButlerTrayIcon />
           </span>
-          <span className="flex h-11 min-w-0 flex-1 items-center rounded-full bg-white px-4 text-sm font-medium text-[#141413] shadow-sm">
-            <span className="truncate">{promptText}</span>
+          <span className="min-w-0 flex-1 truncate text-sm font-medium text-[#141413]">
+            {promptText}
           </span>
         </button>
 
@@ -829,11 +829,11 @@ export function CohabsProfileArc({
               key={idx}
               x={cx - 5.5}
               y={cy - 12}
-              width="11"
-              height="24"
-              rx="5.5"
+              width="10"
+              height="22"
+              rx="5"
               transform={`rotate(${angleDeg + 90} ${cx} ${cy})`}
-              fill={active ? "#74B888" : "#DCE5DD"}
+              fill={active ? "#79C79B" : "#E3DDD2"}
             />
           );
         })}

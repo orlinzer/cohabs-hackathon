@@ -1,0 +1,158 @@
+{
+  "title": "Cohabs Meetups",
+  "subtitle": "Powered by Alfred",
+  "aspect": "16:9",
+  "width": 1920,
+  "height": 1080,
+  "fps": 30,
+  "targetTotalDurationSec": 150,
+  "defaultVoice": "Kore",
+  "ttsModel": "gemini-2.5-flash-preview-tts",
+  "canvasHex": "#F8F1E7",
+  "scenes": [
+    {
+      "id": "scene-01",
+      "stepNumber": 1,
+      "kind": "mobile",
+      "route": "/signup",
+      "badge": "01 · MOVE-IN SIGNUP",
+      "captionHeadline": "Zero-Friction House Onboarding",
+      "captionSubline": "New residents sign up once and automatically join their Cohabs house community.",
+      "featurePills": [
+        "Real Credentialed Auth",
+        "Auto House Assignment",
+        "Instant Move-In Welcome"
+      ],
+      "voiceover": "When Maya moves into Cohabs, she wants to meet neighbors without the awkward work of organizing events from scratch. She creates her account in seconds and is automatically connected to her Brussels house.",
+      "tailPadSec": 0.7
+    },
+    {
+      "id": "scene-02",
+      "stepNumber": 2,
+      "kind": "mobile",
+      "route": "/onboarding",
+      "badge": "02 · ALFRED ONBOARDING",
+      "captionHeadline": "Alfred Forms Her First Meetup",
+      "captionSubline": "Four quick taps capture hobbies, new skills to try, and free evening hours.",
+      "featurePills": [
+        "Interests & Want to Try",
+        "Exact Free Time Windows",
+        "Curated by Alfred"
+      ],
+      "voiceover": "In four quick steps, Maya picks what she enjoys, things she wants to learn like padel or sourdough baking, and when she is free — and Alfred, our community assistant, forms her first small-group meetup.",
+      "tailPadSec": 0.7
+    },
+    {
+      "id": "scene-03",
+      "stepNumber": 3,
+      "kind": "mobile",
+      "route": "/feed",
+      "badge": "03 · NATIVE COHABS SHELL",
+      "captionHeadline": "Built Seamlessly Inside Cohabs",
+      "captionSubline": "Availability, interests, perks, events, and house resources all flow together.",
+      "featurePills": [
+        "Native 5-Tab App",
+        "One-Tap Door Unlock",
+        "House Telemetry & Tickets"
+      ],
+      "voiceover": "Meetups lives natively inside the Cohabs app, seamlessly using your availability, interests, Cohabs perks, events, and community resources to create effortless event ideas for you alongside Feed, Home door unlock, occupancy, and housemate birthdays.",
+      "tailPadSec": 0.7
+    },
+    {
+      "id": "scene-04",
+      "stepNumber": 4,
+      "kind": "mobile",
+      "route": "/matches",
+      "badge": "04 · ALFRED PLANNER",
+      "captionHeadline": "Flexible Scopes & Transparent Fit",
+      "captionSubline": "Plan for your house, entire city, or virtual hangouts with an explainable match score.",
+      "featurePills": [
+        "House · City · Virtual",
+        "40 / 30 / 20 / 10 Score",
+        "Smart Pass Memory"
+      ],
+      "voiceover": "Free unexpectedly this weekend? One tap opens the Alfred Planner across any day, exact hours, group size, and house, city, or Global Virtual hangouts — always explaining why each small group fits you.",
+      "tailPadSec": 0.7
+    },
+    {
+      "id": "scene-05",
+      "stepNumber": 5,
+      "kind": "diagram",
+      "route": "/algorithm",
+      "badge": "05 · MATCHMAKING ALGORITHM",
+      "captionHeadline": "How Alfred Matches Small Groups",
+      "captionSubline": "Signals, respectful guardrails, weighted fit scoring, and zero-host quorum formation.",
+      "featurePills": [
+        "40% Interests",
+        "30% Free Time",
+        "20% Perks + 10% Variety"
+      ],
+      "voiceover": "Under the hood, Alfred combines resident interests, open schedules, perks, and clubs, applies quiet hours and push limits, scores fit across forty percent interests, thirty percent time overlap, twenty percent perks, and ten percent cross-house variety, and confirms ready-to-join groups.",
+      "tailPadSec": 0.8
+    },
+    {
+      "id": "scene-06",
+      "stepNumber": 6,
+      "kind": "mobile",
+      "route": "/explore",
+      "badge": "06 · CLUBS & 22 PERKS",
+      "captionHeadline": "Free Time Into Social Events",
+      "captionSubline": "Alfred turns clubs, 24 houses across 6 cities, and 22 real perks into ready plans.",
+      "featurePills": [
+        "City Clubs & Houses",
+        "22 Real Partner Perks",
+        "One-Tap Promo & Meetup"
+      ],
+      "voiceover": "Instead of waiting for someone else to come up with an idea, create and organize it, Alfred does it for you, turning your free time into ready-to-join social events across clubs, houses, and real partner perks like Tero Padel.",
+      "tailPadSec": 0.7
+    },
+    {
+      "id": "scene-07",
+      "stepNumber": 7,
+      "kind": "mobile",
+      "route": "/meetups",
+      "badge": "07 · LOCK-IN & DINNER SPLITS",
+      "captionHeadline": "Lock Attendance & Split Fairly",
+      "captionSubline": "Confirm showing up, finalize plans in chat, and enjoy perk-powered HelloFresh dinners.",
+      "featurePills": [
+        "Show-Up Confirmation",
+        "Group Finalized Plan",
+        "HelloFresh Box Split"
+      ],
+      "voiceover": "No flaky group chats: residents lock in attendance, finalize the plan right inside the chat, and turn Cohabs perks—like a shared HelloFresh box—into effortless dinner events split down to the exact cent with dietary alerts.",
+      "tailPadSec": 0.7
+    },
+    {
+      "id": "scene-08",
+      "stepNumber": 8,
+      "kind": "mobile",
+      "route": "/account",
+      "badge": "08 · RESPECTFUL GUARDRAILS",
+      "captionHeadline": "Zero Notification Fatigue",
+      "captionSubline": "Quiet Hours, weekly push caps, Snooze mode, and Daily or Weekly Summaries.",
+      "featurePills": [
+        "Quiet Hours Guardrail",
+        "Weekly Push Cap",
+        "Summary Digest Preview"
+      ],
+      "voiceover": "And nobody ever gets spammed — residents stay completely in control with Quiet Hours, weekly push limits, one-tap Snooze, and calm Daily or Weekly Summary previews instead of noisy constant alerts.",
+      "tailPadSec": 0.7
+    },
+    {
+      "id": "scene-09",
+      "stepNumber": 9,
+      "kind": "desktop",
+      "route": "/admin",
+      "badge": "09 · COMMUNITY OPS CONSOLE",
+      "captionHeadline": "Built for Community Managers",
+      "captionSubline": "Self-sustaining houses, effortless event orchestration, and measurable partner value.",
+      "featurePills": [
+        "Multi-City Health Radar",
+        "Stay-Length Lift",
+        "One-Click Auto-Match"
+      ],
+      "voiceover": "For Cohabs Community Managers, it builds a stronger, self-sustaining community—making events effortless to manage, lighter on budgets, and more valuable for local partners, with live multi-city health tracking and one-click resident auto-matching.",
+      "tailPadSec": 0.9
+    }
+  ]
+}

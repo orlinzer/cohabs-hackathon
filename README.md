@@ -39,6 +39,7 @@ Run `./run.sh help` to list all commands:
 - `./run.sh migrate` — Apply Drizzle SQL migrations via `app-scripts/migrate.mjs`
 - `./run.sh test` — Run `next typegen`, `tsc --noEmit`, `eslint`, unit tests, and `next build`
 - `./run.sh validate-sh` — Validate POSIX shell syntax across `run.sh` and `scripts/*.sh`
+- `./run.sh generate-video` — Generate the 2:30 16:9 narrated pitch `.mp4` (Playwright + Gemini TTS + `ffmpeg` -> `out/`; pass `--local` for all 9 scenes incl. `/admin`)
 - `./run.sh pr-dev-to-main` — Open a `dev -> main` release PR (triggers `deploy.yml` on merge)
 - `./run.sh version` / `./run.sh version-update <ver>` — Print or sync semantic version (`VERSION.txt`, `package.json`, `package-lock.json`; required before opening any PR to `dev`)
 
@@ -56,7 +57,7 @@ Run `./run.sh help` to list all commands:
 ## Documentation Hub
 
 Start at [`docs/README.md`](./docs/README.md) for:
-- [Usage & Getting Started](./docs/usage/README.md)
+- [Usage & Getting Started](./docs/usage/README.md), [Live Demo & QA Playbook](./docs/usage/live-demo-and-test-flow.md), & [Short Pitch Video User Flow](./docs/usage/video-demo-user-flow.md)
 - [11-Step SDLC & Verification Workflow](./docs/workflow/sdlc.md) & [Git Branching Workflow](./docs/workflow/git-branching.md)
 - [Planning & Plan Verification](./docs/plans/README.md)
 - [Requirements Analysis (`STK`, `FR`, `NFR`, `ARC`, `TEC`)](./docs/requirements/README.md)

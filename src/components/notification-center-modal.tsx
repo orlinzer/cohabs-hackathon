@@ -327,7 +327,7 @@ export function NotificationCenterModal() {
 
         <div className="mt-4 flex justify-between border-t border-[#E5DDD0] pt-3 text-[11px] text-[#6B655D]">
           <Link
-            href="/account"
+            href="/account?view=settings-alfred"
             onClick={() => setNotificationsOpen(false)}
             className="font-semibold text-[#141413] underline"
           >

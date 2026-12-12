@@ -88,14 +88,19 @@ export default function HomeTabPage() {
               {houseShort}
             </h1>
           </div>
-          <Link
-            href="/explore?tab=houses"
-            className="inline-flex items-center gap-1 rounded-full border border-[#DDD5C9] bg-white px-3 py-1.5 text-xs font-medium text-[#141413] hover:border-[#141413]/40"
-          >
-            <Home className="h-3.5 w-3.5" aria-hidden="true" />
-            <span>{house.city}</span>
-            <ChevronRight className="h-3.5 w-3.5" aria-hidden="true" />
-          </Link>
+          <div className="flex items-center gap-1.5">
+            <span className="rounded-full bg-[#DCEEE1] px-2.5 py-1 text-[11px] font-semibold text-[#141413]">
+              {house.occupancyPct ?? 96}% full
+            </span>
+            <Link
+              href="/explore?tab=houses"
+              className="inline-flex items-center gap-1 rounded-full border border-[#DDD5C9] bg-white px-3 py-1.5 text-xs font-medium text-[#141413] hover:border-[#141413]/40"
+            >
+              <Home className="h-3.5 w-3.5" aria-hidden="true" />
+              <span>{house.city}</span>
+              <ChevronRight className="h-3.5 w-3.5" aria-hidden="true" />
+            </Link>
+          </div>
         </div>
       </section>
 
@@ -131,30 +136,19 @@ export default function HomeTabPage() {
         </div>
       </section>
 
-      {/* House Live Metrics Hairline Card (Birthdates + Occupancy + Open Tickets) */}
-      <section className="grid grid-cols-3 divide-x divide-[#E5DDD0] border-y border-[#E5DDD0] bg-[#FBF6EE]">
-        <div className="py-4 text-center">
-          <p className="text-[11px] font-medium text-[#141413]">Average age</p>
-          <p className="mt-1 font-serif text-3xl font-normal text-[#141413]">
+      {/* House Live Metrics 2-Column Hairline Card matching Cohabs Home (img_04/05) */}
+      <section className="grid grid-cols-2 divide-x divide-[#E5DDD0] border-y border-[#E5DDD0] bg-[#FAF6EE]">
+        <div className="py-5 text-center">
+          <p className="text-xs font-medium text-[#141413]">Average age</p>
+          <p className="mt-1 font-serif text-[40px] leading-none font-normal text-[#141413]">
             {stats.averageAge}
           </p>
         </div>
-        <div className="py-4 text-center">
-          <p className="text-[11px] font-medium text-[#141413]">Nationalities</p>
-          <p className="mt-1 font-serif text-3xl font-normal text-[#141413]">
+        <div className="py-5 text-center">
+          <p className="text-xs font-medium text-[#141413]">Nationalities</p>
+          <p className="mt-1 font-serif text-[40px] leading-none font-normal text-[#141413]">
             {stats.nationalitiesCount}
           </p>
-        </div>
-        <div className="py-4 text-center">
-          <p className="text-[11px] font-medium text-[#141413]">Occupancy</p>
-          <p className="mt-1 font-serif text-3xl font-normal text-[#141413]">
-            {house.occupancyPct ?? 96}%
-          </p>
-          {house.occupiedRooms && house.totalRooms ? (
-            <p className="text-[10px] text-[#6B655D]">
-              {house.occupiedRooms}/{house.totalRooms} rooms
-            </p>
-          ) : null}
         </div>
       </section>
 
@@ -267,11 +261,11 @@ export default function HomeTabPage() {
           <h2 className="text-sm font-semibold text-[#141413]">Tickets</h2>
           <ChevronRight className="h-4 w-4 text-[#141413]" aria-hidden="true" />
         </div>
-        <div className="mt-3 grid grid-cols-1 gap-3 sm:grid-cols-2">
+        <div className="mt-3 flex gap-3 overflow-x-auto pb-1">
           {tickets.map((ticket) => (
             <div
               key={ticket.id}
-              className="flex flex-col justify-between rounded-sm border border-[#EDE6DA] bg-white p-3.5"
+              className="flex w-[196px] shrink-0 flex-col justify-between rounded-sm border border-[#EDE6DA] bg-white p-3.5"
             >
               <div>
                 <div className="flex items-center gap-1.5 text-[11px] font-medium text-[#6B655D]">

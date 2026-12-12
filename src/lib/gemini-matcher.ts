@@ -30,6 +30,7 @@ import type {
   MeetupRecord,
   SuggestionBudgetStatus,
 } from "./community-types";
+import { extractJsonObjectText, resolveGeminiConfig } from "./gemini-config";
 import {
   buildDeterministicInterestVector,
   checkMemberSuggestionBudget,
@@ -61,6 +62,8 @@ export interface GeminiMatchPipelineResult {
   created: MeetupRecord[];
   proposals: GeminiMatchProposal[];
   engineMode: "gemini_live" | "deterministic_fallback" | "suppressed";
+  usedLiveEmbedding: boolean;
+  usedModel: string | null;
   budgetStatus: SuggestionBudgetStatus;
   suppressedReason?: string | null;
 }
@@ -183,16 +186,13 @@ function findMatchingPerk(
 
 async function computePairwiseInterestSimilarity(
   ai: GoogleGenAI | null,
+  embeddingModels: string[],
   focusText: string,
   candidateTexts: string[],
   focusFallbackTags: string[],
   candidateFallbackTagsList: string[][],
 ): Promise<{ scores: number[]; usedLiveEmbedding: boolean }> {
   if (ai && candidateTexts.length > 0) {
-    const embeddingModels = [
-      process.env.GEMINI_EMBEDDING_MODEL ?? "text-embedding-004",
-      "gemini-embedding-001",
-    ];
     for (const model of embeddingModels) {
       try {
         const res = await ai.models.embedContent({
@@ -217,8 +217,12 @@ async function computePairwiseInterestSimilarity(
           });
           return { scores, usedLiveEmbedding: true };
         }
-      } catch {
-        // Try next embedding model or fall back to deterministic vector similarity
+      } catch (err) {
+        const message = err instanceof Error ? err.message : "unknown error";
+        console.warn(
+          `Gemini embedding model ${model} failed, trying fallback:`,
+          message,
+        );
       }
     }
   }
@@ -373,6 +377,8 @@ export async function runGeminiMatchPipeline(options: {
       created: [],
       proposals: [],
       engineMode: "suppressed",
+      usedLiveEmbedding: false,
+      usedModel: null,
       budgetStatus: {
         canSuggest: false,
         remainingSuggestions: 0,
@@ -392,6 +398,8 @@ export async function runGeminiMatchPipeline(options: {
       created: [],
       proposals: [],
       engineMode: "suppressed",
+      usedLiveEmbedding: false,
+      usedModel: null,
       budgetStatus,
       suppressedReason: budgetStatus.suppressReason,
     };
@@ -457,8 +465,10 @@ export async function runGeminiMatchPipeline(options: {
     })
     .slice(0, 18);
 
-  const apiKey = process.env.GEMINI_API_KEY?.trim();
-  const ai = apiKey ? new GoogleGenAI({ apiKey }) : null;
+  const geminiConfig = resolveGeminiConfig();
+  const ai = geminiConfig.apiKey
+    ? new GoogleGenAI({ apiKey: geminiConfig.apiKey })
+    : null;
 
   const vibeWords = (options.adHocVibe ?? "")
     .split(/[\s,;]+/)
@@ -480,13 +490,15 @@ export async function runGeminiMatchPipeline(options: {
   ]);
 
   // Stage 2: Embedding similarity + Hybrid scoring
-  const { scores: simScores } = await computePairwiseInterestSimilarity(
-    ai,
-    focusText,
-    candidateTexts,
-    focusTags,
-    candidateTagLists,
-  );
+  const { scores: simScores, usedLiveEmbedding } =
+    await computePairwiseInterestSimilarity(
+      ai,
+      geminiConfig.embeddingModels,
+      focusText,
+      candidateTexts,
+      focusTags,
+      candidateTagLists,
+    );
 
   const focusAvail =
     focusMember.availability.length > 0
@@ -593,6 +605,7 @@ export async function runGeminiMatchPipeline(options: {
   let proposals: GeminiMatchProposal[] = [];
   let engineMode: GeminiMatchPipelineResult["engineMode"] =
     "deterministic_fallback";
+  let usedModel: string | null = null;
 
   // Stage 3: Gemini Structured Proposal Generation
   if (ai) {
@@ -627,12 +640,7 @@ Return strict JSON matching:
   ]
 }`;
 
-    const generationModels = [
-      process.env.GEMINI_PROPOSAL_MODEL ?? "gemini-2.5-flash",
-      "gemini-2.5-flash-lite",
-    ];
-
-    for (const model of generationModels) {
+    for (const model of geminiConfig.proposalModels) {
       try {
         const res = await ai.models.generateContent({
           model,
@@ -646,7 +654,7 @@ Return strict JSON matching:
         if (!rawText) {
           continue;
         }
-        const parsedJson: unknown = JSON.parse(rawText);
+        const parsedJson: unknown = JSON.parse(extractJsonObjectText(rawText));
         const validated = geminiProposalSchema.safeParse(parsedJson);
         if (!validated.success) {
           continue;
@@ -684,10 +692,15 @@ Return strict JSON matching:
         });
         if (proposals.length > 0) {
           engineMode = "gemini_live";
+          usedModel = model;
           break;
         }
-      } catch {
-        // Continue to next model or deterministic fallback
+      } catch (err) {
+        const message = err instanceof Error ? err.message : "unknown error";
+        console.warn(
+          `Gemini proposal model ${model} failed, trying fallback:`,
+          message,
+        );
       }
     }
   }
@@ -833,6 +846,8 @@ Return strict JSON matching:
     created,
     proposals,
     engineMode,
+    usedLiveEmbedding,
+    usedModel,
     budgetStatus: checkMemberSuggestionBudget({
       ...focusMember,
       suggestionsSentThisWeek:

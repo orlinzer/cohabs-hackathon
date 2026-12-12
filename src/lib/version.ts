@@ -1,5 +1,6 @@
 import { readFileSync } from "node:fs";
 import path from "node:path";
+import { resolveGeminiConfig } from "./gemini-config.ts";
 
 export type VersionSource = "VERSION.txt" | "package.json" | "unknown";
 
@@ -10,6 +11,12 @@ export interface AppVersionPayload {
   source: VersionSource;
   commitSha: string | null;
   environment: string;
+  ai: {
+    provider: "gemini";
+    configured: boolean;
+    proposalModel: string;
+    embeddingModel: string;
+  };
 }
 
 /**
@@ -64,13 +71,15 @@ export function readAppVersion(rootDir: string = process.cwd()): {
  */
 export function buildVersionPayload(options?: {
   rootDir?: string;
-  env?: NodeJS.ProcessEnv;
+  env?: Record<string, string | undefined>;
 }): AppVersionPayload {
   const { version, source } = readAppVersion(options?.rootDir);
   const env = options?.env ?? process.env;
   const commitSha =
     (env.COMMIT_SHA || env.GITHUB_SHA || env.SOURCE_COMMIT || "").trim() ||
     null;
+
+  const gemini = resolveGeminiConfig(env);
 
   return {
     name: "cohabs-hackathon",
@@ -79,5 +88,11 @@ export function buildVersionPayload(options?: {
     source,
     commitSha,
     environment: env.NODE_ENV ?? "development",
+    ai: {
+      provider: "gemini",
+      configured: gemini.configured,
+      proposalModel: gemini.proposalModel,
+      embeddingModel: gemini.embeddingModel,
+    },
   };
 }

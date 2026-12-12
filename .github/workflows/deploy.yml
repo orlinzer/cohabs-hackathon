@@ -91,3 +91,5 @@ jobs:
           project_id: "a997833d-bec6-4586-9cc3-e2692c653768"
           print_build_logs: true
           print_deploy_logs: true
+        env:
+          GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}

@@ -2,6 +2,7 @@ import assert from "node:assert/strict";
 import test from "node:test";
 import {
   ALFRED_PROMPT_ROWS,
+  buildCohabsChatThreads,
   COHABS_APP_NOTIFICATIONS,
   COHABS_FEEDBACK_ITEMS,
   COHABS_INTEREST_CATEGORIES,
@@ -58,4 +59,19 @@ test("cohabs-profile-catalog exports complete languages, interest groups, hotspo
   );
   assert.equal(ALFRED_PROMPT_ROWS.length, 3);
   assert.equal(ALFRED_PROMPT_ROWS[0][0], "Which events am I attending?");
+
+  const threads = buildCohabsChatThreads({
+    houseShort: "Chatelain 50",
+    housemateNames: ["Airin Rezgi", "Maher Bsaibes"],
+  });
+  assert.equal(threads.length, 7);
+  assert.equal(threads.filter((t) => t.inAllTab).length, 4);
+  assert.equal(threads.filter((t) => t.category === "Clubs").length, 2);
+  assert.equal(threads.filter((t) => t.category === "Events").length, 4);
+  const hackathon = threads.find((t) => t.id === "thread-hackathon");
+  assert.ok(hackathon);
+  assert.equal(hackathon.messages.length, 3);
+  const houseThread = threads.find((t) => t.id === "thread-house");
+  assert.equal(houseThread?.title, "Chatelain 50");
+  assert.match(houseThread?.preview ?? "", /Airin Rezgi and Maher Bsaibes/);
 });

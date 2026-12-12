@@ -1,10 +1,10 @@
-# Requirements Implementation Status (`v0.21.0`) — Cohabs Meetups
+# Requirements Implementation Status (`v0.22.0`) — Cohabs Meetups
 
-This document tracks per-requirement implementation status across all **78 requirements** mapped to **17 stakeholder needs** (`STK-001`–`STK-017`) at **`v0.21.0`** (Cohabs Upper Ask Alfred Bar Top & Scrolled, Alfred Conversation Overlay with Blue `Plan a meetup`, Native Cohabs `Notifications` View, and Settings-Hosted `AlfredPushDigestModal`). Starting in `v0.20.0`, the `17` legacy Pantry/Catalog/Batch-Split/Scraper requirements (`FR-PANTRY-001`–`004`, `FR-BATCH-001`–`004`, `FR-ADMIN-003`, `FR-SCRAPE-001`–`002`, `FR-COMM-010`, `NFR-ACC-001`, `ARC-002`, `ARC-003`, `TEC-003`, `TEC-005`) are explicitly retired as `Removed (v0.20.0 — Out of Scope)` leaving `61/61` active requirements (`100%` implemented).
+This document tracks per-requirement implementation status across all **78 requirements** mapped to **17 stakeholder needs** (`STK-001`–`STK-017`) at **`v0.22.0`** (Native Cohabs Chat Tabs & Conversation Overlay while preserving the `Meetups` tab and interactive Meetup rooms). Starting in `v0.20.0`, the `17` legacy Pantry/Catalog/Batch-Split/Scraper requirements (`FR-PANTRY-001`–`004`, `FR-BATCH-001`–`004`, `FR-ADMIN-003`, `FR-SCRAPE-001`–`002`, `FR-COMM-010`, `NFR-ACC-001`, `ARC-002`, `ARC-003`, `TEC-003`, `TEC-005`) are explicitly retired as `Removed (v0.20.0 — Out of Scope)` leaving `61/61` active requirements (`100%` implemented).
 
 ---
 
-## Executive Scorecard (`v0.21.0`)
+## Executive Scorecard (`v0.22.0`)
 
 | Requirement Category         | Active Total | `Implemented` | `Removed (v0.20.0)` | `Planned` | Spec Source |
 | ---------------------------- | -----------: | ------------: | ------------------: | --------: | ----------- |
@@ -38,6 +38,7 @@ This document tracks per-requirement implementation status across all **78 requi
 | **Cohabs Visual Parity & Clean You/Settings** | `v0.19.0` | `Verified Complete` | Aligned UI to 81 Cohabs screenshots (`Switch`, warm-sand chips, `Feed`/`Home`/`Edit profile`/`Milestones`/clean `You` tab + `Settings -> Meetups & Alfred`; `78` cumulative Implemented) |
 | **Zero Payment Sharing & Authentic Mock Screens** | `v0.20.0` | `Verified Complete` | Removes all payment sharing / splitting / Pantry code & docs (`17` legacy IDs retired); ships native `Feedback`, `My stay`, and read-only `Payments` screens (`61/61` active Implemented) |
 | **Ask Alfred Bar, Chat & Cohabs Notifications** | `v0.21.0` | `Verified Complete` | Split top/scrolled Ask Alfred bar, native Alfred conversation with blue `Plan a meetup` CTA, Cohabs `Notifications` bell view & Settings-hosted `AlfredPushDigestModal` (`61/61` active Implemented) |
+| **Native Cohabs Chat Tabs & Thread Overlay** | `v0.22.0` | `Verified Complete` | Faithful `All`/`Tickets`/`Members`/`Clubs`/`Events` Chat inbox tabs, empty states (`Need something fixed?`, `Say hi!`), native thread overlay (`CohabsThreadOverlay`), while keeping `Meetups` tab & messages intact (`61/61` active Implemented) |
 
 ---
 

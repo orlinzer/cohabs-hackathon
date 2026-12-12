@@ -1,10 +1,10 @@
-# Requirements Implementation Status (`v0.22.0`) — Cohabs Meetups
+# Requirements Implementation Status (`v0.23.0`) — Cohabs Meetups
 
-This document tracks per-requirement implementation status across all **78 requirements** mapped to **17 stakeholder needs** (`STK-001`–`STK-017`) at **`v0.22.0`** (Native Cohabs Chat Tabs & Conversation Overlay while preserving the `Meetups` tab and interactive Meetup rooms). Starting in `v0.20.0`, the `17` legacy Pantry/Catalog/Batch-Split/Scraper requirements (`FR-PANTRY-001`–`004`, `FR-BATCH-001`–`004`, `FR-ADMIN-003`, `FR-SCRAPE-001`–`002`, `FR-COMM-010`, `NFR-ACC-001`, `ARC-002`, `ARC-003`, `TEC-003`, `TEC-005`) are explicitly retired as `Removed (v0.20.0 — Out of Scope)` leaving `61/61` active requirements (`100%` implemented).
+This document tracks per-requirement implementation status across all **78 requirements** mapped to **17 stakeholder needs** (`STK-001`–`STK-017`) at **`v0.23.0`** (Tali & Adriaan 2nd Review Fixes, Budget Hard Filter + Card Cost Labels, Unified Matches & Accurate Perks/Dates, Onboarding Polish & Simplified 4-KPI `/admin`). Starting in `v0.20.0`, the `17` legacy Pantry/Catalog/Batch-Split/Scraper requirements (`FR-PANTRY-001`–`004`, `FR-BATCH-001`–`004`, `FR-ADMIN-003`, `FR-SCRAPE-001`–`002`, `FR-COMM-010`, `NFR-ACC-001`, `ARC-002`, `ARC-003`, `TEC-003`, `TEC-005`) are explicitly retired as `Removed (v0.20.0 — Out of Scope)` leaving `61/61` active requirements (`100%` implemented).
 
 ---
 
-## Executive Scorecard (`v0.22.0`)
+## Executive Scorecard (`v0.23.0`)
 
 | Requirement Category         | Active Total | `Implemented` | `Removed (v0.20.0)` | `Planned` | Spec Source |
 | ---------------------------- | -----------: | ------------: | ------------------: | --------: | ----------- |
@@ -39,6 +39,7 @@ This document tracks per-requirement implementation status across all **78 requi
 | **Zero Payment Sharing & Authentic Mock Screens** | `v0.20.0` | `Verified Complete` | Removes all payment sharing / splitting / Pantry code & docs (`17` legacy IDs retired); ships native `Feedback`, `My stay`, and read-only `Payments` screens (`61/61` active Implemented) |
 | **Ask Alfred Bar, Chat & Cohabs Notifications** | `v0.21.0` | `Verified Complete` | Split top/scrolled Ask Alfred bar, native Alfred conversation with blue `Plan a meetup` CTA, Cohabs `Notifications` bell view & Settings-hosted `AlfredPushDigestModal` (`61/61` active Implemented) |
 | **Native Cohabs Chat Tabs & Thread Overlay** | `v0.22.0` | `Verified Complete` | Faithful `All`/`Tickets`/`Members`/`Clubs`/`Events` Chat inbox tabs, empty states (`Need something fixed?`, `Say hi!`), native thread overlay (`CohabsThreadOverlay`), while keeping `Meetups` tab & messages intact (`61/61` active Implemented) |
+| **Tali & Adriaan 2nd Review + Budget Filter & Admin Polish** | `v0.23.0` | `Verified Complete` | Migration `0008` (`budget_pref`, `group_size_prefs`, `estimated_cost_eur`), lowest-group-budget matcher filter + card costs, sign-in `/feed` fix, city-scoped perks (`Paname Kebab` -> Paris), real non-99% scores, unified Matches + `Plan a Meetup` Want-to-Try/Diet/Budget, focused `/meetups?tab=meetups&focus=<id>`, Onboarding polish, & simplified 4-KPI `/admin` (`61/61` active Implemented) |
 
 ---
 

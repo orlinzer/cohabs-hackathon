@@ -57,6 +57,13 @@
       "when": 1797065000000,
       "tag": "0007_rename_sparks_to_meetups",
       "breakpoints": true
+    },
+    {
+      "idx": 8,
+      "version": "7",
+      "when": 1797075000000,
+      "tag": "0008_v0230_budget_and_prefs",
+      "breakpoints": true
     }
   ]
 }

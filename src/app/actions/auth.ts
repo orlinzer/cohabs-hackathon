@@ -42,7 +42,7 @@ export async function signupAction(
       ? String(formData.get("next"))
       : null;
   const nextPath =
-    rawNext && rawNext.startsWith("/join/")
+    rawNext && (rawNext.startsWith("/join/") || rawNext === "/onboarding")
       ? sanitizeNextPath(rawNext, "/onboarding")
       : "/onboarding";
   redirect(nextPath);
@@ -70,8 +70,8 @@ export async function loginAction(
       : null;
   const nextPath =
     rawNext && rawNext.startsWith("/join/")
-      ? sanitizeNextPath(rawNext, "/onboarding")
-      : "/onboarding";
+      ? sanitizeNextPath(rawNext, "/feed")
+      : "/feed";
   redirect(nextPath);
 }
 

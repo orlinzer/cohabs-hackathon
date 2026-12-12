@@ -11,7 +11,11 @@ import {
   meetupParticipants,
   meetups,
 } from "@/db/schema";
-import { COHABS_PERKS_CATALOG } from "./cohabs-perks";
+import {
+  COHABS_PERKS_CATALOG,
+  getPerkEstimatedCostEur,
+  getPerksForCity,
+} from "./cohabs-perks";
 import {
   createMeetup,
   ensureCommunitySeeded,
@@ -19,9 +23,11 @@ import {
 } from "./community-store";
 import type {
   AvailabilitySlot,
+  BudgetPref,
   CohabsCategory,
   CommunityHouse,
   CommunityMember,
+  DietaryTag,
   GroupSizePref,
   HybridScoreBreakdown,
   PartnerRecord,
@@ -38,8 +44,10 @@ import {
   cosineSimilarity,
   generateProactiveMeetups,
   generateVideoCallLink,
+  getBudgetLimitEur,
   getSlotMeta,
   inferCategoryForTag,
+  inferMeetupCostEur,
 } from "./matcher";
 
 export interface GeminiMatchProposal {
@@ -52,6 +60,7 @@ export interface GeminiMatchProposal {
   activity_tag: string;
   cohabs_category: CohabsCategory;
   partner_perk_id: string | null;
+  estimated_cost_eur: number;
   hybrid_score: HybridScoreBreakdown;
   matched_member_ids: string[];
   video_link: string | null;
@@ -92,6 +101,7 @@ const geminiProposalSchema = z.object({
         activity_tag: z.string().trim().min(2).max(40).default("Social"),
         cohabs_category: z.enum(["Move", "Create", "Connect"]).default("Connect"),
         partner_perk_id: z.string().trim().nullable().optional(),
+        estimated_cost_eur: z.number().int().min(0).max(200).optional(),
       }),
     )
     .min(1)
@@ -139,46 +149,45 @@ function findMatchingPerk(
   tags: string[],
   city: string,
   partnerRows: PartnerRecord[],
+  maxBudgetEur = Number.POSITIVE_INFINITY,
 ): PartnerRecord | null {
-  const lowerTags = tags.map((t) => t.toLowerCase());
-  const perkMatch = COHABS_PERKS_CATALOG.find(
-    (perk) =>
-      (perk.city === city || perk.city === "Brussels" || city === "Global") &&
-      [
-        ...perk.suggestedMeetup.matchingInterests,
-        ...perk.suggestedMeetup.matchingWantToTry,
-        perk.suggestedMeetup.activityTag,
-        perk.category,
-      ].some((kw) =>
-        lowerTags.some(
-          (tag) =>
-            kw.toLowerCase().includes(tag) || tag.includes(kw.toLowerCase()),
-        ),
-      ),
-  );
-
-  if (perkMatch) {
-    return (
-      partnerRows.find((p) => p.id === perkMatch.id) ?? {
-        id: perkMatch.id,
-        name: perkMatch.name,
-        category: perkMatch.category,
-        city: perkMatch.city,
-        offerHeadline: perkMatch.offerHeadline,
-        description: perkMatch.description,
-        offerTerms: perkMatch.offerTerms,
-        promoCode: perkMatch.promoCode ?? null,
-        websiteUrl: perkMatch.websiteUrl,
-        isFeaturedSponsor: false,
-      }
+  const lowerTags = tags.map((t) => t.trim().toLowerCase()).filter(Boolean);
+  if (lowerTags.length === 0) {
+    return null;
+  }
+  const cityPerks = getPerksForCity(city);
+  const perkMatch = cityPerks.find((perk) => {
+    if (getPerkEstimatedCostEur(perk) > maxBudgetEur) {
+      return false;
+    }
+    const perkTags = [
+      ...perk.suggestedMeetup.matchingInterests,
+      ...perk.suggestedMeetup.matchingWantToTry,
+      perk.suggestedMeetup.activityTag,
+      perk.category,
+    ].map((kw) => kw.toLowerCase());
+    return perkTags.some((kw) =>
+      lowerTags.some((tag) => kw === tag || kw.includes(tag) || tag.includes(kw)),
     );
+  });
+
+  if (!perkMatch) {
+    return null;
   }
 
   return (
-    partnerRows.find((p) => p.isFeaturedSponsor) ??
-    partnerRows.find((p) => p.city === city) ??
-    partnerRows[0] ??
-    null
+    partnerRows.find((p) => p.id === perkMatch.id) ?? {
+      id: perkMatch.id,
+      name: perkMatch.name,
+      category: perkMatch.category,
+      city: perkMatch.city,
+      offerHeadline: perkMatch.offerHeadline,
+      description: perkMatch.description,
+      offerTerms: perkMatch.offerTerms,
+      promoCode: perkMatch.promoCode ?? null,
+      websiteUrl: perkMatch.websiteUrl,
+      isFeaturedSponsor: false,
+    }
   );
 }
 
@@ -242,6 +251,10 @@ export async function runGeminiMatchPipeline(options: {
   scopes?: SocialScope[];
   preferredTimeWindow?: string;
   groupSizePref?: GroupSizePref;
+  groupSizePrefs?: GroupSizePref[];
+  budgetPref?: BudgetPref;
+  dietary?: DietaryTag;
+  wantToTry?: string[];
   maxToGenerate?: number;
 }): Promise<GeminiMatchPipelineResult> {
   await ensureCommunitySeeded();
@@ -282,6 +295,11 @@ export async function runGeminiMatchPipeline(options: {
     wantToTry: Array.isArray(r.wantToTry) ? r.wantToTry : [],
     availability: Array.isArray(r.availability) ? r.availability : [],
     groupSizePref: r.groupSizePref ?? "small",
+    groupSizePrefs:
+      Array.isArray(r.groupSizePrefs) && r.groupSizePrefs.length > 0
+        ? r.groupSizePrefs
+        : [r.groupSizePref ?? "small"],
+    budgetPref: r.budgetPref ?? "any",
     job: r.job,
     nationality: r.nationality,
     bio: r.bio,
@@ -331,6 +349,7 @@ export async function runGeminiMatchPipeline(options: {
     scope: r.scope ?? "city",
     videoLink: r.videoLink ?? null,
     partnerPerkId: r.partnerPerkId ?? null,
+    estimatedCostEur: r.estimatedCostEur ?? -1,
     aiWhyMatched: r.aiWhyMatched ?? "",
     createdAt: r.createdAt.toISOString(),
   }));
@@ -473,11 +492,27 @@ export async function runGeminiMatchPipeline(options: {
 
   const focusTags = [
     ...focusMember.interests,
-    ...focusMember.wantToTry,
+    ...(options.wantToTry ?? focusMember.wantToTry),
     ...(focusMember.clubNames ?? []),
     ...vibeWords,
   ];
-  const focusText = buildMemberSemanticText(focusMember, options.adHocVibe);
+  const effectiveBudgetPref = options.budgetPref ?? focusMember.budgetPref ?? "any";
+  const effectiveDietary = options.dietary ?? focusMember.dietary ?? "none";
+  const focusBudgetLimitEur = getBudgetLimitEur(effectiveBudgetPref);
+  const cityPartners = mappedPartners.filter(
+    (p) =>
+      p.city.toLowerCase() === (focusHouse?.city ?? "Brussels").toLowerCase() ||
+      p.city === "All Cities",
+  );
+  const focusText = buildMemberSemanticText(
+    {
+      ...focusMember,
+      wantToTry: options.wantToTry ?? focusMember.wantToTry,
+      dietary: effectiveDietary,
+      budgetPref: effectiveBudgetPref,
+    },
+    options.adHocVibe,
+  );
   const candidateTexts = scopedCandidates.map((c) => buildMemberSemanticText(c));
   const candidateTagLists = scopedCandidates.map((c) => [
     ...c.interests,
@@ -516,7 +551,8 @@ export async function runGeminiMatchPipeline(options: {
       const perkFitScore = findMatchingPerk(
         [...focusTags, ...candidate.interests],
         focusHouse?.city ?? "Brussels",
-        mappedPartners,
+        cityPartners,
+        focusBudgetLimitEur,
       )
         ? 0.9
         : 0.45;
@@ -583,18 +619,28 @@ export async function runGeminiMatchPipeline(options: {
           total: 85,
         };
 
-  const localPerksSummary = mappedPartners
+  const clusterMembersAll = [focusMember, ...topCluster.map((c) => c.member)];
+  const groupMaxBudgetEur = Math.min(
+    focusBudgetLimitEur,
+    ...topCluster.map((c) => getBudgetLimitEur(c.member.budgetPref)),
+  );
+  const affordablePerks = cityPartners.filter((p) => {
+    const cost = getPerkEstimatedCostEur({ id: p.id });
+    return cost <= groupMaxBudgetEur;
+  });
+
+  const localPerksSummary = (affordablePerks.length > 0 ? affordablePerks : cityPartners)
     .slice(0, 8)
     .map(
       (p) =>
-        `${p.id} | ${p.name} (${p.city}, ${p.category}) -> ${p.offerHeadline}`,
+        `${p.id} | ${p.name} (${p.city}, ${p.category}, ~€${getPerkEstimatedCostEur({ id: p.id })} p.p.) -> ${p.offerHeadline}`,
     )
     .join("\n");
 
-  const clusterSummary = [focusMember, ...topCluster.map((c) => c.member)]
+  const clusterSummary = clusterMembersAll
     .map(
       (m) =>
-        `- ${m.name} (${m.houseId}): interests=[${m.interests.join(", ")}], clubs=[${(m.clubNames ?? []).join(", ")}], slots=[${m.availability.join(", ")}]${m.weekendNote ? `, note="${m.weekendNote}"` : ""}`,
+        `- ${m.name} (${m.houseId}, diet=${m.id === focusMember.id ? effectiveDietary : m.dietary}): interests=[${m.interests.join(", ")}], want_to_try=[${(m.id === focusMember.id ? options.wantToTry ?? m.wantToTry : m.wantToTry).join(", ")}], clubs=[${(m.clubNames ?? []).join(", ")}], slots=[${m.availability.join(", ")}]${m.weekendNote ? `, note="${m.weekendNote}"` : ""}`,
     )
     .join("\n");
 
@@ -602,20 +648,32 @@ export async function runGeminiMatchPipeline(options: {
   let engineMode: GeminiMatchPipelineResult["engineMode"] =
     "deterministic_fallback";
   let usedModel: string | null = null;
+  const maxCostInstruction =
+    activeScope === "global_virtual"
+      ? "0 (virtual free hangout)"
+      : Number.isFinite(groupMaxBudgetEur)
+        ? `<= €${groupMaxBudgetEur} p.p. (HARD BUDGET LIMIT using lowest member budget)`
+        : "realistic €0–€25 p.p.";
 
   // Stage 3: Gemini Structured Proposal Generation
   if (ai) {
     const prompt = `You are Alfred by Cohabs Meetups for coliving residents.
 Generate ${Math.min(maxAllowed, 3)} hyper-specific, ready-to-RSVP group event proposals (target group size 6-8) in JSON format.
 
+CRITICAL RULES:
+- Match venue strictly to the activity (e.g. NEVER put baking/cooking/coffee at a gym like Animo; use a fitting venue or the house kitchen/living room).
+- Budget hard filter: every proposal's estimated_cost_eur MUST be ${maxCostInstruction}.
+- If Cooking / Sourdough Baking is in interests or want_to_try, include a Cooking or house dinner meetup respecting dietary constraints (${effectiveDietary}).
+- Never reuse unrelated sports copy when building from the resident's mood/note.
+
 Scope: ${activeScope} (${activeScope === "global_virtual" ? "Global Virtual remote hangout via Jitsi across cities" : activeScope === "house_only" ? `Strictly inside ${focusHouse?.name ?? focusMember.houseId}` : `Cross-house in ${focusHouse?.city ?? "Brussels"}`})
-Resident's ad-hoc weekend vibe: "${options.adHocVibe || focusMember.weekendNote || "Open to meeting neighbors for food, sport, or creative hangs"}"
+Resident's ad-hoc mood: "${options.adHocVibe || focusMember.weekendNote || "Open to meeting neighbors for food, sport, or creative hangs"}"
 
 Resident Cluster:
 ${clusterSummary}
 
-Available Cohabs Partner Perks & Sponsors:
-${localPerksSummary}
+Eligible City Partner Perks (only attach a partner_perk_id if it genuinely fits the activity):
+${localPerksSummary || "None matching current city/budget — suggest authentic free or local venues"}
 
 Allowed time_slot enum values: weekday_morn, lunch_break, weekday_eve, fri_eve, sat_morn, sat_aft, sat_eve, sun_morn, sun_aft, sun_eve.
 
@@ -623,14 +681,15 @@ Return strict JSON matching:
 {
   "proposals": [
     {
-      "title": "short catchy title (max 80 chars)",
-      "suggested_venue_or_perk": "venue or Cohabs perk name",
+      "title": "short catchy title built from the activity (max 80 chars)",
+      "suggested_venue_or_perk": "fitting venue or matching Cohabs perk name",
       "time_slot": "one allowed enum",
-      "short_pitch": "1-2 inviting sentences",
-      "why_you_matched": "transparent AI explanation referencing shared interests/clubs/perk/free slot",
+      "short_pitch": "1-2 inviting sentences matching the title & activity",
+      "why_you_matched": "concise explanation referencing shared interests/clubs/perk/free slot/diet/budget",
       "activity_tag": "1-2 word tag e.g. Cooking, Running, Board games",
       "cohabs_category": "Move | Create | Connect",
-      "partner_perk_id": "matching partner id from list or null"
+      "partner_perk_id": "matching partner id from list above or null",
+      "estimated_cost_eur": 0
     }
   ]
 }`;
@@ -663,8 +722,28 @@ Return strict JSON matching:
             : dominantSlot;
           const validSlotMeta = getSlotMeta(validSlot);
           const matchingPartner = item.partner_perk_id
-            ? mappedPartners.find((p) => p.id === item.partner_perk_id)
+            ? cityPartners.find((p) => p.id === item.partner_perk_id) ?? null
             : null;
+          const rawCost =
+            activeScope === "global_virtual"
+              ? 0
+              : typeof item.estimated_cost_eur === "number"
+                ? item.estimated_cost_eur
+                : matchingPartner
+                  ? getPerkEstimatedCostEur({ id: matchingPartner.id })
+                  : inferMeetupCostEur({
+                      activityTag: item.activity_tag,
+                      partnerPerkId: null,
+                      estimatedCostEur: undefined,
+                      scope: activeScope,
+                      title: item.title,
+                    });
+          const clampedCost =
+            activeScope === "global_virtual"
+              ? 0
+              : Number.isFinite(groupMaxBudgetEur)
+                ? Math.min(rawCost, groupMaxBudgetEur)
+                : rawCost;
           return {
             title: item.title,
             suggested_venue_or_perk:
@@ -676,6 +755,7 @@ Return strict JSON matching:
             activity_tag: item.activity_tag,
             cohabs_category: item.cohabs_category,
             partner_perk_id: matchingPartner?.id ?? null,
+            estimated_cost_eur: clampedCost,
             hybrid_score: clusterMeanHybrid,
             matched_member_ids: clusterIds,
             video_link:
@@ -704,7 +784,8 @@ Return strict JSON matching:
     const matchedPerk = findMatchingPerk(
       focusTags,
       focusHouse?.city ?? "Brussels",
-      mappedPartners,
+      cityPartners,
+      groupMaxBudgetEur,
     );
     const scopedMembersForFallback = mappedMembers.map((m) =>
       m.id === focusMember.id
@@ -713,6 +794,9 @@ Return strict JSON matching:
             socialScope: activeScope,
             socialScopes: activeScopes,
             openToCrossHouse: activeScope !== "house_only",
+            budgetPref: effectiveBudgetPref,
+            dietary: effectiveDietary,
+            wantToTry: options.wantToTry ?? m.wantToTry,
           }
         : m,
     );
@@ -731,26 +815,46 @@ Return strict JSON matching:
 
     if (fallbackDrafts.length > 0) {
       proposals = fallbackDrafts.map((draft, idx) => {
-        const perk = idx === 0 ? matchedPerk : null;
-        const customTitle =
-          idx === 0 && options.adHocVibe?.trim()
-            ? `${focusHouse?.neighborhood ?? focusHouse?.city ?? "Cohabs"}: ${options.adHocVibe.trim().slice(0, 48)}`
-            : draft.meetup.title;
+        const draftTags = [draft.meetup.activityTag, draft.meetup.cohabsCategory];
+        const specificPerk =
+          findMatchingPerk(
+            draftTags,
+            focusHouse?.city ?? "Brussels",
+            cityPartners,
+            groupMaxBudgetEur,
+          ) ?? (idx === 0 ? matchedPerk : null);
+        const perkFitsActivity =
+          specificPerk &&
+          specificPerk.city.toLowerCase() ===
+            (focusHouse?.city ?? "Brussels").toLowerCase();
+        const estimatedCost =
+          activeScope === "global_virtual"
+            ? 0
+            : Number.isFinite(groupMaxBudgetEur)
+              ? Math.min(draft.meetup.estimatedCostEur ?? 0, groupMaxBudgetEur)
+              : draft.meetup.estimatedCostEur ?? 0;
+        const dietSuffix =
+          draft.meetup.cohabsCategory === "Create" ||
+          draft.meetup.activityTag.toLowerCase().includes("cook")
+            ? effectiveDietary !== "none"
+              ? ` (${effectiveDietary} friendly)`
+              : ""
+            : "";
         return {
-          title: customTitle,
-          suggested_venue_or_perk: perk?.name ?? draft.meetup.location,
+          title: draft.meetup.title,
+          suggested_venue_or_perk: perkFitsActivity
+            ? specificPerk.name
+            : draft.meetup.location,
           time_slot: draft.meetup.timeSlot,
           scheduled_label: draft.meetup.scheduledLabel,
-          short_pitch:
-            idx === 0 && perk
-              ? `${draft.meetup.description} Powered by Cohabs Perk: ${perk.offerHeadline}.`
-              : draft.meetup.description,
+          short_pitch: `${draft.meetup.description}${dietSuffix}${perkFitsActivity ? ` Cohabs Perk: ${specificPerk.offerHeadline}.` : ""}`,
           why_you_matched:
             draft.meetup.aiWhyMatched ||
-            `Matched ${draft.participantIds.length} residents on shared ${draft.meetup.activityTag} interests and free ${getSlotMeta(draft.meetup.timeSlot).label} availability.`,
+            `Matched ${draft.participantIds.length} residents on shared ${draft.meetup.activityTag} and free ${getSlotMeta(draft.meetup.timeSlot).label}.`,
           activity_tag: draft.meetup.activityTag,
           cohabs_category: draft.meetup.cohabsCategory,
-          partner_perk_id: perk?.id ?? draft.meetup.partnerPerkId ?? null,
+          partner_perk_id: perkFitsActivity ? specificPerk.id : null,
+          estimated_cost_eur: estimatedCost,
           hybrid_score: clusterMeanHybrid,
           matched_member_ids:
             draft.participantIds.length >= 2
@@ -758,7 +862,7 @@ Return strict JSON matching:
               : clusterIds,
           video_link:
             activeScope === "global_virtual"
-              ? generateVideoCallLink("virtual", customTitle)
+              ? generateVideoCallLink("virtual", draft.meetup.title)
               : null,
         };
       });
@@ -767,10 +871,33 @@ Return strict JSON matching:
         .slice(0, 5)
         .map((c) => c.member.name.split(" ")[0])
         .join(", ");
-      const adHocTag = vibeWords[0] ?? focusMember.interests[0] ?? "Social";
-      const fallbackTitle = options.adHocVibe?.trim()
-        ? `${options.adHocVibe.trim().slice(0, 44)} (${focusHouse?.city ?? "Cohabs"})`
-        : `${adHocTag} Group Hangout · ${focusHouse?.neighborhood ?? focusHouse?.city ?? "Cohabs"}`;
+      const adHocTag =
+        focusMember.interests[0] ??
+        (options.wantToTry ?? focusMember.wantToTry)[0] ??
+        vibeWords[0] ??
+        "Social";
+      const fallbackTitle = `${slotMeta.shortLabel} ${adHocTag} Group Hangout`;
+      const fallbackCost =
+        activeScope === "global_virtual"
+          ? 0
+          : Number.isFinite(groupMaxBudgetEur)
+            ? Math.min(
+                inferMeetupCostEur({
+                  activityTag: adHocTag,
+                  partnerPerkId: matchedPerk?.id ?? null,
+                  estimatedCostEur: undefined,
+                  scope: activeScope,
+                  title: fallbackTitle,
+                }),
+                groupMaxBudgetEur,
+              )
+            : inferMeetupCostEur({
+                activityTag: adHocTag,
+                partnerPerkId: matchedPerk?.id ?? null,
+                estimatedCostEur: undefined,
+                scope: activeScope,
+                title: fallbackTitle,
+              });
 
       proposals = [
         {
@@ -778,14 +905,15 @@ Return strict JSON matching:
           suggested_venue_or_perk:
             activeScope === "global_virtual"
               ? "Global Cohabs Jitsi Lounge"
-              : matchedPerk?.name ?? `${focusHouse?.name ?? "Maison"} Shared Lounge`,
+              : matchedPerk?.name ?? `${focusHouse?.name ?? "Cohabs"} Shared Lounge`,
           time_slot: dominantSlot,
           scheduled_label: slotMeta.defaultScheduleLabel,
-          short_pitch: `Curated small-group Meetup for 6–8 neighbors (${topNames || "local residents"}) with matching free ${slotMeta.label} time.`,
-          why_you_matched: `Hybrid 40/30/20/10 match across shared interests (${focusTags.slice(0, 3).join(", ")}), zero RSVP slot conflicts, and ${matchedPerk?.name ?? "local house"} fit.`,
+          short_pitch: `Curated small-group ${adHocTag} meetup for neighbors (${topNames || "local residents"}) free on ${slotMeta.label}.${matchedPerk ? ` Cohabs Perk: ${matchedPerk.name} — ${matchedPerk.offerHeadline}.` : ""}`,
+          why_you_matched: `Matched across shared interests (${focusTags.slice(0, 3).join(", ")}) and overlapping ${slotMeta.label} availability.`,
           activity_tag: adHocTag,
           cohabs_category: inferCategoryForTag(adHocTag),
           partner_perk_id: matchedPerk?.id ?? null,
+          estimated_cost_eur: fallbackCost,
           hybrid_score: clusterMeanHybrid,
           matched_member_ids: clusterIds,
           video_link:
@@ -797,9 +925,16 @@ Return strict JSON matching:
     }
   }
 
-  // Persist proposals into Meetups + seed Starter Plan chat message
+  // Persist proposals into Meetups + seed clean Starter Plan chat message
   const created: MeetupRecord[] = [];
   for (const proposal of proposals) {
+    const matchedPartner = proposal.partner_perk_id
+      ? cityPartners.find((p) => p.id === proposal.partner_perk_id) ??
+        COHABS_PERKS_CATALOG.find((p) => p.id === proposal.partner_perk_id)
+      : null;
+    const perkStarterLine = matchedPartner
+      ? ` Cohabs Perk with ${matchedPartner.name}: ${matchedPartner.offerHeadline}.`
+      : "";
     const meetup = await createMeetup({
       title: proposal.title,
       activityTag: proposal.activity_tag,
@@ -817,8 +952,9 @@ Return strict JSON matching:
       scope: activeScope,
       videoLink: proposal.video_link ?? undefined,
       partnerPerkId: proposal.partner_perk_id ?? undefined,
+      estimatedCostEur: proposal.estimated_cost_eur,
       aiWhyMatched: proposal.why_you_matched,
-      starterPlanNote: `AI Starter Plan: ${proposal.short_pitch} Why matched: ${proposal.why_you_matched} (${proposal.scheduled_label} · ${proposal.suggested_venue_or_perk}).`,
+      starterPlanNote: `Starter Plan (${proposal.scheduled_label} · ${proposal.suggested_venue_or_perk}): ${proposal.short_pitch}${perkStarterLine}`,
     });
     created.push(meetup);
   }

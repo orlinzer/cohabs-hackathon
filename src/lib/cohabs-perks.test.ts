@@ -63,6 +63,30 @@ describe("COHABS_PERKS_CATALOG & recommendPerksForMember", () => {
     assert.ok(recs[0].reasons.some((r) => r.includes("Padel")));
   });
 
+  it("filters Paname Kebab to Paris and respects Free budget preference", () => {
+    const brusselsRecs = recommendPerksForMember(
+      makeMember({ interests: ["Cooking"] }),
+      "Brussels",
+      22,
+    );
+    assert.equal(
+      brusselsRecs.some((r) => r.perk.id === "paname-kebab"),
+      false,
+    );
+
+    const freeRecs = recommendPerksForMember(
+      makeMember({ budgetPref: "free" }),
+      "Brussels",
+      10,
+    );
+    assert.ok(freeRecs.length >= 1);
+    assert.ok(
+      freeRecs.every(
+        (r) => r.perk.id === "buddy" || r.perk.id === "swapfiets",
+      ),
+    );
+  });
+
   it("re-ranks perks dynamically when interests change to Board games and Music", () => {
     const gamer = makeMember({
       interests: ["Board games", "Music"],

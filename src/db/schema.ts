@@ -12,6 +12,7 @@ import {
 } from "drizzle-orm/pg-core";
 import type {
   AvailabilitySlot,
+  BudgetPref,
   CohabsCategory,
   CommitmentStatus,
   DietaryTag,
@@ -96,6 +97,14 @@ export const houseMembers = pgTable("house_members", {
     .$type<GroupSizePref>()
     .notNull()
     .default("small"),
+  groupSizePrefs: jsonb("group_size_prefs")
+    .$type<GroupSizePref[]>()
+    .notNull()
+    .default(["small"]),
+  budgetPref: text("budget_pref")
+    .$type<BudgetPref>()
+    .notNull()
+    .default("any"),
   job: text("job").notNull().default("Resident"),
   nationality: text("nationality").notNull().default("BE"),
   bio: text("bio").notNull().default(""),
@@ -158,6 +167,7 @@ export const meetups = pgTable("meetups", {
   scope: text("scope").$type<SocialScope>().notNull().default("city"),
   videoLink: text("video_link"),
   partnerPerkId: text("partner_perk_id"),
+  estimatedCostEur: integer("estimated_cost_eur").notNull().default(-1),
   aiWhyMatched: text("ai_why_matched").notNull().default(""),
   createdAt: timestamp("created_at", { withTimezone: true })
     .notNull()

@@ -22,7 +22,8 @@ import {
   X,
 } from "lucide-react";
 import Link from "next/link";
-import { useMemo, useState } from "react";
+import { useRouter } from "next/navigation";
+import { useEffect, useMemo, useState } from "react";
 import {
   CohabsArtwork,
   inferArtworkVariant,
@@ -32,17 +33,24 @@ import {
 import { useCommunity } from "@/components/community-provider";
 import { getCityClubs, getShortHouseName } from "@/lib/cohabs-app-data";
 import {
+  getPerkEstimatedCostEur,
   recommendPerksForMember,
   type CohabsPerkRecord,
 } from "@/lib/cohabs-perks";
 import {
-  AVAILABILITY_SLOTS,
+  BUDGET_OPTIONS,
   type AvailabilitySlot,
+  type BudgetPref,
   type GroupSizePref,
   type SocialScope,
   type MeetupOrigin,
 } from "@/lib/community-types";
-import { getSlotMeta } from "@/lib/matcher";
+import {
+  formatEstimatedCostLabel,
+  formatScheduledWithDate,
+  getBudgetLimitEur,
+  getSlotMeta,
+} from "@/lib/matcher";
 
 const ORIGIN_LABELS: Record<MeetupOrigin, string> = {
   auto_match: "Alfred Matched",
@@ -51,12 +59,15 @@ const ORIGIN_LABELS: Record<MeetupOrigin, string> = {
   coffee_roulette: "Global Meetup",
 };
 
-const WEEKEND_SLOTS = AVAILABILITY_SLOTS.filter(
-  (s) =>
-    s.id === "fri_eve" ||
-    s.id.startsWith("sat_") ||
-    s.id.startsWith("sun_"),
-);
+const DAY_PILLS: { id: string; label: string; slot: AvailabilitySlot }[] = [
+  { id: "mon", label: "Mon", slot: "weekday_morn" },
+  { id: "tue", label: "Tue", slot: "lunch_break" },
+  { id: "wed", label: "Wed", slot: "weekday_eve" },
+  { id: "thu", label: "Thu", slot: "lunch_break" },
+  { id: "fri", label: "Fri", slot: "fri_eve" },
+  { id: "sat", label: "Sat", slot: "sat_aft" },
+  { id: "sun", label: "Sun", slot: "sun_aft" },
+];
 
 const GROUP_PILLS: { id: GroupSizePref; label: string }[] = [
   { id: "buddy", label: "2–3 Cozy" },
@@ -66,6 +77,7 @@ const GROUP_PILLS: { id: GroupSizePref; label: string }[] = [
 ];
 
 export default function MatchesPage() {
+  const router = useRouter();
   const {
     house,
     houses,
@@ -90,7 +102,28 @@ export default function MatchesPage() {
   const [weekendNoteDraft, setWeekendNoteDraft] = useState(
     activeMember.weekendNote || "",
   );
+  const [startTimeDraft, setStartTimeDraft] = useState(
+    activeMember.preferredTimeWindow?.split("-")[0] ?? "18:00",
+  );
+  const [endTimeDraft, setEndTimeDraft] = useState(
+    activeMember.preferredTimeWindow?.split("-")[1] ?? "22:00",
+  );
   const [optingIn, setOptingIn] = useState(false);
+
+  useEffect(() => {
+    function scrollToMeetups() {
+      document
+        .getElementById("matched-meetups")
+        ?.scrollIntoView({ behavior: "smooth", block: "start" });
+    }
+    if (typeof window !== "undefined" && window.location.hash === "#matched-meetups") {
+      setTimeout(scrollToMeetups, 150);
+    }
+    window.addEventListener("cohabs:meetups-generated", scrollToMeetups);
+    return () => {
+      window.removeEventListener("cohabs:meetups-generated", scrollToMeetups);
+    };
+  }, []);
 
   const memberMap = useMemo(
     () => new Map(members.map((m) => [m.id, m])),
@@ -129,8 +162,20 @@ export default function MatchesPage() {
   }
 
   const visibleMeetups = useMemo(() => {
+    const budgetLimit = getBudgetLimitEur(activeMember.budgetPref);
     return matchedMeetups.filter((entry) => {
       if (entry.myStatus === "declined") {
+        return false;
+      }
+      if (entry.reasons.includes("Over your budget")) {
+        return false;
+      }
+      if (
+        budgetLimit !== null &&
+        typeof entry.estimatedCostEur === "number" &&
+        entry.estimatedCostEur >= 0 &&
+        entry.estimatedCostEur > budgetLimit
+      ) {
         return false;
       }
       const isVirtual =
@@ -149,7 +194,7 @@ export default function MatchesPage() {
       }
       return false;
     });
-  }, [activeScopes, matchedMeetups]);
+  }, [activeMember.budgetPref, activeScopes, matchedMeetups]);
 
   const highFitCount = visibleMeetups.filter(
     (entry) => entry.score >= 60 && entry.myStatus !== "declined",
@@ -160,15 +205,43 @@ export default function MatchesPage() {
     try {
       await updateProfile({
         optedInThisWeekend: true,
+        preferredTimeWindow: `${startTimeDraft}-${endTimeDraft}`,
         weekendNote:
           weekendNoteDraft.trim() || "Down for a chill dinner or run!",
       });
       setEditingOptIn(false);
-      await runMatchmaker();
-      showToast("Opted in for this weekend! Matching committed residents.");
+      await runMatchmaker({
+        preferredTimeWindow: `${startTimeDraft}-${endTimeDraft}`,
+      });
+      showToast("Availability updated! Fresh Meetups matched.");
     } finally {
       setOptingIn(false);
     }
+  }
+
+  function toggleGroupSizePref(sizeId: GroupSizePref) {
+    const current =
+      activeMember.groupSizePrefs && activeMember.groupSizePrefs.length > 0
+        ? activeMember.groupSizePrefs
+        : [activeMember.groupSizePref ?? "small"];
+    let next: GroupSizePref[];
+    if (sizeId === "any") {
+      next = ["any"];
+    } else {
+      const withoutAny = current.filter((s) => s !== "any");
+      if (withoutAny.includes(sizeId)) {
+        next =
+          withoutAny.length > 1
+            ? withoutAny.filter((s) => s !== sizeId)
+            : withoutAny;
+      } else {
+        next = [...withoutAny, sizeId];
+      }
+    }
+    void updateProfile({
+      groupSizePrefs: next,
+      groupSizePref: next[0] ?? "small",
+    });
   }
 
   function toggleWeekendSlot(slotId: AvailabilitySlot) {
@@ -213,19 +286,26 @@ export default function MatchesPage() {
     setLaunchingPerkId(perk.id);
     try {
       const tpl = perk.suggestedMeetup;
-      await createMeetup({
+      const created = await createMeetup({
         title: tpl.title,
         activityTag: tpl.activityTag,
         cohabsCategory: tpl.cohabsCategory,
         description: `${tpl.description} · Cohabs Perk: ${perk.offerHeadline}${perk.promoCode ? ` (Code: ${perk.promoCode})` : ""}`,
         timeSlot: tpl.timeSlot,
-        scheduledLabel: tpl.scheduledLabel,
+        scheduledLabel: formatScheduledWithDate(tpl.scheduledLabel, tpl.timeSlot),
         location: tpl.location,
         houseId: house.id,
         minParticipants: tpl.minParticipants,
         maxParticipants: tpl.maxParticipants,
         origin: "member_meetup",
+        partnerPerkId: perk.id,
+        estimatedCostEur: getPerkEstimatedCostEur(perk),
       });
+      if (created?.id) {
+        router.push(
+          `/meetups?tab=meetups&focus=${encodeURIComponent(created.id)}`,
+        );
+      }
     } finally {
       setLaunchingPerkId(null);
     }
@@ -297,42 +377,21 @@ export default function MatchesPage() {
         </Link>
       </nav>
 
-      {/* Ask Alfred Meetup Planner Banner */}
-      <section className="flex flex-wrap items-center justify-between gap-2 rounded-sm border border-[#E5DDD0] bg-white px-4 py-3">
-        <div className="min-w-0">
-          <p className="flex items-center gap-1.5 text-sm font-semibold text-[#141413]">
-            <Sparkles className="h-4 w-4 text-[#3D5A45]" aria-hidden="true" />
-            Ask Alfred · Small-Group Meetups
-          </p>
-          <p className="text-xs text-[#6B655D]">
-            Alfred suggests small neighbor groups based on your shared interests
-            &amp; open times.
-          </p>
-        </div>
-        <button
-          type="button"
-          onClick={() => setWeekendModalOpen(true)}
-          className="cohabs-cta-pill h-9 shrink-0 px-4 text-xs"
-        >
-          Plan a Meetup
-        </button>
-      </section>
-
-      {/* Availability & Mood Check-In Card */}
+      {/* Unified Ask Alfred & Availability Hero Card */}
       {showOptInEditor ? (
         <section className="rounded-sm bg-[#DCEEE1] p-4">
           <div className="flex items-start justify-between gap-2">
             <div>
               <span className="inline-flex items-center gap-1 rounded-full bg-white px-2.5 py-0.5 text-[11px] font-semibold text-[#141413]">
                 <Sparkles className="h-3 w-3" aria-hidden="true" />
-                Alfred Availability Check-In
+                Ask Alfred · Mood &amp; Availability
               </span>
               <h2 className="mt-2 font-serif text-xl leading-snug text-[#141413]">
                 When are you free to meet up, {activeMember.name.split(" ")[0]}?
               </h2>
               <p className="mt-0.5 text-xs text-[#354039]">
-                Pick when you&apos;re free so Alfred only introduces you to
-                neighbors who can actually make it.
+                Pick any Mon–Sun days, hours, group sizes &amp; budget so Alfred
+                matches neighbors who fit right in.
               </p>
             </div>
             {activeMember.optedInThisWeekend ? (
@@ -346,37 +405,85 @@ export default function MatchesPage() {
             ) : null}
           </div>
 
-          <div className="mt-3 flex flex-wrap gap-1.5">
-            {WEEKEND_SLOTS.map((slot) => {
-              const selected = activeMember.availability.includes(slot.id);
+          <div className="mt-3 grid grid-cols-7 gap-1">
+            {DAY_PILLS.map((day) => {
+              const selected = activeMember.availability.includes(day.slot);
               return (
                 <button
-                  key={slot.id}
+                  key={day.id}
                   type="button"
-                  onClick={() => toggleWeekendSlot(slot.id)}
-                  className={`rounded-full px-3 py-1 font-serif text-xs transition ${
+                  onClick={() => toggleWeekendSlot(day.slot)}
+                  className={`h-8 rounded-sm border text-[11px] transition ${
                     selected
-                      ? "bg-[#141413] font-medium text-white"
-                      : "border border-[#C5D8CB] bg-white text-[#141413]"
+                      ? "border-[#141413] bg-[#141413] font-semibold text-white"
+                      : "border-[#C5D8CB] bg-white text-[#141413]"
                   }`}
                 >
-                  {slot.shortLabel}
+                  {day.label}
                 </button>
               );
             })}
           </div>
 
+          <div className="mt-2 grid grid-cols-2 gap-2">
+            <label className="flex flex-col gap-0.5 text-[11px] text-[#354039]">
+              Start time
+              <input
+                type="time"
+                value={startTimeDraft}
+                onChange={(e) => setStartTimeDraft(e.target.value)}
+                className="h-8 rounded-sm border border-[#C5D8CB] bg-white px-2 text-xs text-[#141413]"
+              />
+            </label>
+            <label className="flex flex-col gap-0.5 text-[11px] text-[#354039]">
+              End time
+              <input
+                type="time"
+                value={endTimeDraft}
+                onChange={(e) => setEndTimeDraft(e.target.value)}
+                className="h-8 rounded-sm border border-[#C5D8CB] bg-white px-2 text-xs text-[#141413]"
+              />
+            </label>
+          </div>
+
           <div className="mt-2.5 grid grid-cols-4 gap-1.5">
             {GROUP_PILLS.map((opt) => {
-              const active = activeMember.groupSizePref === opt.id;
+              const selectedSizes =
+                activeMember.groupSizePrefs &&
+                activeMember.groupSizePrefs.length > 0
+                  ? activeMember.groupSizePrefs
+                  : [activeMember.groupSizePref ?? "small"];
+              const active = selectedSizes.includes(opt.id);
               return (
                 <button
                   key={opt.id}
                   type="button"
-                  onClick={() => void updateProfile({ groupSizePref: opt.id })}
+                  onClick={() => toggleGroupSizePref(opt.id)}
                   className={`rounded-full px-2 py-1.5 font-serif text-xs transition ${
                     active
                       ? "bg-[#D9DFEA] font-semibold text-[#141413]"
+                      : "border border-[#C5D8CB] bg-white text-[#141413]"
+                  }`}
+                >
+                  {opt.label}
+                </button>
+              );
+            })}
+          </div>
+
+          <div className="mt-2 grid grid-cols-4 gap-1.5">
+            {BUDGET_OPTIONS.map((opt) => {
+              const active = (activeMember.budgetPref ?? "any") === opt.id;
+              return (
+                <button
+                  key={opt.id}
+                  type="button"
+                  onClick={() =>
+                    void updateProfile({ budgetPref: opt.id as BudgetPref })
+                  }
+                  className={`rounded-full px-2 py-1.5 font-serif text-xs transition ${
+                    active
+                      ? "bg-[#EFE2C4] font-semibold text-[#141413]"
                       : "border border-[#C5D8CB] bg-white text-[#141413]"
                   }`}
                 >
@@ -409,16 +516,16 @@ export default function MatchesPage() {
           <div className="flex items-start justify-between gap-2">
             <div className="min-w-0">
               <span className="inline-flex items-center gap-1 rounded-full bg-white px-2.5 py-0.5 text-[11px] font-semibold text-[#2E4A3E]">
-                <Check className="h-3 w-3" aria-hidden="true" />
-                Active for Meetups
+                <Sparkles className="h-3 w-3" aria-hidden="true" />
+                Ask Alfred · Meetups for {activeMember.name.split(" ")[0]}
               </span>
               <h2 className="mt-1.5 font-serif text-xl text-[#141413]">
-                Meetups for {activeMember.name.split(" ")[0]}
+                {visibleMeetups.length} Matched Meetups
               </h2>
               <p className="mt-0.5 text-xs text-[#354039]">
                 {activeMember.interests.length} interests ·{" "}
                 {activeMember.availability.length} open windows ·{" "}
-                <strong>{highFitCount} great matches</strong>
+                <strong>{highFitCount} high-fit</strong>
               </p>
               {activeMember.weekendNote ? (
                 <p className="mt-1 truncate font-serif text-xs italic text-[#141413]">
@@ -436,20 +543,27 @@ export default function MatchesPage() {
             </button>
           </div>
 
-          <button
-            type="button"
-            disabled={isMatching || activeMember.isAwayThisWeek}
-            onClick={() => void runMatchmaker()}
-            className="cohabs-cta-pill mt-3 h-11 w-full px-4 text-sm"
-          >
-            <RefreshCw
-              className={`h-4 w-4 ${isMatching ? "animate-spin" : ""}`}
-              aria-hidden="true"
-            />
-            {isMatching
-              ? "Alfred is matching neighbors..."
-              : "Ask Alfred for Fresh Meetups"}
-          </button>
+          <div className="mt-3 flex flex-wrap gap-2">
+            <button
+              type="button"
+              disabled={isMatching || activeMember.isAwayThisWeek}
+              onClick={() => void runMatchmaker()}
+              className="cohabs-cta-pill h-10 flex-1 px-4 text-xs"
+            >
+              <RefreshCw
+                className={`h-3.5 w-3.5 ${isMatching ? "animate-spin" : ""}`}
+                aria-hidden="true"
+              />
+              {isMatching ? "Matching..." : "Ask Alfred for Fresh Meetups"}
+            </button>
+            <button
+              type="button"
+              onClick={() => setWeekendModalOpen(true)}
+              className="cohabs-outline-pill h-10 bg-white px-4 text-xs font-semibold"
+            >
+              Plan a Meetup
+            </button>
+          </div>
         </section>
       )}
 
@@ -509,7 +623,7 @@ export default function MatchesPage() {
       </div>
 
       {/* Proactive Micro-Group Meetups Feed */}
-      <section className="flex flex-col gap-3">
+      <section id="matched-meetups" className="flex flex-col gap-3 scroll-mt-4">
         <div className="flex items-center justify-between gap-2">
           <h2 className="text-sm font-semibold text-[#141413]">
             Matched Meetups ({visibleMeetups.length})
@@ -535,6 +649,14 @@ export default function MatchesPage() {
               100,
               Math.round((entry.joinedCount / meetup.minParticipants) * 100),
             );
+            const costLabel = formatEstimatedCostLabel(entry.estimatedCostEur);
+            const dedupReasons = Array.from(
+              new Set(
+                entry.reasons.filter(
+                  (r) => !entry.hasPerkBudgetBoost || r !== "Discounted with Perk",
+                ),
+              ),
+            );
 
             return (
               <article
@@ -550,32 +672,39 @@ export default function MatchesPage() {
                     <span className="rounded-full bg-[#F8F1E7] px-2.5 py-0.5 text-[10px] font-semibold text-[#141413]">
                       {meetup.cohabsCategory} · {meetup.activityTag}
                     </span>
-                    <span
-                      className={`rounded-full px-2.5 py-0.5 text-[10px] font-semibold ${
-                        entry.isCrossHouse
-                          ? "bg-[#EFEAE2] text-[#6B655D]"
-                          : "bg-[#C2E5CE] text-[#141413]"
-                      }`}
-                    >
-                      {entry.isCrossHouse
-                        ? ORIGIN_LABELS[meetup.origin]
-                        : "In-House Cozy"}
-                    </span>
-                    {meetup.scope === "global_virtual" ? (
+                    {entry.isAllSameHouse ? (
+                      <span className="rounded-full bg-[#C2E5CE] px-2.5 py-0.5 text-[10px] font-semibold text-[#141413]">
+                        In-House
+                      </span>
+                    ) : meetup.scope === "global_virtual" ? (
                       <span className="inline-flex items-center gap-1 rounded-full bg-[#EFEAE2] px-2.5 py-0.5 text-[10px] font-semibold text-[#141413]">
                         <Video className="h-2.5 w-2.5" aria-hidden="true" />
                         Virtual
                       </span>
+                    ) : (
+                      <span className="rounded-full bg-[#EFEAE2] px-2.5 py-0.5 text-[10px] font-semibold text-[#6B655D]">
+                        {ORIGIN_LABELS[meetup.origin]}
+                      </span>
+                    )}
+                    <span className="rounded-full bg-[#EFE2C4] px-2.5 py-0.5 text-[10px] font-semibold text-[#141413]">
+                      {costLabel}
+                    </span>
+                    {entry.hasPerkBudgetBoost ? (
+                      <span className="rounded-full bg-[#DCEEE1] px-2.5 py-0.5 text-[10px] font-semibold text-[#2E4A3E]">
+                        Discounted with Perk
+                      </span>
                     ) : null}
                   </div>
 
-                  <span className="inline-flex shrink-0 items-center gap-1 rounded-full bg-[#141413] px-2.5 py-0.5 text-[11px] font-semibold text-[#F8F1E7]">
-                    <Flame
-                      className="h-3 w-3 text-[#BDD1FF]"
-                      aria-hidden="true"
-                    />
-                    {entry.score}% fit
-                  </span>
+                  {entry.score >= 60 ? (
+                    <span className="inline-flex shrink-0 items-center gap-1 rounded-full bg-[#141413] px-2.5 py-0.5 text-[11px] font-semibold text-[#F8F1E7]">
+                      <Flame
+                        className="h-3 w-3 text-[#BDD1FF]"
+                        aria-hidden="true"
+                      />
+                      {entry.score}% fit
+                    </span>
+                  ) : null}
                 </div>
 
                 <div className="mt-2.5 flex items-start gap-3">
@@ -600,7 +729,7 @@ export default function MatchesPage() {
                 <div className="mt-2.5 flex flex-wrap items-center gap-x-3 gap-y-1 text-[11px] text-[#6B655D]">
                   <span className="inline-flex items-center gap-1 font-medium text-[#141413]">
                     <Clock className="h-3.5 w-3.5 text-[#E46747]" aria-hidden="true" />
-                    {meetup.scheduledLabel}
+                    {formatScheduledWithDate(meetup.scheduledLabel, meetup.timeSlot)}
                   </span>
                   <span className="inline-flex items-center gap-1">
                     <MapPin className="h-3.5 w-3.5 text-[#3D5A45]" aria-hidden="true" />
@@ -612,7 +741,7 @@ export default function MatchesPage() {
                 </div>
 
                 <div className="mt-2.5 flex flex-wrap gap-1.5">
-                  {entry.reasons.map((reason) => (
+                  {dedupReasons.map((reason) => (
                     <span
                       key={reason}
                       className="rounded-full bg-[#F8F1E7] px-2.5 py-0.5 text-[10px] font-medium text-[#2E4A3E]"
@@ -628,7 +757,7 @@ export default function MatchesPage() {
                   </p>
                 ) : null}
 
-                {entry.hybridBreakdown ? (
+                {entry.score >= 60 && entry.hybridBreakdown ? (
                   <div className="mt-2">
                     <button
                       type="button"
@@ -747,7 +876,7 @@ export default function MatchesPage() {
                   {joined ? (
                     <>
                       <Link
-                        href="/meetups"
+                        href={`/meetups?tab=meetups&focus=${encodeURIComponent(meetup.id)}`}
                         className="cohabs-filter-pill-active inline-flex h-10 flex-1 items-center justify-center gap-1.5 px-3 text-sm"
                       >
                         <Check className="h-4 w-4" aria-hidden="true" />
@@ -808,7 +937,7 @@ export default function MatchesPage() {
             href="/perks"
             className="inline-flex shrink-0 items-center gap-0.5 font-serif text-xs font-semibold text-[#141413] underline"
           >
-            All 22 Perks
+            All {house.city} Perks
             <ChevronRight className="h-3.5 w-3.5" aria-hidden="true" />
           </Link>
         </div>
@@ -832,9 +961,11 @@ export default function MatchesPage() {
                       </p>
                     </div>
                   </div>
-                  <span className="shrink-0 rounded-full bg-[#DCEEE1] px-2 py-0.5 text-[10px] font-bold text-[#141413]">
-                    {score}%
-                  </span>
+                  {score >= 60 ? (
+                    <span className="shrink-0 rounded-full bg-[#DCEEE1] px-2 py-0.5 text-[10px] font-bold text-[#141413]">
+                      {score}%
+                    </span>
+                  ) : null}
                 </div>
 
                 <h3 className="mt-2 font-serif text-base leading-snug text-[#141413]">
@@ -922,9 +1053,11 @@ export default function MatchesPage() {
                       </p>
                     </div>
                   </div>
-                  <span className="shrink-0 rounded-full bg-[#DCEEE1] px-2 py-0.5 text-[10px] font-bold text-[#141413]">
-                    {buddy.score}%
-                  </span>
+                  {buddy.score >= 60 ? (
+                    <span className="shrink-0 rounded-full bg-[#DCEEE1] px-2 py-0.5 text-[10px] font-bold text-[#141413]">
+                      {buddy.score}%
+                    </span>
+                  ) : null}
                 </div>
 
                 <div className="mt-2.5 flex flex-wrap gap-1">
@@ -960,8 +1093,8 @@ export default function MatchesPage() {
               >
                 <UserPlus className="h-3.5 w-3.5" aria-hidden="true" />
                 {invitingBuddyId === buddy.member.id
-                  ? "Meetuping..."
-                  : `Meetup ${buddy.suggestedActivity} Meetup`}
+                  ? "Proposing..."
+                  : `Propose ${buddy.suggestedActivity} Meetup`}
               </button>
             </div>
           ))}

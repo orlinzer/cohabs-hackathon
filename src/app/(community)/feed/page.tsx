@@ -9,6 +9,7 @@ import {
   Trash2,
 } from "lucide-react";
 import Link from "next/link";
+import { useRouter } from "next/navigation";
 import { useMemo, useState } from "react";
 import {
   AskAlfredBar,
@@ -20,7 +21,30 @@ import {
 } from "@/components/cohabs-ui";
 import { useCommunity } from "@/components/community-provider";
 import { getShortHouseName } from "@/lib/cohabs-app-data";
-import { recommendPerksForMember } from "@/lib/cohabs-perks";
+import {
+  getPerkEstimatedCostEur,
+  recommendPerksForMember,
+} from "@/lib/cohabs-perks";
+import type { AvailabilitySlot } from "@/lib/community-types";
+import {
+  formatEstimatedCostLabel,
+  formatScheduledWithDate,
+} from "@/lib/matcher";
+
+function deriveTimelineDayBadge(scheduledLabel: string, timeSlot: AvailabilitySlot) {
+  const dated = formatScheduledWithDate(scheduledLabel, timeSlot);
+  const weekdayMatch = dated.match(/\b(Mon|Tue|Wed|Thu|Fri|Sat|Sun)\b/i);
+  const numMatch = dated.match(/\b(\d{1,2})\b/);
+  const dayToken = weekdayMatch ? weekdayMatch[1].toUpperCase() : "FRI";
+  const num = numMatch ? numMatch[1] : "11";
+  const isToday = dayToken === "FRI" && num === "11";
+  return {
+    top: isToday ? "TODAY" : dayToken,
+    num,
+    today: isToday,
+    formattedSchedule: dated,
+  };
+}
 
 const WEEK_DAYS = [
   { label: "M", bg: "#FAF8F5", ring: false },
@@ -86,6 +110,7 @@ function SmileyFace({ mouth }: { mouth: string }) {
 }
 
 export default function FeedPage() {
+  const router = useRouter();
   const {
     house,
     members,
@@ -222,7 +247,7 @@ export default function FeedPage() {
               href="/perks"
               className="font-serif text-xs font-semibold text-[#141413] underline"
             >
-              22 Perks &gt;
+              Perks &gt;
             </Link>
           </div>
 
@@ -247,19 +272,30 @@ export default function FeedPage() {
                 try {
                   const p = topPerkPick.perk;
                   const tpl = p.suggestedMeetup;
-                  await createMeetup({
+                  const created = await createMeetup({
                     title: tpl.title,
                     activityTag: tpl.activityTag,
                     cohabsCategory: tpl.cohabsCategory,
                     description: `${tpl.description} · Cohabs Perk: ${p.offerHeadline}${p.promoCode ? ` (Code: ${p.promoCode})` : ""}`,
                     timeSlot: tpl.timeSlot,
-                    scheduledLabel: tpl.scheduledLabel,
+                    scheduledLabel: formatScheduledWithDate(
+                      tpl.scheduledLabel,
+                      tpl.timeSlot,
+                    ),
                     location: tpl.location,
                     houseId: house.id,
                     minParticipants: tpl.minParticipants,
                     maxParticipants: tpl.maxParticipants,
                     origin: "member_meetup",
+                    estimatedCostEur: getPerkEstimatedCostEur(p),
                   });
+                  if (created?.id) {
+                    router.push(
+                      `/meetups?tab=meetups&focus=${encodeURIComponent(created.id)}`,
+                    );
+                  } else {
+                    router.push("/meetups?tab=meetups");
+                  }
                 } finally {
                   setLaunchingPerk(false);
                 }
@@ -365,15 +401,14 @@ export default function FeedPage() {
 
       {/* Chronological Feed Timeline (Live Meetups + House Operations) */}
       <section className="divide-y divide-[#E5DDD0]">
-        {spotlightMeetups.map((entry, idx) => {
+        {spotlightMeetups.map((entry) => {
           const creator = memberMap.get(entry.meetup.createdByMemberId);
-          const dayBadge =
-            idx === 0
-              ? { top: "TODAY", num: "11", today: true }
-              : idx === 1
-                ? { top: "SAT", num: "12", today: false }
-                : { top: "SUN", num: "13", today: false };
+          const dayBadge = deriveTimelineDayBadge(
+            entry.meetup.scheduledLabel,
+            entry.meetup.timeSlot,
+          );
           const joinedCount = entry.joinedMemberIds.length;
+          const costLabel = formatEstimatedCostLabel(entry.estimatedCostEur);
 
           return (
             <div key={entry.meetup.id} className="flex items-start gap-3 py-4">
@@ -406,21 +441,32 @@ export default function FeedPage() {
               <div className="min-w-0 flex-1">
                 <div className="flex items-start justify-between gap-2">
                   <Link
-                    href={entry.myStatus === "joined" ? "/meetups" : "/matches"}
+                    href={
+                      entry.myStatus === "joined"
+                        ? `/meetups?tab=meetups&focus=${encodeURIComponent(entry.meetup.id)}`
+                        : "/matches"
+                    }
                     className="font-serif text-[17px] leading-snug font-medium text-[#141413] hover:underline"
                   >
                     {entry.meetup.title}
                   </Link>
-                  <span className="shrink-0 rounded-full bg-[#DCEEE1] px-2 py-0.5 text-[10px] font-semibold text-[#141413]">
-                    {entry.score}% match
-                  </span>
+                  {entry.score >= 60 ? (
+                    <span className="shrink-0 rounded-full bg-[#DCEEE1] px-2 py-0.5 text-[10px] font-semibold text-[#141413]">
+                      {entry.score}% match
+                    </span>
+                  ) : null}
                 </div>
                 <p className="mt-0.5 font-serif text-xs italic text-[#6B655D]">
                   by {creator?.name.split(" ")[0] ?? "Alfred"}
                 </p>
-                <p className="mt-1 text-xs text-[#141413]">
-                  {entry.meetup.scheduledLabel} · {entry.meetup.location}
-                </p>
+                <div className="mt-1 flex flex-wrap items-center gap-1.5 text-xs text-[#141413]">
+                  <span>
+                    {dayBadge.formattedSchedule} · {entry.meetup.location}
+                  </span>
+                  <span className="rounded-full bg-[#EFEAE2] px-1.5 py-0.5 text-[10px] font-semibold text-[#141413]">
+                    {costLabel}
+                  </span>
+                </div>
 
                 <div className="mt-2 flex items-center justify-between gap-2">
                   <div className="flex items-center gap-2">

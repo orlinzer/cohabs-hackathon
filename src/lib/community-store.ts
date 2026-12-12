@@ -16,6 +16,7 @@ import { COHABS_PERKS_CATALOG } from "./cohabs-perks";
 import { COMMUNITY_SEED_DATA } from "./community-seed";
 import type {
   AvailabilitySlot,
+  BudgetPref,
   CohabsCategory,
   CommunityHouse,
   CommunityMember,
@@ -82,6 +83,11 @@ function mapMemberRow(row: typeof houseMembers.$inferSelect): CommunityMember {
     wantToTry: Array.isArray(row.wantToTry) ? row.wantToTry : [],
     availability: Array.isArray(row.availability) ? row.availability : [],
     groupSizePref: row.groupSizePref ?? "small",
+    groupSizePrefs:
+      Array.isArray(row.groupSizePrefs) && row.groupSizePrefs.length > 0
+        ? row.groupSizePrefs
+        : [row.groupSizePref ?? "small"],
+    budgetPref: row.budgetPref ?? "any",
     job: row.job,
     nationality: row.nationality,
     bio: row.bio,
@@ -133,6 +139,7 @@ function mapMeetupRow(row: typeof meetups.$inferSelect): MeetupRecord {
     scope: row.scope ?? "city",
     videoLink: row.videoLink ?? null,
     partnerPerkId: row.partnerPerkId ?? null,
+    estimatedCostEur: row.estimatedCostEur ?? -1,
     aiWhyMatched: row.aiWhyMatched ?? "",
     createdAt: row.createdAt.toISOString(),
   };
@@ -505,6 +512,8 @@ async function ensureLinkedCommunityMember(
 
   const baseProfile = anyUserMember[0];
   const displayName = user.name.trim() || "Cohabs Resident";
+  const totalRooms = SEED_HOUSE_META.get(houseId)?.totalRooms ?? 15;
+  const boundedRoom = (houseMemberRows.length % totalRooms) + 1;
 
   await db
     .insert(houseMembers)
@@ -513,7 +522,7 @@ async function ensureLinkedCommunityMember(
       houseId,
       userId: user.id,
       name: displayName,
-      room: `Room ${houseMemberRows.length + 1}`,
+      room: `Room ${boundedRoom}`,
       avatarInitials: deriveInitials(displayName),
       dietary: baseProfile?.dietary ?? "none",
       isAwayThisWeek: baseProfile?.isAwayThisWeek ?? false,
@@ -612,11 +621,15 @@ export async function getCommunitySnapshot(
   let currentMemberId: string | null = null;
   let finalMemberRows = allMemberRows;
   if (user) {
-    currentMemberId = await ensureLinkedCommunityMember(user, selectedHouse.id);
-    finalMemberRows = await db
-      .select()
-      .from(houseMembers)
-      .orderBy(asc(houseMembers.sortOrder));
+    if (assignedRow && assignedRow.houseId === selectedHouse.id) {
+      currentMemberId = assignedRow.id;
+    } else {
+      currentMemberId = await ensureLinkedCommunityMember(user, selectedHouse.id);
+      finalMemberRows = await db
+        .select()
+        .from(houseMembers)
+        .orderBy(asc(houseMembers.sortOrder));
+    }
   } else {
     const houseMembersList = allMemberRows.filter(
       (m) => m.houseId === selectedHouse.id,
@@ -697,6 +710,8 @@ export async function updateMemberProfile(
     clubNames?: string[];
     availability?: AvailabilitySlot[];
     groupSizePref?: GroupSizePref;
+    groupSizePrefs?: GroupSizePref[];
+    budgetPref?: BudgetPref;
     isAwayThisWeek?: boolean;
     openToCrossHouse?: boolean;
     optedInThisWeekend?: boolean;
@@ -756,8 +771,20 @@ export async function updateMemberProfile(
       ...(updates.availability !== undefined
         ? { availability: updates.availability }
         : {}),
-      ...(updates.groupSizePref !== undefined
-        ? { groupSizePref: updates.groupSizePref }
+      ...(updates.groupSizePrefs !== undefined
+        ? {
+            groupSizePrefs: updates.groupSizePrefs,
+            groupSizePref:
+              updates.groupSizePref ?? updates.groupSizePrefs[0] ?? "small",
+          }
+        : updates.groupSizePref !== undefined
+          ? {
+              groupSizePref: updates.groupSizePref,
+              groupSizePrefs: [updates.groupSizePref],
+            }
+          : {}),
+      ...(updates.budgetPref !== undefined
+        ? { budgetPref: updates.budgetPref }
         : {}),
       ...(updates.isAwayThisWeek !== undefined
         ? { isAwayThisWeek: updates.isAwayThisWeek }
@@ -954,6 +981,7 @@ export async function createMeetup(input: {
   scope?: SocialScope;
   videoLink?: string;
   partnerPerkId?: string;
+  estimatedCostEur?: number;
   aiWhyMatched?: string;
   starterPlanNote?: string;
   participantIds?: string[];
@@ -999,6 +1027,8 @@ export async function createMeetup(input: {
       scope: resolvedScope,
       videoLink: resolvedVideoLink,
       partnerPerkId: input.partnerPerkId ?? null,
+      estimatedCostEur:
+        typeof input.estimatedCostEur === "number" ? input.estimatedCostEur : -1,
       aiWhyMatched: input.aiWhyMatched ?? "",
     })
     .returning();
@@ -1008,7 +1038,7 @@ export async function createMeetup(input: {
     .values({
       meetupId: id,
       memberId: input.createdByMemberId,
-      status: "joined",
+      status: input.origin === "auto_match" ? "invited" : "joined",
     })
     .onConflictDoNothing();
 

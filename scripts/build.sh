@@ -1,5 +1,5 @@
 #!/bin/sh
-# DESC: Build Docker Compose images across submodules
+# DESC: Build Docker Compose images
 set -eu
 
 ROOT_DIR="$(cd "$(dirname "$0")/.." >/dev/null 2>&1 && pwd)"

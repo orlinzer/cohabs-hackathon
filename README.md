@@ -1,58 +1,54 @@
-# Cohabs Pantry — Maison Louise (`cohabs-hackathon`)
+# Cohabs Meetups (`cohabs-hackathon`)
 
-Mobile-first shared house staples, weekly batch replenishment cart, cent-exact EUR cost-splitting, owner-protected Admin Console, and on-demand Belgian supermarket scraper for **Cohabs Maison Louise (Ixelles, Brussels)**.
+Mobile-first Cohabs coliving community activity matching platform (**Cohabs Meetups** + resident app experience + Alfred assistant + owner-protected Admin Console + HelloFresh shared dinner kits + 22 Cohabs Perks) deployed from a single repository.
 
 **Live Cloud App:** [https://cohabs-hackathon-2dp2h.ondigitalocean.app](https://cohabs-hackathon-2dp2h.ondigitalocean.app)
 
 ---
 
-## Repository Structure (Submodules)
+## Repository Structure
 
-Modeled on `linzer-examples-ffapp`, this parent repository orchestrates the `cohab-hackathon-ui` git submodule alongside shared documentation and POSIX automation scripts:
+Consolidated into one repository (`v0.13.0`), separating the Next.js 16 application from POSIX operational scripts:
 
-| Component | Path | GitHub Repo | Purpose |
-| --- | --- | --- | --- |
-| **UI & API Submodule** | [`./cohab-hackathon-ui`](./cohab-hackathon-ui) | `orlinzer/cohab-hackathon-ui` | Next.js 16 App Router UI, API routes, Drizzle/Postgres migrations, product images, DigitalOcean CI/CD |
-| **Operations CLI** | [`./run.sh`](./run.sh) + [`./scripts`](./scripts) | Parent | Unified POSIX wrapper (`./run.sh start`, `test`, `migrate`, etc.) |
-| **Documentation** | [`./docs`](./docs/README.md) | Parent | PRD, Data Model, System Design, ADRs, Usage & Scripts Convention |
+| Directory / File | Purpose |
+| --- | --- |
+| [`./src`](./src), [`./public`](./public), [`./data`](./data), [`./drizzle`](./drizzle) | Next.js 16 App Router UI, API routes, matching engine (`src/lib/matcher.ts`, `src/lib/gemini-matcher.ts`), Postgres/Drizzle schema & SQL migrations (`0000`–`0007`), static assets |
+| [`./app-scripts`](./app-scripts) | Node application scripts (`app-scripts/migrate.mjs`, `app-scripts/build-seed-from-mock.mjs`) invoked via `npm run db:migrate` and `Dockerfile` |
+| [`./run.sh`](./run.sh) + [`./scripts`](./scripts) | Unified POSIX CLI wrapper (`./run.sh start`, `test`, `migrate`, `validate-sh`, `pr-dev-to-main`, etc.) |
+| [`./.do/app.yaml`](./.do/app.yaml) + [`./.github/workflows`](./.github/workflows) | DigitalOcean App Platform spec and GitHub Actions CI (`ci.yml`) & CD (`deploy.yml`) |
+| [`./docs`](./docs/README.md) | PRD, Data Model, System Design, Requirements (`STK`/`FR`/`NFR`/`ARC`/`TEC`), ADRs, Usage & Scripts Convention |
 
 ---
 
 ## Quickstart
 
-### 1. Clone with Submodules
+### 1. Clone & Start via `./run.sh` (Docker Compose)
 
 ```sh
-git clone --recurse-submodules https://github.com/orlinzer/cohabs-hackathon.git
+git clone https://github.com/orlinzer/cohabs-hackathon.git
 cd cohabs-hackathon
-```
-
-### 2. Start Stack via `./run.sh` (Docker Compose)
-
-```sh
 ./run.sh start
 ```
 
-Open [http://localhost:3000](http://localhost:3000) (redirects to `/pantry`).
+Open [http://localhost:3000](http://localhost:3000) (or develop locally with `npm ci && npm run dev`).
 
-### 3. Available `./run.sh` Commands
+### 2. Available `./run.sh` Commands
 
 Run `./run.sh help` to list all commands:
 - `./run.sh start` / `./run.sh stop` / `./run.sh restart` / `./run.sh build`
-- `./run.sh migrate` — Apply Drizzle SQL migrations
-- `./run.sh test` — Verify typecheck, lint, unit tests, and build in `cohab-hackathon-ui`
+- `./run.sh migrate` — Apply Drizzle SQL migrations via `app-scripts/migrate.mjs`
+- `./run.sh test` — Run `next typegen`, `tsc --noEmit`, `eslint`, unit tests, and `next build`
 - `./run.sh validate-sh` — Validate POSIX shell syntax across `run.sh` and `scripts/*.sh`
+- `./run.sh pr-dev-to-main` — Open a `dev -> main` release PR (triggers `deploy.yml` on merge)
 - `./run.sh version` / `./run.sh version-update <ver>`
 
 ---
 
 ## Key Features Implemented
 
-- **Mobile-First Pantry (`/pantry`, `/catalog`, `/batch`, `/account`):** Warm coliving theme (`#FAF8F5`, `#1C1917`, `#C85A32`, `#3D5A45`), 1-click Demo Persona Switcher, bespoke product images (`p1.jpg`–`p12.jpg`), Home/Away toggle, custom items, recurring weekly staples, live 12s background sync, order history, and WhatsApp/Payconiq/Tricount export.
-- **Cent-Exact Split Engine:** Largest-remainder cent distribution in `cohab-hackathon-ui/src/lib/split.ts` so member shares always sum to `grandTotal` with zero rounding drift.
-- **Multi-House & Invite Links:** Create houses in `/admin`, share `/join/<inviteCode>`, and switch active houses in `/account`.
-- **Owner-Only Admin Console (`/admin`):** Protected by server-side RBAC (`requireRole("admin")`). Only `orlinzer@gmail.com` (`INITIAL_ADMIN_EMAIL`) receives `admin` automatically on signup; admins can grant/revoke `admin` for other users, link users to housemates, manage houses/invites, edit/delete catalog products, inspect scraper runs, and audit orders.
-- **Cloud CI/CD (`cohab-hackathon-ui/.github/workflows/deploy.yml`):** Pushing to `cohab-hackathon-ui` `main` runs Postgres migrations, unit & integration tests, typecheck, lint, and `next build`, then deploys automatically to DigitalOcean App Platform (`https://cohabs-hackathon-2dp2h.ondigitalocean.app`).
+- **Cohabs Meetups & Native 5-Tab App (`/feed`, `/home`, `/meetups`, `/matches`, `/explore`, `/perks`, `/account`):** Editorial Cohabs aesthetic (`#F8F1E7`, `#141413`, `#BDD1FF`, `#C2E5CE`), guided 4-step `/onboarding`, Alfred proactive & Gemini hybrid matching, Web Notification & Digest center, HelloFresh food dinner box splits, 22 partner perks, and live `/pitch` QR screen.
+- **Owner-Only Admin Console (`/admin`):** Server-side RBAC (`requireRole("admin")`) with Ops Health & Retention Radar, isolated resident auto-matching, house management, and user management (`Grant/Revoke admin`, house assignment, and safe non-owner user removal).
+- **Unified CI/CD (`.github/workflows/ci.yml` & `.github/workflows/deploy.yml`):** Every `dev`/`main` PR validates shell scripts, Docker Compose, Postgres 17 migrations + integration tests, TypeScript, ESLint, unit tests, and `next build`; merging `dev -> main` deploys automatically to DigitalOcean App Platform.
 
 ---
 

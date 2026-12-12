@@ -1,20 +1,24 @@
 # System Architecture — Cohabs Pantry
 
-## 1. Multi-Submodule Topology
+## 1. Single-Repository Architecture (`v0.13.0`)
 
 ```text
-cohabs-hackathon (Parent Orchestration Repo)
-├── cohab-hackathon-ui/          # Next.js 16 UI, APIs, Drizzle migrations, DO App Platform CI/CD
-├── cohab-hackathon-scriper/     # On-demand Belgian supermarket scraper (Open Prices + Postgres)
-├── docs/                        # Shared specs, architecture, design docs, and ADRs
+cohabs-hackathon (Unified Single Repository)
+├── src/                         # Next.js 16 App Router UI, API routes, Drizzle schema, pure matching/split logic
+├── public/                      # Static assets & product imagery
+├── data/                        # SEED_COMMUNITY.json & SEED_CATALOG.json
+├── drizzle/                     # SQL migrations (0000–0007)
+├── app-scripts/                 # Node DB & seed scripts (migrate.mjs, build-seed-from-mock.mjs)
 ├── scripts/ + run.sh            # POSIX command runner modeled on linzer-examples-ffapp
-└── docker-compose.yml           # Postgres 17 + UI web + optional scraper profile
+├── .do/app.yaml                 # DigitalOcean App Platform spec (repo: orlinzer/cohabs-hackathon)
+├── .github/workflows/           # ci.yml (dev/main PR verification) & deploy.yml (main -> DO App Platform)
+├── docs/                        # Shared specs, architecture, design docs, and ADRs (ADR-005)
+└── docker-compose.yml           # Postgres 17 + Next.js web container (context: .)
 ```
 
 ### Deployment Flow
-- **`cohab-hackathon-ui`** contains its own `.do/app.yaml`, `.github/workflows/deploy.yml`, `Dockerfile`, `data/SEED_CATALOG.json`, and `scripts/migrate.mjs` so DigitalOcean App Platform deploys directly whenever `cohab-hackathon-ui` pushes to `main`.
-- **`cohab-hackathon-scriper`** runs on demand locally via `./run.sh scrape` or `docker compose --profile scraper run --rm scraper`, writing directly into the shared `products` and `scrape_runs` tables.
-- **`cohabs-hackathon`** pins verified commits of both submodules and runs `.github/workflows/ci.yml` (`./run.sh validate-sh` and `docker compose config`).
+- **`cohabs-hackathon`** hosts `.do/app.yaml`, `.github/workflows/deploy.yml`, `Dockerfile`, `data/`, and `app-scripts/migrate.mjs` (`npm run db:migrate`), deploying directly to DigitalOcean App Platform whenever `main` is updated (`./run.sh pr-dev-to-main`).
+- **Pull Request CI (`.github/workflows/ci.yml`):** Runs `./run.sh validate-sh`, `docker compose config`, Postgres 17 migrations + `npm run test:integration`, `tsc --noEmit`, `eslint`, unit tests, and `next build` on `dev` and `main`.
 
 ---
 
@@ -27,14 +31,14 @@ cohabs-hackathon (Parent Orchestration Repo)
    - Route protection lives in `src/proxy.ts` (never `middleware.ts`), guarding `/feed/:path*`, `/home/:path*`, `/chat/:path*`, `/perks/:path*`, `/matches/:path*`, `/explore/:path*`, `/meetups/:path*`, `/onboarding/:path*`, `/pantry/:path*`, `/catalog/:path*`, `/batch/:path*`, `/account/:path*`, `/join/:path*`, `/dashboard/:path*`, and `/admin/:path*` optimistically while `src/lib/auth.ts` (`requireAuth()` / `requireRole("admin")`) enforces full DB session & role verification inside `<Suspense>` boundaries (`/pitch` remains intentionally open as the live auditorium QR presentation screen).
    - `GET /login` and `GET /signup` accept `?switch=1` so an already-authenticated user can sign into or create a different account cleanly without triggering an auto-redirect away from `/login` before authenticating.
    - Authentic 5-tab Cohabs mobile app navigation lives in `src/components/app-shell.tsx` (`Feed` `/feed`, `Home` `/home`, `Chat` `/meetups`, `Community` `/matches` + `/explore`, `You` `/account` + `/perks`), paired with official `@hackathon/ui` components (`src/components/ui/*`, `src/components/hackathon/*`), `src/lib/gemini-matcher.ts` (server-only `@google/genai` 3-stage pipeline), `NotificationCenterModal` (Web Notification demo push + Daily/Weekly Summary digest preview), and additive Postgres schemas `0005`–`0007`.
-3. **DigitalOcean Dev Database (`cohab-hackathon-ui/scripts/migrate.mjs` & `src/db/index.ts`):**
-   - `scripts/migrate.mjs` applies `drizzle/*.sql` directly in `public` using `pg_advisory_lock(74839201)` and `"__drizzle_migrations"` **without** executing `CREATE SCHEMA` (avoids SQLSTATE `42501: permission denied for database db`).
-   - Both `src/db/index.ts` and `scripts/migrate.mjs` strip `sslmode` from `DATABASE_URL` when `DATABASE_CA_CERT` is present so `node-postgres` trusts the DigitalOcean CA certificate without `SELF_SIGNED_CERT_IN_CHAIN`.
+3. **DigitalOcean Dev Database (`app-scripts/migrate.mjs` & `src/db/index.ts`):**
+   - `app-scripts/migrate.mjs` applies `drizzle/*.sql` directly in `public` using `pg_advisory_lock(74839201)` and `"__drizzle_migrations"` **without** executing `CREATE SCHEMA` (avoids SQLSTATE `42501: permission denied for database db`).
+   - Both `src/db/index.ts` and `app-scripts/migrate.mjs` strip `sslmode` from `DATABASE_URL` when `DATABASE_CA_CERT` is present so `node-postgres` trusts the DigitalOcean CA certificate without `SELF_SIGNED_CERT_IN_CHAIN`.
 4. **Build-Time DB Independence:**
    - `getPool()` initializes lazily on first query so `next build` succeeds in CI with no `DATABASE_URL`.
 5. **Pure Testable Utilities (`cohab-hackathon-ui/src/lib/matcher.ts`, `cohabs-app-data.ts`, `cohabs-perks.ts`, `split.ts` & `remembered-accounts.ts`):**
    - Keep `matcher.ts`, `cohabs-app-data.ts`, `cohabs-perks.ts`, `split.ts`, and `remembered-accounts.ts` free of `server-only`, React, and DB imports so `node --test` runs them directly in Node.
-6. **App Platform `NODE_ENV` Scope (`cohab-hackathon-ui/.do/app.yaml`):**
+6. **App Platform `NODE_ENV` Scope (`.do/app.yaml`):**
    - `NODE_ENV=production` is scoped to `RUN_TIME` only so `npm install` includes `devDependencies` during build, and `DEMO_MODE` defaults to `"false"` for credentialed authentication.
 
 ---

@@ -1,6 +1,6 @@
 # Software Development Lifecycle (SDLC) Workflow — Cohabs Pantry
 
-This document defines the **mandatory Software Development Lifecycle (SDLC) & Change-Control Workflow** for **Cohabs (`cohabs-hackathon`)** and its submodule (`cohab-hackathon-ui`), modeled on `~/Projects/linzer/linzer-examples/linzer-examples-ffapp`.
+This document defines the **mandatory Software Development Lifecycle (SDLC) & Change-Control Workflow** for **Cohabs Meetups (`cohabs-hackathon`)**, modeled on `~/Projects/linzer/linzer-examples/linzer-examples-ffapp`.
 
 Every **human engineer** and **AI coding agent** MUST execute these steps in strict cumulative order before implementing, testing, or merging any feature or bugfix.
 
@@ -43,7 +43,7 @@ Before writing or changing application code:
 8. **Update Implementation:**
    - Implement the feature or bugfix across the target repository/submodules strictly adhering to the locked Plan, Requirements, and Design specs.
 9. **Update & Run Tests:**
-   - Add or update unit, integration, and verification tests covering the new or fixed requirements, then run `./run.sh validate-sh` and `./run.sh test` (plus `npm --prefix cohab-hackathon-ui run test:integration` for DB changes).
+   - Add or update unit, integration, and verification tests covering the new or fixed requirements, then run `./run.sh validate-sh` and `./run.sh test` (plus `npm run test:integration` for DB changes).
 10. **Verify Non-Contradiction & Log Implementation Verification:**
     - Confirm the implementation satisfies every new/updated requirement **and does not contradict or regress any prior requirements**, sync `Status` in [docs/requirements/implementation-status.md](../requirements/implementation-status.md), and record exact verified test/build results in [docs/design/implementation-verification.md](../design/implementation-verification.md).
 11. **Push Feature Branch & Open a Pull Request into `dev` (AI Agents MUST NOT Merge):**
@@ -60,7 +60,7 @@ Every SDLC layer has a dedicated verification document that MUST be updated to r
 | **1. Planning** | [`docs/plans/README.md`](../plans/README.md) | [docs/plans/plan-verification.md](../plans/plan-verification.md) | `0` goal/scope/constraint conflicts; clear milestone impact logged. |
 | **2. Requirements** | [`docs/requirements/README.md`](../requirements/README.md) | [docs/requirements/requirements-verification.md](../requirements/requirements-verification.md) | `0` duplicate IDs, `0` conflicts with `STK`/`FR`/`NFR`/`ARC`/`TEC`/Plan, `100%` traceability. |
 | **3. Design** | [`docs/design/README.md`](../design/README.md), [`docs/adr/`](../adr/README.md) | [docs/design/design-verification.md](../design/design-verification.md) | `100%` requirement coverage across Design & ADRs; `0` contradictions with Requirements or Plan. |
-| **4–5. Implementation & Tests** | `cohab-hackathon-ui/`, `./run.sh` | [docs/design/implementation-verification.md](../design/implementation-verification.md) | All tests/builds pass (`./run.sh validate-sh`, `./run.sh test`), `0` broken links, `0` contradictions with existing requirements. |
+| **4–5. Implementation & Tests** | `src/`, `drizzle/`, `app-scripts/`, `./run.sh` | [docs/design/implementation-verification.md](../design/implementation-verification.md) | All tests/builds pass (`./run.sh validate-sh`, `./run.sh test`), `0` broken links, `0` contradictions with existing requirements. |
 
 ---
 

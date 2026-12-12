@@ -2,9 +2,9 @@ name: Workspace CI
 
 on:
   push:
-    branches: [main]
+    branches: [dev, main]
   pull_request:
-    branches: [main]
+    branches: [dev, main]
 
 concurrency:
   group: ${{ github.workflow }}-${{ github.ref }}
@@ -12,6 +12,7 @@ concurrency:
 
 jobs:
   validate:
+    name: Shell & Compose Validation
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
@@ -21,3 +22,58 @@ jobs:
 
       - name: Validate Docker Compose config
         run: docker compose config >/dev/null
+
+  verify:
+    name: Migrate, Typecheck, Lint, Test & Build
+    runs-on: ubuntu-latest
+    services:
+      postgres:
+        image: postgres:17-alpine
+        env:
+          POSTGRES_USER: postgres
+          POSTGRES_PASSWORD: postgres
+          POSTGRES_DB: cohabs_hackathon
+        options: >-
+          --health-cmd pg_isready
+          --health-interval 5s
+          --health-timeout 5s
+          --health-retries 10
+        ports:
+          - 5432:5432
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Setup Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+          cache: npm
+
+      - name: Install dependencies
+        run: npm ci
+
+      - name: Apply Drizzle migrations
+        env:
+          DATABASE_URL: postgresql://postgres:postgres@localhost:5432/cohabs_hackathon
+        run: npm run db:migrate
+
+      - name: Generate route types
+        run: npx next typegen
+
+      - name: Typecheck
+        run: npx tsc --noEmit
+
+      - name: Lint
+        run: npm run lint
+
+      - name: Run unit tests
+        run: npm test
+
+      - name: Run Postgres integration tests
+        env:
+          DATABASE_URL: postgresql://postgres:postgres@localhost:5432/cohabs_hackathon
+        run: npm run test:integration
+
+      - name: Build
+        run: npm run build

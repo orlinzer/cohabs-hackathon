@@ -1,0 +1,845 @@
+import "server-only";
+
+import { GoogleGenAI } from "@google/genai";
+import { asc, desc } from "drizzle-orm";
+import { z } from "zod";
+import { getDb } from "@/db";
+import {
+  houseMembers,
+  houses,
+  partners,
+  meetupParticipants,
+  meetups,
+} from "@/db/schema";
+import { COHABS_PERKS_CATALOG } from "./cohabs-perks";
+import {
+  createMeetup,
+  ensureCommunitySeeded,
+  incrementMemberSuggestionCounters,
+} from "./community-store";
+import type {
+  AvailabilitySlot,
+  CohabsCategory,
+  CommunityHouse,
+  CommunityMember,
+  GroupSizePref,
+  HybridScoreBreakdown,
+  PartnerRecord,
+  SocialScope,
+  MeetupParticipantRecord,
+  MeetupRecord,
+  SuggestionBudgetStatus,
+} from "./community-types";
+import {
+  buildDeterministicInterestVector,
+  checkMemberSuggestionBudget,
+  computeHybridScore,
+  cosineSimilarity,
+  generateProactiveMeetups,
+  generateVideoCallLink,
+  getSlotMeta,
+  inferCategoryForTag,
+} from "./matcher";
+
+export interface GeminiMatchProposal {
+  title: string;
+  suggested_venue_or_perk: string;
+  time_slot: AvailabilitySlot;
+  scheduled_label: string;
+  estimated_cost: string;
+  short_pitch: string;
+  why_you_matched: string;
+  activity_tag: string;
+  cohabs_category: CohabsCategory;
+  partner_perk_id: string | null;
+  hybrid_score: HybridScoreBreakdown;
+  matched_member_ids: string[];
+  video_link: string | null;
+}
+
+export interface GeminiMatchPipelineResult {
+  created: MeetupRecord[];
+  proposals: GeminiMatchProposal[];
+  engineMode: "gemini_live" | "deterministic_fallback" | "suppressed";
+  budgetStatus: SuggestionBudgetStatus;
+  suppressedReason?: string | null;
+}
+
+const VALID_SLOTS = new Set<AvailabilitySlot>([
+  "weekday_morn",
+  "lunch_break",
+  "weekday_eve",
+  "fri_eve",
+  "sat_morn",
+  "sat_aft",
+  "sat_eve",
+  "sun_morn",
+  "sun_aft",
+  "sun_eve",
+]);
+
+const geminiProposalSchema = z.object({
+  proposals: z
+    .array(
+      z.object({
+        title: z.string().trim().min(3).max(90),
+        suggested_venue_or_perk: z.string().trim().min(2).max(120),
+        time_slot: z.string().trim(),
+        estimated_cost: z.string().trim().max(40).default("Free"),
+        short_pitch: z.string().trim().min(8).max(260),
+        why_you_matched: z.string().trim().min(8).max(320),
+        activity_tag: z.string().trim().min(2).max(40).default("Social"),
+        cohabs_category: z.enum(["Move", "Create", "Connect"]).default("Connect"),
+        partner_perk_id: z.string().trim().nullable().optional(),
+      }),
+    )
+    .min(1)
+    .max(3),
+});
+
+function buildMemberSemanticText(
+  member: CommunityMember,
+  adHocVibe?: string,
+): string {
+  return [
+    ...member.interests,
+    ...member.wantToTry,
+    ...(member.clubNames ?? []),
+    member.weekendNote,
+    adHocVibe ?? "",
+  ]
+    .filter(Boolean)
+    .join(", ");
+}
+
+function getBusySlotsByMember(
+  meetupsList: MeetupRecord[],
+  participantsList: MeetupParticipantRecord[],
+): Map<string, Set<AvailabilitySlot>> {
+  const meetupMap = new Map(meetupsList.map((s) => [s.id, s]));
+  const busy = new Map<string, Set<AvailabilitySlot>>();
+
+  for (const p of participantsList) {
+    if (p.status !== "joined") {
+      continue;
+    }
+    const meetup = meetupMap.get(p.meetupId);
+    if (!meetup || meetup.status === "cancelled" || meetup.status === "completed") {
+      continue;
+    }
+    const set = busy.get(p.memberId) ?? new Set<AvailabilitySlot>();
+    set.add(meetup.timeSlot);
+    busy.set(p.memberId, set);
+  }
+  return busy;
+}
+
+function findMatchingPerk(
+  tags: string[],
+  city: string,
+  partnerRows: PartnerRecord[],
+): PartnerRecord | null {
+  const lowerTags = tags.map((t) => t.toLowerCase());
+  const perkMatch = COHABS_PERKS_CATALOG.find(
+    (perk) =>
+      (perk.city === city || perk.city === "Brussels" || city === "Global") &&
+      [
+        ...perk.suggestedMeetup.matchingInterests,
+        ...perk.suggestedMeetup.matchingWantToTry,
+        perk.suggestedMeetup.activityTag,
+        perk.category,
+      ].some((kw) =>
+        lowerTags.some(
+          (tag) =>
+            kw.toLowerCase().includes(tag) || tag.includes(kw.toLowerCase()),
+        ),
+      ),
+  );
+
+  if (perkMatch) {
+    return (
+      partnerRows.find((p) => p.id === perkMatch.id) ?? {
+        id: perkMatch.id,
+        name: perkMatch.name,
+        category: perkMatch.category,
+        city: perkMatch.city,
+        offerHeadline: perkMatch.offerHeadline,
+        description: perkMatch.description,
+        offerTerms: perkMatch.offerTerms,
+        promoCode: perkMatch.promoCode ?? null,
+        websiteUrl: perkMatch.websiteUrl,
+        isFeaturedSponsor: false,
+      }
+    );
+  }
+
+  return (
+    partnerRows.find((p) => p.isFeaturedSponsor) ??
+    partnerRows.find((p) => p.city === city) ??
+    partnerRows[0] ??
+    null
+  );
+}
+
+async function computePairwiseInterestSimilarity(
+  ai: GoogleGenAI | null,
+  focusText: string,
+  candidateTexts: string[],
+  focusFallbackTags: string[],
+  candidateFallbackTagsList: string[][],
+): Promise<{ scores: number[]; usedLiveEmbedding: boolean }> {
+  if (ai && candidateTexts.length > 0) {
+    const embeddingModels = [
+      process.env.GEMINI_EMBEDDING_MODEL ?? "text-embedding-004",
+      "gemini-embedding-001",
+    ];
+    for (const model of embeddingModels) {
+      try {
+        const res = await ai.models.embedContent({
+          model,
+          contents: [focusText, ...candidateTexts],
+          config: { outputDimensionality: 64 },
+        });
+        const embeddings = res.embeddings ?? [];
+        const focusVec = embeddings[0]?.values;
+        if (focusVec && focusVec.length > 0) {
+          const scores = candidateTexts.map((_, idx) => {
+            const cVec = embeddings[idx + 1]?.values;
+            if (!cVec || cVec.length === 0) {
+              return cosineSimilarity(
+                buildDeterministicInterestVector(focusFallbackTags),
+                buildDeterministicInterestVector(
+                  candidateFallbackTagsList[idx] ?? [],
+                ),
+              );
+            }
+            return cosineSimilarity(focusVec, cVec);
+          });
+          return { scores, usedLiveEmbedding: true };
+        }
+      } catch {
+        // Try next embedding model or fall back to deterministic vector similarity
+      }
+    }
+  }
+
+  const focusVec = buildDeterministicInterestVector(focusFallbackTags);
+  return {
+    scores: candidateFallbackTagsList.map((tags) =>
+      cosineSimilarity(focusVec, buildDeterministicInterestVector(tags)),
+    ),
+    usedLiveEmbedding: false,
+  };
+}
+
+export async function runGeminiMatchPipeline(options: {
+  focusMemberId?: string;
+  houseId?: string;
+  adHocVibe?: string;
+  scope?: SocialScope;
+  scopes?: SocialScope[];
+  preferredTimeWindow?: string;
+  groupSizePref?: GroupSizePref;
+  maxToGenerate?: number;
+}): Promise<GeminiMatchPipelineResult> {
+  await ensureCommunitySeeded();
+  const db = getDb();
+
+  const [houseRows, memberRows, meetupRows, participantRows, partnerRows] =
+    await Promise.all([
+      db.select().from(houses).orderBy(asc(houses.createdAt)),
+      db.select().from(houseMembers).orderBy(asc(houseMembers.sortOrder)),
+      db.select().from(meetups).orderBy(desc(meetups.createdAt)),
+      db.select().from(meetupParticipants),
+      db
+        .select()
+        .from(partners)
+        .orderBy(desc(partners.isFeaturedSponsor), asc(partners.name)),
+    ]);
+
+  const mappedHouses: CommunityHouse[] = houseRows.map((r) => ({
+    id: r.id,
+    name: r.name,
+    neighborhood: r.neighborhood,
+    city: r.city,
+    atmosphere: r.atmosphere,
+    energyClass: r.energyClass,
+    inviteCode: r.inviteCode,
+  }));
+
+  const mappedMembers: CommunityMember[] = memberRows.map((r) => ({
+    id: r.id,
+    houseId: r.houseId,
+    userId: r.userId,
+    name: r.name,
+    room: r.room,
+    avatarInitials: r.avatarInitials,
+    dietary: r.dietary,
+    isAwayThisWeek: r.isAwayThisWeek,
+    interests: Array.isArray(r.interests) ? r.interests : [],
+    wantToTry: Array.isArray(r.wantToTry) ? r.wantToTry : [],
+    availability: Array.isArray(r.availability) ? r.availability : [],
+    groupSizePref: r.groupSizePref ?? "small",
+    job: r.job,
+    nationality: r.nationality,
+    bio: r.bio,
+    isHouseAmbassador: r.isHouseAmbassador,
+    openToCrossHouse: r.openToCrossHouse,
+    optedInThisWeekend: r.optedInThisWeekend,
+    weekendNote: r.weekendNote,
+    socialScope: r.socialScope ?? "city",
+    socialScopes:
+      Array.isArray(r.socialScopes) && r.socialScopes.length > 0
+        ? r.socialScopes
+        : [r.socialScope ?? "city"],
+    preferredTimeWindow: r.preferredTimeWindow ?? "18:00-22:00",
+    clubNames: Array.isArray(r.clubNames) ? r.clubNames : [],
+    moveInDate: r.moveInDate ?? null,
+    moveOutDate: r.moveOutDate ?? null,
+    leaseEndDate: r.leaseEndDate ?? null,
+    stayMonths: r.stayMonths ?? 6,
+    eventsAttendedCount: r.eventsAttendedCount ?? 0,
+    weeklySuggestionCap: r.weeklySuggestionCap ?? 3,
+    suggestionsPaused: r.suggestionsPaused ?? false,
+    weeklyNotificationCap: r.weeklyNotificationCap ?? 3,
+    notificationDelivery: r.notificationDelivery ?? "batched_digest",
+    quietHoursStart: r.quietHoursStart ?? "22:00",
+    quietHoursEnd: r.quietHoursEnd ?? "09:00",
+    suggestionsSentThisWeek: r.suggestionsSentThisWeek ?? 0,
+    notificationsSentThisWeek: r.notificationsSentThisWeek ?? 0,
+  }));
+
+  const mappedMeetups: MeetupRecord[] = meetupRows.map((r) => ({
+    id: r.id,
+    city: r.city,
+    houseId: r.houseId,
+    title: r.title,
+    activityTag: r.activityTag,
+    cohabsCategory: r.cohabsCategory,
+    description: r.description,
+    timeSlot: r.timeSlot,
+    scheduledLabel: r.scheduledLabel,
+    location: r.location,
+    minParticipants: r.minParticipants,
+    maxParticipants: r.maxParticipants,
+    status: r.status,
+    origin: r.origin,
+    createdByMemberId: r.createdByMemberId,
+    finalizedPlan: r.finalizedPlan,
+    dinnerKit: r.dinnerKit ?? null,
+    scope: r.scope ?? "city",
+    videoLink: r.videoLink ?? null,
+    partnerPerkId: r.partnerPerkId ?? null,
+    aiWhyMatched: r.aiWhyMatched ?? "",
+    estimatedCost: r.estimatedCost ?? "Free",
+    createdAt: r.createdAt.toISOString(),
+  }));
+
+  const mappedParticipants: MeetupParticipantRecord[] = participantRows.map(
+    (p) => ({
+      id: p.id,
+      meetupId: p.meetupId,
+      memberId: p.memberId,
+      status: p.status,
+      commitmentStatus: p.commitmentStatus ?? "tentative",
+      joinedAt: p.joinedAt.toISOString(),
+    }),
+  );
+
+  const mappedPartners: PartnerRecord[] = partnerRows.map((p) => ({
+    id: p.id,
+    name: p.name,
+    category: p.category,
+    city: p.city,
+    offerHeadline: p.offerHeadline,
+    description: p.description,
+    offerTerms: Array.isArray(p.offerTerms) ? p.offerTerms : [],
+    promoCode: p.promoCode ?? null,
+    websiteUrl: p.websiteUrl,
+    isFeaturedSponsor: p.isFeaturedSponsor,
+  }));
+
+  const focusMember =
+    (options.focusMemberId
+      ? mappedMembers.find((m) => m.id === options.focusMemberId)
+      : undefined) ??
+    (options.houseId
+      ? mappedMembers.find((m) => m.houseId === options.houseId)
+      : undefined) ??
+    mappedMembers[0];
+
+  if (!focusMember) {
+    return {
+      created: [],
+      proposals: [],
+      engineMode: "suppressed",
+      budgetStatus: {
+        canSuggest: false,
+        remainingSuggestions: 0,
+        canNotify: false,
+        remainingNotifications: 0,
+        inQuietHours: false,
+        suppressReason: "No focus resident available",
+      },
+      suppressedReason: "No focus resident available",
+    };
+  }
+
+  // Stage 1: Enforce Pause/Snooze for in-app generation; push caps & quiet hours apply strictly to notifications
+  const budgetStatus = checkMemberSuggestionBudget(focusMember);
+  if (!budgetStatus.canSuggest) {
+    return {
+      created: [],
+      proposals: [],
+      engineMode: "suppressed",
+      budgetStatus,
+      suppressedReason: budgetStatus.suppressReason,
+    };
+  }
+
+  const focusHouse =
+    mappedHouses.find((h) => h.id === focusMember.houseId) ?? mappedHouses[0];
+  const activeScopes: SocialScope[] =
+    options.scopes && options.scopes.length > 0
+      ? options.scopes
+      : options.scope
+        ? [options.scope]
+        : Array.isArray(focusMember.socialScopes) &&
+            focusMember.socialScopes.length > 0
+          ? focusMember.socialScopes
+          : [focusMember.socialScope ?? "city"];
+  const activeScope: SocialScope = activeScopes.includes("city")
+    ? "city"
+    : activeScopes.includes("global_virtual")
+      ? "global_virtual"
+      : "house_only";
+  const maxAllowed = Math.max(1, Math.min(3, options.maxToGenerate ?? 3));
+
+  const busySlotsByMember = getBusySlotsByMember(
+    mappedMeetups,
+    mappedParticipants,
+  );
+  const focusBusySlots =
+    busySlotsByMember.get(focusMember.id) ?? new Set<AvailabilitySlot>();
+  const meetupById = new Map(mappedMeetups.map((s) => [s.id, s]));
+  const declinedTags = new Set(
+    mappedParticipants
+      .filter((p) => p.memberId === focusMember.id && p.status === "declined")
+      .map((p) => meetupById.get(p.meetupId)?.activityTag.toLowerCase())
+      .filter((t): t is string => Boolean(t)),
+  );
+  const houseCityMap = new Map(mappedHouses.map((h) => [h.id, h.city]));
+
+  const scopedCandidates = mappedMembers
+    .filter((m) => {
+      if (m.id === focusMember.id || m.isAwayThisWeek) {
+        return false;
+      }
+      const inSameHouse = m.houseId === focusMember.houseId;
+      const inSameCity =
+        houseCityMap.get(m.houseId) === focusHouse?.city &&
+        (inSameHouse || m.openToCrossHouse);
+      const allowsVirtual =
+        m.openToCrossHouse ||
+        m.socialScope === "global_virtual" ||
+        (m.socialScopes ?? []).includes("global_virtual");
+
+      if (activeScopes.includes("global_virtual") && allowsVirtual) {
+        return true;
+      }
+      if (activeScopes.includes("city") && inSameCity) {
+        return true;
+      }
+      if (activeScopes.includes("house_only") && inSameHouse) {
+        return true;
+      }
+      return false;
+    })
+    .slice(0, 18);
+
+  const apiKey = process.env.GEMINI_API_KEY?.trim();
+  const ai = apiKey ? new GoogleGenAI({ apiKey }) : null;
+
+  const vibeWords = (options.adHocVibe ?? "")
+    .split(/[\s,;]+/)
+    .map((w) => w.trim())
+    .filter((w) => w.length >= 3);
+
+  const focusTags = [
+    ...focusMember.interests,
+    ...focusMember.wantToTry,
+    ...(focusMember.clubNames ?? []),
+    ...vibeWords,
+  ];
+  const focusText = buildMemberSemanticText(focusMember, options.adHocVibe);
+  const candidateTexts = scopedCandidates.map((c) => buildMemberSemanticText(c));
+  const candidateTagLists = scopedCandidates.map((c) => [
+    ...c.interests,
+    ...c.wantToTry,
+    ...(c.clubNames ?? []),
+  ]);
+
+  // Stage 2: Embedding similarity + Hybrid scoring
+  const { scores: simScores } = await computePairwiseInterestSimilarity(
+    ai,
+    focusText,
+    candidateTexts,
+    focusTags,
+    candidateTagLists,
+  );
+
+  const focusAvail =
+    focusMember.availability.length > 0
+      ? focusMember.availability
+      : (["sat_aft"] as AvailabilitySlot[]);
+  const openSlots = focusAvail.filter((slot) => !focusBusySlots.has(slot));
+  const candidateSlots = openSlots.length > 0 ? openSlots : focusAvail;
+
+  const rankedCandidates = scopedCandidates
+    .map((candidate, idx) => {
+      const candidateBusy =
+        busySlotsByMember.get(candidate.id) ?? new Set<AvailabilitySlot>();
+      const sharedFreeSlots = candidateSlots.filter(
+        (slot) =>
+          candidate.availability.includes(slot) && !candidateBusy.has(slot),
+      );
+      const availabilityScore =
+        sharedFreeSlots.length > 0 ? 1 : candidate.optedInThisWeekend ? 0.65 : 0.35;
+      const perkFitScore = findMatchingPerk(
+        [...focusTags, ...candidate.interests],
+        focusHouse?.city ?? "Brussels",
+        mappedPartners,
+      )
+        ? 0.9
+        : 0.45;
+      const crossHouseNovelty =
+        candidate.houseId !== focusMember.houseId ? 0.9 : 0.65;
+
+      const breakdown = computeHybridScore({
+        interestSimilarity: simScores[idx] ?? 0.5,
+        availabilityScore,
+        perkFitScore,
+        noveltyScore: crossHouseNovelty,
+      });
+
+      return {
+        member: candidate,
+        breakdown,
+        sharedFreeSlots,
+      };
+    })
+    .sort((a, b) => b.breakdown.total - a.breakdown.total);
+
+  // Target optimal group sizing of 6–8 residents
+  const topCluster = rankedCandidates.slice(0, 7);
+  const clusterIds = [
+    focusMember.id,
+    ...topCluster.map((entry) => entry.member.id),
+  ];
+
+  const dominantSlot: AvailabilitySlot =
+    topCluster.find((c) => c.sharedFreeSlots.length > 0)?.sharedFreeSlots[0] ??
+    candidateSlots[0] ??
+    "sat_aft";
+  const slotMeta = getSlotMeta(dominantSlot);
+
+  const clusterMeanHybrid: HybridScoreBreakdown =
+    topCluster.length > 0
+      ? {
+          interestEmbedding: Math.round(
+            topCluster.reduce((s, c) => s + c.breakdown.interestEmbedding, 0) /
+              topCluster.length,
+          ),
+          availability: Math.round(
+            topCluster.reduce((s, c) => s + c.breakdown.availability, 0) /
+              topCluster.length,
+          ),
+          perkFit: Math.round(
+            topCluster.reduce((s, c) => s + c.breakdown.perkFit, 0) /
+              topCluster.length,
+          ),
+          novelty: Math.round(
+            topCluster.reduce((s, c) => s + c.breakdown.novelty, 0) /
+              topCluster.length,
+          ),
+          total: Math.round(
+            topCluster.reduce((s, c) => s + c.breakdown.total, 0) /
+              topCluster.length,
+          ),
+        }
+      : {
+          interestEmbedding: 84,
+          availability: 90,
+          perkFit: 85,
+          novelty: 75,
+          total: 85,
+        };
+
+  const localPerksSummary = mappedPartners
+    .slice(0, 8)
+    .map(
+      (p) =>
+        `${p.id} | ${p.name} (${p.city}, ${p.category}) -> ${p.offerHeadline}`,
+    )
+    .join("\n");
+
+  const clusterSummary = [focusMember, ...topCluster.map((c) => c.member)]
+    .map(
+      (m) =>
+        `- ${m.name} (${m.houseId}): interests=[${m.interests.join(", ")}], clubs=[${(m.clubNames ?? []).join(", ")}], slots=[${m.availability.join(", ")}]${m.weekendNote ? `, note="${m.weekendNote}"` : ""}`,
+    )
+    .join("\n");
+
+  let proposals: GeminiMatchProposal[] = [];
+  let engineMode: GeminiMatchPipelineResult["engineMode"] =
+    "deterministic_fallback";
+
+  // Stage 3: Gemini Structured Proposal Generation
+  if (ai) {
+    const prompt = `You are Alfred by Cohabs Meetups for coliving residents.
+Generate ${Math.min(maxAllowed, 3)} hyper-specific, ready-to-RSVP group event proposals (target group size 6-8) in JSON format.
+
+Scope: ${activeScope} (${activeScope === "global_virtual" ? "Global Virtual remote hangout via Jitsi across cities" : activeScope === "house_only" ? `Strictly inside ${focusHouse?.name ?? focusMember.houseId}` : `Cross-house in ${focusHouse?.city ?? "Brussels"}`})
+Resident's ad-hoc weekend vibe: "${options.adHocVibe || focusMember.weekendNote || "Open to meeting neighbors for food, sport, or creative hangs"}"
+
+Resident Cluster:
+${clusterSummary}
+
+Available Cohabs Partner Perks & Sponsors:
+${localPerksSummary}
+
+Allowed time_slot enum values: weekday_morn, lunch_break, weekday_eve, fri_eve, sat_morn, sat_aft, sat_eve, sun_morn, sun_aft, sun_eve.
+
+Return strict JSON matching:
+{
+  "proposals": [
+    {
+      "title": "short catchy title (max 80 chars)",
+      "suggested_venue_or_perk": "venue or Cohabs perk name",
+      "time_slot": "one allowed enum",
+      "estimated_cost": "e.g. Free or €9.50 or €12",
+      "short_pitch": "1-2 inviting sentences",
+      "why_you_matched": "transparent AI explanation referencing shared interests/clubs/perk/free slot",
+      "activity_tag": "1-2 word tag e.g. Cooking, Running, Board games",
+      "cohabs_category": "Move | Create | Connect",
+      "partner_perk_id": "matching partner id from list or null"
+    }
+  ]
+}`;
+
+    const generationModels = [
+      process.env.GEMINI_PROPOSAL_MODEL ?? "gemini-2.5-flash",
+      "gemini-2.5-flash-lite",
+    ];
+
+    for (const model of generationModels) {
+      try {
+        const res = await ai.models.generateContent({
+          model,
+          contents: prompt,
+          config: {
+            responseMimeType: "application/json",
+            temperature: 0.65,
+          },
+        });
+        const rawText = res.text?.trim();
+        if (!rawText) {
+          continue;
+        }
+        const parsedJson: unknown = JSON.parse(rawText);
+        const validated = geminiProposalSchema.safeParse(parsedJson);
+        if (!validated.success) {
+          continue;
+        }
+
+        proposals = validated.data.proposals.slice(0, maxAllowed).map((item) => {
+          const validSlot: AvailabilitySlot = VALID_SLOTS.has(
+            item.time_slot as AvailabilitySlot,
+          )
+            ? (item.time_slot as AvailabilitySlot)
+            : dominantSlot;
+          const validSlotMeta = getSlotMeta(validSlot);
+          const matchingPartner = item.partner_perk_id
+            ? mappedPartners.find((p) => p.id === item.partner_perk_id)
+            : null;
+          return {
+            title: item.title,
+            suggested_venue_or_perk:
+              matchingPartner?.name ?? item.suggested_venue_or_perk,
+            time_slot: validSlot,
+            scheduled_label: validSlotMeta.defaultScheduleLabel,
+            estimated_cost: item.estimated_cost,
+            short_pitch: item.short_pitch,
+            why_you_matched: item.why_you_matched,
+            activity_tag: item.activity_tag,
+            cohabs_category: item.cohabs_category,
+            partner_perk_id: matchingPartner?.id ?? null,
+            hybrid_score: clusterMeanHybrid,
+            matched_member_ids: clusterIds,
+            video_link:
+              activeScope === "global_virtual"
+                ? generateVideoCallLink("virtual", item.title)
+                : null,
+          };
+        });
+        if (proposals.length > 0) {
+          engineMode = "gemini_live";
+          break;
+        }
+      } catch {
+        // Continue to next model or deterministic fallback
+      }
+    }
+  }
+
+  // Deterministic Perk-Aware Fallback when GEMINI_API_KEY is unset or unavailable
+  if (proposals.length === 0) {
+    const matchedPerk = findMatchingPerk(
+      focusTags,
+      focusHouse?.city ?? "Brussels",
+      mappedPartners,
+    );
+    const scopedMembersForFallback = mappedMembers.map((m) =>
+      m.id === focusMember.id
+        ? {
+            ...m,
+            socialScope: activeScope,
+            socialScopes: activeScopes,
+            openToCrossHouse: activeScope !== "house_only",
+          }
+        : m,
+    );
+    const fallbackDrafts = generateProactiveMeetups(
+      scopedMembersForFallback,
+      mappedMeetups,
+      mappedParticipants,
+      mappedHouses,
+      {
+        focusMemberId: focusMember.id,
+        maxToGenerate: maxAllowed,
+      },
+    ).filter(
+      (draft) => !declinedTags.has(draft.meetup.activityTag.toLowerCase()),
+    );
+
+    if (fallbackDrafts.length > 0) {
+      proposals = fallbackDrafts.map((draft, idx) => {
+        const perk = idx === 0 ? matchedPerk : null;
+        const customTitle =
+          idx === 0 && options.adHocVibe?.trim()
+            ? `${focusHouse?.neighborhood ?? focusHouse?.city ?? "Cohabs"}: ${options.adHocVibe.trim().slice(0, 48)}`
+            : draft.meetup.title;
+        return {
+          title: customTitle,
+          suggested_venue_or_perk: perk?.name ?? draft.meetup.location,
+          time_slot: draft.meetup.timeSlot,
+          scheduled_label: draft.meetup.scheduledLabel,
+          estimated_cost: perk?.isFeaturedSponsor
+            ? "€9.50/member"
+            : perk
+              ? "Perk Discount"
+              : "Free",
+          short_pitch:
+            idx === 0 && perk
+              ? `${draft.meetup.description} Powered by Cohabs Perk: ${perk.offerHeadline}.`
+              : draft.meetup.description,
+          why_you_matched:
+            draft.meetup.aiWhyMatched ||
+            `Matched ${draft.participantIds.length} residents on shared ${draft.meetup.activityTag} interests and free ${getSlotMeta(draft.meetup.timeSlot).label} availability.`,
+          activity_tag: draft.meetup.activityTag,
+          cohabs_category: draft.meetup.cohabsCategory,
+          partner_perk_id: perk?.id ?? draft.meetup.partnerPerkId ?? null,
+          hybrid_score: clusterMeanHybrid,
+          matched_member_ids:
+            draft.participantIds.length >= 2
+              ? draft.participantIds
+              : clusterIds,
+          video_link:
+            activeScope === "global_virtual"
+              ? generateVideoCallLink("virtual", customTitle)
+              : null,
+        };
+      });
+    } else {
+      const topNames = topCluster
+        .slice(0, 5)
+        .map((c) => c.member.name.split(" ")[0])
+        .join(", ");
+      const adHocTag = vibeWords[0] ?? focusMember.interests[0] ?? "Social";
+      const fallbackTitle = options.adHocVibe?.trim()
+        ? `${options.adHocVibe.trim().slice(0, 44)} (${focusHouse?.city ?? "Cohabs"})`
+        : `${adHocTag} Group Hangout · ${focusHouse?.neighborhood ?? focusHouse?.city ?? "Cohabs"}`;
+
+      proposals = [
+        {
+          title: fallbackTitle,
+          suggested_venue_or_perk:
+            activeScope === "global_virtual"
+              ? "Global Cohabs Jitsi Lounge"
+              : matchedPerk?.name ?? `${focusHouse?.name ?? "Maison"} Shared Lounge`,
+          time_slot: dominantSlot,
+          scheduled_label: slotMeta.defaultScheduleLabel,
+          estimated_cost: matchedPerk ? "Perk Discount" : "Free",
+          short_pitch: `Curated small-group Meetup for 6–8 neighbors (${topNames || "local residents"}) with matching free ${slotMeta.label} time.`,
+          why_you_matched: `Hybrid 40/30/20/10 match across shared interests (${focusTags.slice(0, 3).join(", ")}), zero RSVP slot conflicts, and ${matchedPerk?.name ?? "local house"} fit.`,
+          activity_tag: adHocTag,
+          cohabs_category: inferCategoryForTag(adHocTag),
+          partner_perk_id: matchedPerk?.id ?? null,
+          hybrid_score: clusterMeanHybrid,
+          matched_member_ids: clusterIds,
+          video_link:
+            activeScope === "global_virtual"
+              ? generateVideoCallLink("virtual", fallbackTitle)
+              : null,
+        },
+      ];
+    }
+  }
+
+  // Persist proposals into Meetups + seed Starter Plan chat message
+  const created: MeetupRecord[] = [];
+  for (const proposal of proposals) {
+    const meetup = await createMeetup({
+      title: proposal.title,
+      activityTag: proposal.activity_tag,
+      cohabsCategory: proposal.cohabs_category,
+      description: proposal.short_pitch,
+      timeSlot: proposal.time_slot,
+      scheduledLabel: proposal.scheduled_label,
+      location: proposal.suggested_venue_or_perk,
+      houseId: focusMember.houseId,
+      minParticipants: Math.min(3, Math.max(2, proposal.matched_member_ids.length)),
+      maxParticipants: Math.max(6, Math.min(8, proposal.matched_member_ids.length)),
+      origin: "auto_match",
+      createdByMemberId: focusMember.id,
+      participantIds: proposal.matched_member_ids,
+      scope: activeScope,
+      videoLink: proposal.video_link ?? undefined,
+      partnerPerkId: proposal.partner_perk_id ?? undefined,
+      aiWhyMatched: proposal.why_you_matched,
+      estimatedCost: proposal.estimated_cost,
+      starterPlanNote: `AI Starter Plan: ${proposal.short_pitch} Why matched: ${proposal.why_you_matched} (${proposal.scheduled_label} · ${proposal.suggested_venue_or_perk}).`,
+    });
+    created.push(meetup);
+  }
+
+  await incrementMemberSuggestionCounters(
+    focusMember.id,
+    created.length,
+    budgetStatus.canNotify ? created.length : 0,
+  );
+
+  return {
+    created,
+    proposals,
+    engineMode,
+    budgetStatus: checkMemberSuggestionBudget({
+      ...focusMember,
+      suggestionsSentThisWeek:
+        (focusMember.suggestionsSentThisWeek ?? 0) + created.length,
+      notificationsSentThisWeek:
+        (focusMember.notificationsSentThisWeek ?? 0) +
+        (budgetStatus.canNotify ? created.length : 0),
+    }),
+  };
+}

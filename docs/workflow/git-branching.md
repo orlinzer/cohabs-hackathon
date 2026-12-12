@@ -1,6 +1,6 @@
 # Git Branching & PR-Only AI Agent Workflow — Cohabs Pantry
 
-This guide defines the **mandatory PR-only Git branching and deployment workflow** for **both human engineers and AI coding agents** working in `cohabs-hackathon` and its submodule (`cohab-hackathon-ui`). (`cohab-hackathon-scriper` was detached from the parent workspace in `v0.12.1`.)
+This guide defines the **mandatory PR-only Git branching and deployment workflow** for **both human engineers and AI coding agents** working in `cohabs-hackathon`. (`cohab-hackathon-scriper` was detached in `v0.12.1`, and `cohab-hackathon-ui` was consolidated into the single repository in `v0.13.0`.)
 
 ---
 
@@ -24,7 +24,7 @@ flowchart LR
     PRDEV -->|"Owner merges (Ruleset Enforced)"| DEV
     DEV -->|"ONLY when deploy needed:\nOpen PR -> main"| PRMAIN["Pull Request -> main\n(Owner Merges)"]
     PRMAIN -->|"Owner merges (Ruleset Enforced)"| MAIN
-    MAIN -->|"cohab-hackathon-ui"| DO["DigitalOcean App Platform Deploy"]
+    MAIN -->|"cohabs-hackathon (.github/workflows/deploy.yml)"| DO["DigitalOcean App Platform Deploy"]
 ```
 
 ---
@@ -56,7 +56,7 @@ Before writing application code or opening a Pull Request into `dev`, execute th
 ./run.sh test
 ```
 
-If you changed Drizzle schemas or PostgreSQL queries in `cohab-hackathon-ui`, also run `npm --prefix cohab-hackathon-ui run test:integration` with Postgres running.
+If you changed Drizzle schemas or PostgreSQL queries, also run `npm run test:integration` with Postgres running.
 
 ### 3. Push the Feature/Bugfix Branch & Create a Pull Request into `dev`
 
@@ -67,31 +67,28 @@ git push -u origin feature/my-short-feature-name
 gh pr create --base dev --head feature/my-short-feature-name --fill
 ```
 
-> **Strict Agent Rule:** AI agents must **STOP** after creating the Pull Request(s) and share the PR URL(s) with the user. **Do NOT run `gh pr merge`, `git merge dev`, `git push origin dev`, or `git push origin main`.** Also avoid committing unmerged submodule branch SHAs in parent PRs — open submodule PRs and wait for the owner to merge submodule PRs into `dev` before updating submodule pointers on parent `dev` (via a parent PR).
+> **Strict Agent Rule:** AI agents must **STOP** after creating the Pull Request and share the PR URL with the user. **Do NOT run `gh pr merge`, `git merge dev`, `git push origin dev`, or `git push origin main`.**
 
 ### 4. Promote `dev` -> `main` (Only When Deployment Is Needed)
 
-When a cloud deployment or release promotion is explicitly requested, run the workspace release PR helper (which opens `dev -> main` PRs across `cohab-hackathon-ui` and `cohabs-hackathon` whenever `origin/dev` is ahead of `origin/main`, without merging):
+When a cloud deployment or release promotion is explicitly requested, run the release PR helper (which opens a `dev -> main` PR in `orlinzer/cohabs-hackathon` whenever `origin/dev` is ahead of `origin/main`, without merging):
 
 ```sh
 ./run.sh pr-dev-to-main --dry-run
 ./run.sh pr-dev-to-main --title "Release vX.Y.Z"
-./run.sh pr-dev-to-main --only ui
 ```
 
-- **UI Deployment Trigger:** Once the owner merges the `dev -> main` PR in `cohab-hackathon-ui`, [`deploy.yml`](../../cohab-hackathon-ui/.github/workflows/deploy.yml) runs migrations, tests, lint, `next build`, and deploys to DigitalOcean App Platform (`https://cohabs-hackathon-2dp2h.ondigitalocean.app`).
-- **Workspace CI:** Merging `dev -> main` in parent `cohabs-hackathon` runs its `ci.yml` verification workflow.
+- **Unified CI & Deployment Trigger:** Pull requests and pushes to `dev`/`main` run [`.github/workflows/ci.yml`](../../.github/workflows/ci.yml). Once the owner merges the `dev -> main` PR in `cohabs-hackathon`, [`.github/workflows/deploy.yml`](../../.github/workflows/deploy.yml) runs migrations, tests, lint, `next build`, and deploys directly to DigitalOcean App Platform (`https://cohabs-hackathon-2dp2h.ondigitalocean.app`).
 
 ---
 
 ## GitHub Server-Side Branch Protection / Rulesets (Active)
 
-All active workspace repositories are **Public** with GitHub Rulesets (`Protect dev and main (PR-only)`) enforcing Pull-Request-only changes on both `dev` and `main` for **every contributor (including admins — zero bypass actors)**:
+`orlinzer/cohabs-hackathon` is **Public** with an active GitHub Ruleset (`Protect dev and main (PR-only)`) enforcing Pull-Request-only changes on both `dev` and `main` for **every contributor (including admins — zero bypass actors)**:
 
 | Repository | Ruleset ID | Target Branches | Enforced Rules | Bypass Actors |
 | --- | --- | --- | --- | --- |
 | `orlinzer/cohabs-hackathon` | `29294276` | `refs/heads/main`, `refs/heads/dev` | `pull_request`, `non_fast_forward`, `deletion` | `[]` (None) |
-| `orlinzer/cohab-hackathon-ui` | `29294280` | `refs/heads/main`, `refs/heads/dev` | `pull_request`, `non_fast_forward`, `deletion` | `[]` (None) |
 
 `required_approving_review_count` is set to `0` so the solo repository owner (`orlinzer`) can review and merge Pull Requests directly on GitHub while still blocking all direct pushes, force pushes, branch deletions, and non-PR merges across every contributor.
 
@@ -103,8 +100,7 @@ Every major AI coding tool reads repo-level instruction files at startup. To gua
 
 | Tool / Agent | Auto-Loaded Instruction File | Scope |
 | --- | --- | --- |
-| **Antigravity (`always_on` Rules)** | [`.agents/rules/git-branching.md`](../../.agents/rules/git-branching.md), [`.agents/rules/sdlc-workflow.md`](../../.agents/rules/sdlc-workflow.md) | Parent workspace & UI submodule |
-| **Antigravity / Codex / Cursor / Windsurf** | [`AGENTS.md`](../../AGENTS.md) | Parent workspace |
-| **UI Submodule Agents** | [`cohab-hackathon-ui/AGENTS.md`](../../cohab-hackathon-ui/AGENTS.md) | `cohab-hackathon-ui` submodule |
-| **Claude Code** | [`CLAUDE.md`](../../CLAUDE.md) | Parent workspace & UI submodule |
-| **GitHub Copilot** | [`.github/copilot-instructions.md`](../../.github/copilot-instructions.md) | Parent workspace & UI submodule |
+| **Antigravity (`always_on` Rules)** | [`.agents/rules/git-branching.md`](../../.agents/rules/git-branching.md), [`.agents/rules/sdlc-workflow.md`](../../.agents/rules/sdlc-workflow.md) | Single repository (`cohabs-hackathon`) |
+| **Antigravity / Codex / Cursor / Windsurf** | [`AGENTS.md`](../../AGENTS.md) | Single repository (`cohabs-hackathon`) |
+| **Claude Code** | [`CLAUDE.md`](../../CLAUDE.md) | Single repository (`cohabs-hackathon`) |
+| **GitHub Copilot** | [`.github/copilot-instructions.md`](../../.github/copilot-instructions.md) | Single repository (`cohabs-hackathon`) |

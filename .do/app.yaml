@@ -1,0 +1,56 @@
+name: cohabs-hackathon
+region: fra
+databases:
+  - name: db
+    engine: PG
+    production: false
+jobs:
+  - name: migrate
+    kind: PRE_DEPLOY
+    environment_slug: node-js
+    github:
+      repo: orlinzer/cohabs-hackathon
+      branch: main
+      deploy_on_push: false
+    build_command: "true"
+    run_command: npm run db:migrate
+    instance_count: 1
+    instance_size_slug: apps-s-1vcpu-0.5gb
+    envs:
+      - key: DATABASE_URL
+        value: ${db.DATABASE_URL}
+        scope: RUN_TIME
+      - key: DATABASE_CA_CERT
+        value: ${db.CA_CERT}
+        scope: RUN_TIME
+services:
+  - name: web
+    environment_slug: node-js
+    github:
+      repo: orlinzer/cohabs-hackathon
+      branch: main
+      deploy_on_push: false
+    build_command: npm run build
+    run_command: npm start
+    http_port: 3000
+    instance_count: 1
+    instance_size_slug: apps-s-1vcpu-0.5gb
+    envs:
+      - key: NODE_ENV
+        value: production
+        scope: RUN_TIME
+      - key: NODE_OPTIONS
+        value: --max-old-space-size=4096
+        scope: BUILD_TIME
+      - key: DATABASE_URL
+        value: ${db.DATABASE_URL}
+        scope: RUN_TIME
+      - key: DATABASE_CA_CERT
+        value: ${db.CA_CERT}
+        scope: RUN_TIME
+      - key: DEMO_MODE
+        value: "false"
+        scope: RUN_TIME
+      - key: INITIAL_ADMIN_EMAIL
+        value: "orlinzer@gmail.com"
+        scope: RUN_TIME

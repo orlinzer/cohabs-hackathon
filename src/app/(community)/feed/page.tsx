@@ -138,7 +138,7 @@ export default function FeedPage() {
   return (
     <div className="flex flex-col gap-5 pb-4">
       {/* Top Ask Alfred + Bell */}
-      <AskAlfredBar promptText="Ask Alfred what's on this week" showBell />
+      <AskAlfredBar promptText="Ask Alfred events I'm attending" showBell />
 
       {/* Announcements */}
       <section>

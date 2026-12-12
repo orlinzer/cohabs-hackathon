@@ -69,6 +69,7 @@ import {
   CohabsStayDiningHero,
   FeedbackMoodFace,
 } from "./cohabs-ui";
+import { AlfredPushDigestModal } from "./notification-center-modal";
 import { Switch } from "./ui/switch";
 
 export function SubViewHeader({
@@ -1182,12 +1183,12 @@ export function PaymentsSubView({
               `Alfred: Your €${stay.amountOwingEur} monthly rent is due ${stay.nextDueDate} by ${stay.paymentMethod.toLowerCase()}.`,
             )
           }
-          className="mt-3 flex w-full items-center gap-2.5 text-left"
+          className="mt-3 flex w-full items-center gap-[3px] text-left drop-shadow-[0_1px_2px_rgba(20,20,19,0.06)]"
         >
-          <span className="flex h-11 w-11 shrink-0 items-center justify-center rounded-2xl bg-white shadow-2xs">
+          <span className="flex h-11 w-12 shrink-0 items-center justify-center rounded-l-full rounded-r-[8px] bg-white pl-1">
             <AlfredClocheIcon />
           </span>
-          <span className="flex h-11 min-w-0 flex-1 items-center rounded-full bg-white px-4 text-sm text-[#141413] shadow-2xs">
+          <span className="flex h-11 min-w-0 flex-1 items-center rounded-l-[8px] rounded-r-full bg-white px-4 text-sm text-[#141413]">
             Ask Alfred about my invoices
           </span>
         </button>
@@ -1225,7 +1226,6 @@ export function SettingsViews({
   activeMember,
   onNavigate,
   onUpdateProfile,
-  onOpenNotifications,
   onShowToast,
 }: {
   view:
@@ -1243,7 +1243,7 @@ export function SettingsViews({
   activeMember: CommunityMember;
   onNavigate: (nextView: string) => void;
   onUpdateProfile: (patch: Record<string, unknown>) => Promise<void>;
-  onOpenNotifications: () => void;
+  onOpenNotifications?: () => void;
   onShowToast: (msg: string) => void;
 }) {
   const [phone, setPhone] = useState("0471829304");
@@ -1273,6 +1273,7 @@ export function SettingsViews({
   const [quietEndDraft, setQuietEndDraft] = useState(
     activeMember.quietHoursEnd ?? "09:00",
   );
+  const [pushPreviewOpen, setPushPreviewOpen] = useState(false);
 
   const activeScopes: SocialScope[] = useMemo(() => {
     if (activeMember.socialScopes && activeMember.socialScopes.length > 0) {
@@ -1958,12 +1959,17 @@ export function SettingsViews({
 
         <button
           type="button"
-          onClick={onOpenNotifications}
+          onClick={() => setPushPreviewOpen(true)}
           className="cohabs-cta-pill h-11 w-full px-5 text-sm"
         >
           <Sparkles className="h-4 w-4" aria-hidden="true" />
           Preview Summary / Test Push
         </button>
+
+        <AlfredPushDigestModal
+          open={pushPreviewOpen}
+          onClose={() => setPushPreviewOpen(false)}
+        />
       </div>
     );
   }

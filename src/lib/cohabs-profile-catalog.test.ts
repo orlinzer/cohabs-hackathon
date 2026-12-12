@@ -1,6 +1,8 @@
 import assert from "node:assert/strict";
 import test from "node:test";
 import {
+  ALFRED_PROMPT_ROWS,
+  COHABS_APP_NOTIFICATIONS,
   COHABS_FEEDBACK_ITEMS,
   COHABS_INTEREST_CATEGORIES,
   COHABS_LANGUAGES,
@@ -48,4 +50,12 @@ test("cohabs-profile-catalog exports complete languages, interest groups, hotspo
   assert.equal(stay.roomLabel, "Room # 4");
   assert.equal(stay.amountOwingEur, 1644);
   assert.equal(stay.paymentMethod, "Bank transfer");
+
+  assert.equal(COHABS_APP_NOTIFICATIONS.length, 6);
+  assert.equal(
+    COHABS_APP_NOTIFICATIONS.filter((n) => n.kind === "event").length,
+    2,
+  );
+  assert.equal(ALFRED_PROMPT_ROWS.length, 3);
+  assert.equal(ALFRED_PROMPT_ROWS[0][0], "Which events am I attending?");
 });

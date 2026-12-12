@@ -375,3 +375,83 @@ export function getHouseStayMockDetails(
     paymentMethod: "Bank transfer",
   };
 }
+
+export interface CohabsAppNotificationItem {
+  id: string;
+  kind: "post" | "event" | "reminder";
+  heading: string;
+  dateShort: string;
+  body: string;
+  eventTitle?: string;
+  eventWhen?: string;
+  eventArtwork?: "book" | "company";
+}
+
+export const COHABS_APP_NOTIFICATIONS: CohabsAppNotificationItem[] = [
+  {
+    id: "cn_1",
+    kind: "post",
+    heading: "New Community Post",
+    dateShort: "09/12",
+    body: "Fun Things to Do in December : Kanal",
+  },
+  {
+    id: "cn_2",
+    kind: "event",
+    heading: "Event announcement",
+    dateShort: "07/12",
+    body: "Cohabs announced an event:",
+    eventTitle: "The Book Club: Redefining Home",
+    eventWhen: "Thu · 17 Dec · 7:00 PM",
+    eventArtwork: "book",
+  },
+  {
+    id: "cn_3",
+    kind: "event",
+    heading: "Event announcement",
+    dateShort: "07/12",
+    body: "Cohabs announced an event:",
+    eventTitle: "In Good Company: the December Edition!",
+    eventWhen: "Tue · 1 Dec · 11:01 AM",
+    eventArtwork: "company",
+  },
+  {
+    id: "cn_4",
+    kind: "reminder",
+    heading: "Community Post reminder",
+    dateShort: "06/12",
+    body: "The First Cohabs Hackathon is coming !!",
+  },
+  {
+    id: "cn_5",
+    kind: "reminder",
+    heading: "Community Post reminder",
+    dateShort: "06/12",
+    body: "24 hours. Prizes worth a couple hundred euros. Who's taking them home?",
+  },
+  {
+    id: "cn_6",
+    kind: "reminder",
+    heading: "Community Post reminder",
+    dateShort: "04/12",
+    body: "DECEMBER IS BETTER IN GOOD COMPANY! ✨",
+  },
+];
+
+export const ALFRED_PROMPT_ROWS: string[][] = [
+  [
+    "Which events am I attending?",
+    "What events are coming up?",
+    "What's happening in my house?",
+  ],
+  [
+    "Which clubs can I join?",
+    "Which clubs am I already in?",
+    "House rules & cleaning day",
+  ],
+  [
+    "Who lives in my house?",
+    "What perks can I use?",
+    "Report a house incident",
+  ],
+];

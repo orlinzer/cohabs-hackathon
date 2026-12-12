@@ -1,25 +1,25 @@
-# Requirements Implementation Status (`v0.8.0`) — Cohabs Spark
+# Requirements Implementation Status (`v0.9.0`) — Cohabs Spark
 
-This document tracks per-requirement implementation status across all **64 implementation requirements** (`36 FR`, `12 NFR`, `8 ARC`, `8 TEC`) mapped to **13 stakeholder needs** (`STK-001`–`STK-013`) at **`v0.8.0`** (Full Cohabs Perks Catalog & Perk-Powered Event Suggestions).
+This document tracks per-requirement implementation status across all **68 implementation requirements** (`40 FR`, `12 NFR`, `8 ARC`, `8 TEC`) mapped to **14 stakeholder needs** (`STK-001`–`STK-014`) at **`v0.9.0`** (Full Requirements PDF, `@hackathon/ui` Integration, Gemini 3-Stage Pipeline & Stay-Length Retention).
 
-It mirrors the `Status` column inside [functional-requirements.md](./functional-requirements.md), [non-functional-requirements.md](./non-functional-requirements.md), and [architectural-technical-requirements.md](./architectural-technical-requirements.md), backed by verified code artifacts, unit & Postgres integration suites, GitHub Actions CI/CD runs, and live cloud verification at `https://cohabs-hackathon-2dp2h.ondigitalocean.app`.
+It mirrors the `Status` column inside [functional-requirements.md](./functional-requirements.md), [non-functional-requirements.md](./non-functional-requirements.md), and [architectural-technical-requirements.md](./architectural-technical-requirements.md), backed by verified code artifacts, unit & Postgres 17 integration suites, and build verification.
 
 ---
 
-## Executive Scorecard (`v0.4.0`)
+## Executive Scorecard (`v0.9.0`)
 
-| Requirement Category         | Total | `Implemented (v0.1.0–v0.8.0)` | `Partial` | `Planned` | Spec Source                                                                                                                               |
+| Requirement Category         | Total | `Implemented (v0.1.0–v0.9.0)` | `Partial` | `Planned` | Spec Source                                                                                                                               |
 | ---------------------------- | ----: | ----------------------------: | --------: | --------: | ----------------------------------------------------------------------------------------------------------------------------------------- |
-| **Functional (`FR-*`)**      |    36 |                            36 |         0 |         0 | [functional-requirements.md](./functional-requirements.md)                                                                                |
+| **Functional (`FR-*`)**      |    40 |                            40 |         0 |         0 | [functional-requirements.md](./functional-requirements.md)                                                                                |
 | **Non-Functional (`NFR-*`)** |    12 |                            12 |         0 |         0 | [non-functional-requirements.md](./non-functional-requirements.md)                                                                        |
 | **Architectural (`ARC-*`)**  |     8 |                             8 |         0 |         0 | [architectural-technical-requirements.md](./architectural-technical-requirements.md#2-architectural-requirements-arc-001--arc-007)        |
 | **Technical (`TEC-*`)**      |     8 |                             8 |         0 |         0 | [architectural-technical-requirements.md](./architectural-technical-requirements.md#3-technical--operational-requirements-tec-001--tec-008) |
-| **Total**                    | **64** |                       **64** |     **0** |     **0** | **All 3 Requirement Suites (100% Complete; 0 Open `v0.1.0`–`v0.8.0` Items)**                                                             |
+| **Total**                    | **68** |                       **68** |     **0** |     **0** | **All 3 Requirement Suites (100% Complete; 0 Open `v0.1.0`–`v0.9.0` Items)**                                                             |
 
 ### Delivery Milestones Breakdown
 
-| Milestone | Version Tag | Status at `v0.6.0` | Requirements Completed at Exit                                                     |
-| --------- | ----------- | ------------------ | ---------------------------------------------------------------------------------- |
+| Milestone | Version Tag | Status at Exit | Requirements Completed at Exit                                                     |
+| --------- | ----------- | -------------- | ---------------------------------------------------------------------------------- |
 | **MVP**   | `v0.1.0`    | `Verified Complete` | `9` `Implemented (v0.1.0)` (core auth, house dietary/presence, pantry/catalog, split fallback) |
 | **Cloud & Modular Release** | `v0.2.0` | `Verified Complete` | `32` newly `Implemented (v0.2.0)` (`41` cumulative Implemented)                    |
 | **Real-World Auth Release** | `v0.3.0` | `Verified Complete` | `6` newly `Implemented (v0.3.0)` (`47` cumulative Implemented)                     |
@@ -28,6 +28,7 @@ It mirrors the `Status` column inside [functional-requirements.md](./functional-
 | **Jury Survey & Dinner Kits** | `v0.6.0` | `Verified Complete` | `5` newly `Implemented (v0.6.0)` (`60` cumulative Implemented; `0` open items)     |
 | **Native Cohabs App Shell** | `v0.7.0` | `Verified Complete` | `2` newly `Implemented (v0.7.0)` (`62` cumulative Implemented; `0` open items)     |
 | **Full Perks & Perk Events** | `v0.8.0` | `Verified Complete` | `2` newly `Implemented (v0.8.0)` (`64` cumulative Implemented; `0` open items)     |
+| **Requirements PDF & `@hackathon/ui`** | `v0.9.0` | `Verified Complete` | `4` newly `Implemented (v0.9.0)` (`68` cumulative Implemented; `0` open items) |
 
 ---
 
@@ -98,6 +99,10 @@ Every requirement below satisfies its acceptance criteria cleanly and is verifie
 | **FR-APP-002**   | `FR`     | `Implemented (v0.7.0)` | `cohab-hackathon-ui/src/lib/cohabs-app-data.ts`, `src/app/(community)/{matches,explore}/page.tsx` | City-scoped Clubs, Events detail modal, People directory & 6-city Houses switcher verified in `cohabs-app-data.test.ts` & `next build` |
 | **FR-PERK-001**  | `FR`     | `Implemented (v0.8.0)` | `cohab-hackathon-ui/src/lib/cohabs-perks.ts`, `src/app/(community)/perks/page.tsx`, `src/components/{cohabs-ui,profile-preferences-client}.tsx` | All 22 real partners verified in `cohabs-perks.test.ts` (`3/3`), `/perks` route built (`43/43` routes green) |
 | **FR-PERK-002**  | `FR`     | `Implemented (v0.8.0)` | `cohab-hackathon-ui/src/lib/cohabs-perks.ts` (`recommendPerksForMember`), `src/app/(community)/{matches,feed,perks}/page.tsx` | Interest & time-slot perk ranking tested in `cohabs-perks.test.ts` (`33/33` UI unit tests) + 1-tap `createSpark` flows built |
+| **FR-MATCH-001** | `FR`     | `Implemented (v0.9.0)` | `cohab-hackathon-ui/src/components/weekend-optin-modal.tsx`, `src/app/(community)/matches/page.tsx`, `src/app/api/community/availabilities/route.ts`, `src/lib/community-store.ts` | Verified in `tsc`, `eslint`, `next build` (`45/45` routes), `matcher.test.ts`, and `integration.test.ts` (`4/4` Postgres 17) |
+| **FR-MATCH-002** | `FR`     | `Implemented (v0.9.0)` | `cohab-hackathon-ui/src/lib/gemini-matcher.ts`, `src/lib/matcher.ts` (`computeHybridScore`, `cosineSimilarity`), `src/app/api/community/match/route.ts` | `0.40/0.30/0.20/0.10` hybrid math & conflict exclusion verified in `matcher.test.ts` (`13/13`); server-only `@google/genai` + fallback builds & lints clean |
+| **FR-PREF-001**  | `FR`     | `Implemented (v0.9.0)` | `cohab-hackathon-ui/src/components/profile-preferences-client.tsx`, `src/lib/matcher.ts` (`checkMemberSuggestionBudget`, `isMinuteInQuietHours`), `src/lib/community-validation.ts` | Suggestion caps, Pause/Snooze (`@hackathon/ui` `Switch`), notification delivery modes, and Quiet Hours tested in `matcher.test.ts` & `integration.test.ts` |
+| **FR-OPS-001**   | `FR`     | `Implemented (v0.9.0)` | `cohab-hackathon-ui/src/components/{admin-console-client,pitch-screen-client}.tsx`, `src/app/pitch/page.tsx`, `src/components/{hackathon/*,ui/*}`, `components.json` | `@hackathon/ui` (`Logo`, `Wordmark`, `QrCode`, `Button`, `Badge`, `Card`, `Switch`, `Progress`, `Alert`, `Tabs`, `Separator`) + `leases.csv` stay-length lift & renewal risk verified (`36/36` UI unit tests, `next build` `45` routes) |
 | **NFR-ACC-002**  | `NFR`    | `Implemented (v0.4.0)` | `cohab-hackathon-ui/src/lib/matcher.ts`, `src/lib/matcher.test.ts` | `7/7` unit tests pass directly in Node (`24/24` total UI unit tests) |
 | **ARC-008**      | `ARC`    | `Implemented (v0.4.0)` | `cohab-hackathon-ui/drizzle/0003_community_matching.sql`, `src/db/schema.ts`, `src/lib/community-store.ts`, `data/SEED_COMMUNITY.json` | `npm run db:migrate` applied `0000`–`0003` cleanly in Postgres 17; `integration.test.ts` (`3/3`) & scraper `verify` (`4/4`) pass |
 | **TEC-008**      | `TEC`    | `Implemented (v0.2.0)` | `README.md`, `AGENTS.md`, `CLAUDE.md`, `.github/copilot-instructions.md`, `.agents/rules/*`, submodule `AGENTS.md`, `docs/{plans,requirements,design,adr,workflow,usage}/*` | Complete ISO/IEC/IEEE 29148 plan, requirements, design, SDLC/git-branching, ADR & verification logs (`55` IDs, `0` broken links) |

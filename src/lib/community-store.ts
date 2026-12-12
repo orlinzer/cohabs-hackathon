@@ -1,6 +1,6 @@
 import "server-only";
 
-import { randomUUID } from "node:crypto";
+import { randomInt, randomUUID } from "node:crypto";
 import { and, asc, count, desc, eq, isNull, like, sql } from "drizzle-orm";
 import { getDb } from "@/db";
 import {
@@ -14,21 +14,23 @@ import {
 } from "@/db/schema";
 import { COHABS_PERKS_CATALOG } from "./cohabs-perks";
 import { COMMUNITY_SEED_DATA } from "./community-seed";
-import type {
-  AvailabilitySlot,
-  BudgetPref,
-  CohabsCategory,
-  CommunityHouse,
-  CommunityMember,
-  CommunitySnapshot,
-  GroupSizePref,
-  NotificationDelivery,
-  PartnerRecord,
-  SocialScope,
-  MeetupMessageRecord,
-  MeetupOrigin,
-  MeetupParticipantRecord,
-  MeetupRecord,
+import {
+  DEMO_ASSIGNMENT_HOUSE_IDS,
+  pickRandomDemoHouseId,
+  type AvailabilitySlot,
+  type BudgetPref,
+  type CohabsCategory,
+  type CommunityHouse,
+  type CommunityMember,
+  type CommunitySnapshot,
+  type GroupSizePref,
+  type NotificationDelivery,
+  type PartnerRecord,
+  type SocialScope,
+  type MeetupMessageRecord,
+  type MeetupOrigin,
+  type MeetupParticipantRecord,
+  type MeetupRecord,
 } from "./community-types";
 import {
   computeCommunityHealth,
@@ -556,7 +558,42 @@ async function ensureLinkedCommunityMember(
   return memberId;
 }
 
-const DEMO_DEFAULT_HOUSE_IDS = ["flagey-10", "jourdan-20"] as const;
+/**
+ * Immediately assigns a brand-new registered user randomly to Flagey 10 or Jourdan 20
+ * on account creation (only when they have not already been linked to a house).
+ */
+export async function assignRandomDemoHouseToNewUser(
+  user: PublicUser,
+): Promise<{ houseId: string; memberId: string }> {
+  await ensureCommunitySeeded();
+  const db = getDb();
+
+  const existing = await db
+    .select({
+      id: houseMembers.id,
+      houseId: houseMembers.houseId,
+    })
+    .from(houseMembers)
+    .where(eq(houseMembers.userId, user.id))
+    .limit(1);
+
+  if (existing.length > 0) {
+    return { houseId: existing[0].houseId, memberId: existing[0].id };
+  }
+
+  const candidateHouseId = pickRandomDemoHouseId(
+    randomInt(0, DEMO_ASSIGNMENT_HOUSE_IDS.length),
+  );
+  const matchingHouses = await db
+    .select({ id: houses.id })
+    .from(houses)
+    .where(eq(houses.id, candidateHouseId))
+    .limit(1);
+  const resolvedHouseId =
+    matchingHouses.length > 0 ? candidateHouseId : DEFAULT_HOUSE_ID;
+  const memberId = await ensureLinkedCommunityMember(user, resolvedHouseId);
+  return { houseId: resolvedHouseId, memberId };
+}
 
 export async function getCommunitySnapshot(
   requestedHouseId?: string,
@@ -600,10 +637,9 @@ export async function getCommunitySnapshot(
       resolvedHouseId = requestedHouseId;
     } else {
       // Demo: randomly assign brand-new signed-up accounts to Flagey 10 or Jourdan 20
-      const randomHouseId =
-        DEMO_DEFAULT_HOUSE_IDS[
-          Math.floor(Math.random() * DEMO_DEFAULT_HOUSE_IDS.length)
-        ];
+      const randomHouseId = pickRandomDemoHouseId(
+        randomInt(0, DEMO_ASSIGNMENT_HOUSE_IDS.length),
+      );
       resolvedHouseId = mappedHouses.some((h) => h.id === randomHouseId)
         ? randomHouseId
         : DEFAULT_HOUSE_ID;

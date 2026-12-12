@@ -461,3 +461,25 @@ export interface CommunitySeedData {
   clubs?: CommunityClubRecord[];
   houseTickets?: HouseTicketRecord[];
 }
+
+export const DEMO_ASSIGNMENT_HOUSE_IDS = ["flagey-10", "jourdan-20"] as const;
+export type DemoAssignmentHouseId = (typeof DEMO_ASSIGNMENT_HOUSE_IDS)[number];
+
+/**
+ * Picks one of the two active Brussels demo houses uniformly at random
+ * (or deterministically by optional index in unit tests).
+ */
+export function pickRandomDemoHouseId(
+  randomIndex?: number,
+): DemoAssignmentHouseId {
+  if (
+    typeof randomIndex === "number" &&
+    Number.isInteger(randomIndex) &&
+    randomIndex >= 0 &&
+    randomIndex < DEMO_ASSIGNMENT_HOUSE_IDS.length
+  ) {
+    return DEMO_ASSIGNMENT_HOUSE_IDS[randomIndex];
+  }
+  const idx = Math.floor(Math.random() * DEMO_ASSIGNMENT_HOUSE_IDS.length);
+  return DEMO_ASSIGNMENT_HOUSE_IDS[idx];
+}

@@ -39,3 +39,6 @@
   - `ensureCommunitySeeded()` and `ensureSeeded()` deduplicate concurrent startup checks with an in-process promise + verified flag (`resetCommunitySeedData()` clears the flag) and guard seed transactions with `pg_advisory_xact_lock(74839202)` plus single-query `jsonb_to_recordset` batch backfills.
 - **`0006_v0100_onboarding_and_prefs.sql` (`v0.10.0`):**
   - Adds `social_scopes` (`jsonb DEFAULT '["city"]'::jsonb NOT NULL`) and `preferred_time_window` (`text DEFAULT '18:00-22:00' NOT NULL`) on `house_members`, and backfills non-empty default availability (`["fri_eve","sat_morn","sun_aft"]`) onto any resident row missing availability slots.
+- **`0007_rename_sparks_to_meetups.sql` (`v0.11.0`):**
+  - Idempotently renames `sparks` -> `meetups`, `spark_participants` -> `meetup_participants` (`spark_id` -> `meetup_id`), `spark_messages` -> `meetup_messages` (`spark_id` -> `meetup_id`), migrates `origin = 'member_spark'` -> `'member_meetup'`, and drops deprecated `hero_points` and `availabilities` schema artifacts.
+  - `build-seed-from-mock.mjs` enriches `SEED_COMMUNITY.json` with `rooms.csv` (`occupancyPct`, `totalRooms`, `avgRentEur`), `tickets.csv` (`houseTickets`, `openTicketCount`, `avgSolveHours`), `clubs.csv` + `club_members.csv` (`clubs`), and `members.csv` `birthDate` (`YYYY-MM-DD`).

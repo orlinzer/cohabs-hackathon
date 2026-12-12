@@ -191,41 +191,40 @@ export default function HomeTabPage() {
         </div>
       </section>
 
-      {/* House Quick Links */}
+      {/* House Quick Links (non-demo operational items deactivated) */}
       <section className="divide-y divide-[#E5DDD0] border-y border-[#E5DDD0]">
         {[
           {
             label: "Whatsapp groups",
             icon: MessageCircle,
             tint: "text-[#3D5A45]",
-            action: () =>
-              showToast(`WhatsApp channels active for ${houseShort}`),
           },
           {
             label: "Discover the neighbourhood",
             icon: Compass,
             tint: "text-[#141413]",
-            action: () => router.push("/explore?tab=events"),
           },
           {
             label: "Emergency and key contacts",
             icon: Plus,
             tint: "text-[#E46747]",
-            action: () =>
-              showToast("House Manager: Théophile · +32 2 588 00 40"),
           },
-        ].map(({ label, icon: Icon, tint, action }) => (
+        ].map(({ label, icon: Icon, tint }) => (
           <button
             key={label}
             type="button"
-            onClick={action}
+            onClick={() =>
+              showToast(`${label} — available in the full Cohabs resident app`)
+            }
             className="flex w-full items-center justify-between py-3.5 text-left transition hover:bg-black/[0.02]"
           >
             <span className="flex items-center gap-3 font-serif text-base text-[#141413]">
               <Icon className={`h-4 w-4 ${tint}`} aria-hidden="true" />
               {label}
             </span>
-            <ChevronRight className="h-4 w-4 text-[#141413]" aria-hidden="true" />
+            <span className="text-[11px] font-medium text-[#8E877E]">
+              Resident app
+            </span>
           </button>
         ))}
       </section>
@@ -311,43 +310,31 @@ export default function HomeTabPage() {
         </div>
       </section>
 
-      {/* Bottom House Operations Links */}
+      {/* Bottom House Operations Links (non-demo operational items deactivated) */}
       <section className="divide-y divide-[#E5DDD0] border-t border-[#E5DDD0]">
         {[
-          { label: "Trash schedule", icon: Trash2, href: "/feed" },
-          { label: "House rules", icon: BookOpen, href: null },
-          { label: "Community guidelines", icon: FileText, href: "/explore" },
-          { label: "House services", icon: SprayCan, href: "/account" },
-        ].map(({ label, icon: Icon, href }) =>
-          href ? (
-            <Link
-              key={label}
-              href={href}
-              className="flex items-center justify-between py-3.5 transition hover:bg-black/[0.02]"
-            >
-              <span className="flex items-center gap-3 font-serif text-base text-[#141413]">
-                <Icon className="h-4 w-4 text-[#141413]" aria-hidden="true" />
-                {label}
-              </span>
-              <ChevronRight className="h-4 w-4 text-[#141413]" aria-hidden="true" />
-            </Link>
-          ) : (
-            <button
-              key={label}
-              type="button"
-              onClick={() =>
-                showToast(`House rules synced for ${houseShort}`)
-              }
-              className="flex w-full items-center justify-between py-3.5 text-left transition hover:bg-black/[0.02]"
-            >
-              <span className="flex items-center gap-3 font-serif text-base text-[#141413]">
-                <Icon className="h-4 w-4 text-[#141413]" aria-hidden="true" />
-                {label}
-              </span>
-              <ChevronRight className="h-4 w-4 text-[#141413]" aria-hidden="true" />
-            </button>
-          ),
-        )}
+          { label: "Trash schedule", icon: Trash2 },
+          { label: "House rules", icon: BookOpen },
+          { label: "Community guidelines", icon: FileText },
+          { label: "House services", icon: SprayCan },
+        ].map(({ label, icon: Icon }) => (
+          <button
+            key={label}
+            type="button"
+            onClick={() =>
+              showToast(`${label} — available in the full Cohabs resident app`)
+            }
+            className="flex w-full items-center justify-between py-3.5 text-left text-[#6B655D] transition hover:bg-black/[0.02]"
+          >
+            <span className="flex items-center gap-3 font-serif text-base text-[#141413]">
+              <Icon className="h-4 w-4 text-[#141413]" aria-hidden="true" />
+              {label}
+            </span>
+            <span className="text-[11px] font-medium text-[#8E877E]">
+              Resident app
+            </span>
+          </button>
+        ))}
       </section>
     </div>
   );

@@ -37,3 +37,5 @@
 - **`0007_rename_sparks_to_meetups.sql` (`v0.11.0`):**
   - Idempotently renames `sparks` -> `meetups`, `spark_participants` -> `meetup_participants` (`spark_id` -> `meetup_id`), `spark_messages` -> `meetup_messages` (`spark_id` -> `meetup_id`), migrates `origin = 'member_spark'` -> `'member_meetup'`, and drops deprecated `hero_points` and `availabilities` schema artifacts.
   - `build-seed-from-mock.mjs` enriches `SEED_COMMUNITY.json` with `rooms.csv` (`occupancyPct`, `totalRooms`, `avgRentEur`), `tickets.csv` (`houseTickets`, `openTicketCount`, `avgSolveHours`), `clubs.csv` + `club_members.csv` (`clubs`), and `members.csv` `birthDate` (`YYYY-MM-DD`).
+- **`0008_v0230_budget_and_prefs.sql` (`v0.23.0`):**
+  - Adds `budget_pref` (`text DEFAULT 'any' NOT NULL`) and `group_size_prefs` (`jsonb DEFAULT '["small"]'::jsonb NOT NULL`) on `house_members`, plus `estimated_cost_eur` (`integer DEFAULT 0 NOT NULL`) on `meetups` inside the `public` schema without `CREATE SCHEMA`. Enforces lowest-group-budget matching in `matcher.ts` and `gemini-matcher.ts`.

@@ -45,6 +45,10 @@ export async function POST(request: Request) {
       scopes: parsed.data.scopes,
       preferredTimeWindow: parsed.data.preferredTimeWindow,
       groupSizePref: parsed.data.groupSizePref,
+      groupSizePrefs: parsed.data.groupSizePrefs,
+      budgetPref: parsed.data.budgetPref,
+      dietary: parsed.data.dietary,
+      wantToTry: parsed.data.wantToTry,
       maxToGenerate: 3,
     });
     const snapshot = await getCommunitySnapshot(parsed.data.houseId, auth.user);

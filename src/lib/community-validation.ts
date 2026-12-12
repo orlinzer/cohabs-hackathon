@@ -16,6 +16,7 @@ const availabilityEnumValues = AVAILABILITY_SLOTS.map((s) => s.id) as [
 export const availabilitySlotSchema = z.enum(availabilityEnumValues);
 export const cohabsCategorySchema = z.enum(["Move", "Create", "Connect"]);
 export const groupSizePrefSchema = z.enum(["buddy", "small", "group", "any"]);
+export const budgetPrefSchema = z.enum(["free", "up_to_15", "15_plus", "any"]);
 
 export const socialScopeSchema = z.enum(["house_only", "city", "global_virtual"]);
 export const notificationDeliverySchema = z.enum([
@@ -31,6 +32,8 @@ export const updateProfileSchema = z
     clubNames: z.array(z.string().trim().min(1).max(60)).max(12).optional(),
     availability: z.array(availabilitySlotSchema).max(10).optional(),
     groupSizePref: groupSizePrefSchema.optional(),
+    groupSizePrefs: z.array(groupSizePrefSchema).min(1).max(4).optional(),
+    budgetPref: budgetPrefSchema.optional(),
     isAwayThisWeek: z.boolean().optional(),
     openToCrossHouse: z.boolean().optional(),
     optedInThisWeekend: z.boolean().optional(),
@@ -62,6 +65,8 @@ export const updateProfileSchema = z
       data.clubNames !== undefined ||
       data.availability !== undefined ||
       data.groupSizePref !== undefined ||
+      data.groupSizePrefs !== undefined ||
+      data.budgetPref !== undefined ||
       data.isAwayThisWeek !== undefined ||
       data.openToCrossHouse !== undefined ||
       data.optedInThisWeekend !== undefined ||
@@ -108,6 +113,7 @@ export const createMeetupSchema = z.object({
   scope: socialScopeSchema.optional(),
   videoLink: z.string().trim().max(240).optional(),
   partnerPerkId: z.string().trim().max(80).optional(),
+  estimatedCostEur: z.number().int().min(0).max(500).optional(),
   aiWhyMatched: z.string().trim().max(400).optional(),
 });
 
@@ -123,6 +129,10 @@ export const runMatchmakerSchema = z.object({
   scopes: z.array(socialScopeSchema).min(1).max(3).optional(),
   preferredTimeWindow: z.string().trim().max(40).optional(),
   groupSizePref: groupSizePrefSchema.optional(),
+  groupSizePrefs: z.array(groupSizePrefSchema).min(1).max(4).optional(),
+  budgetPref: budgetPrefSchema.optional(),
+  dietary: dietaryTagSchema.optional(),
+  wantToTry: z.array(z.string().trim().min(1).max(40)).max(16).optional(),
 });
 
 export const joinCommunityHouseSchema = z.object({

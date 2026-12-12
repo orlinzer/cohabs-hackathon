@@ -16,15 +16,16 @@ import { AccountMenuModal } from "./persona-switcher";
 import { WeekendOptInModal } from "./weekend-optin-modal";
 
 function BottomNav({
+  pathname,
   initials,
   myConfirmedCount,
   pendingMeetupsCount,
 }: {
+  pathname: string;
   initials: string;
   myConfirmedCount: number;
   pendingMeetupsCount: number;
 }) {
-  const pathname = usePathname();
 
   const items = [
     {
@@ -149,6 +150,8 @@ function BottomNav({
 }
 
 export function AppShell({ children }: { children: ReactNode }) {
+  const pathname = usePathname();
+  const isOnboarding = pathname === "/onboarding" || pathname.startsWith("/onboarding/");
   const {
     currentUser,
     activeMember,
@@ -159,17 +162,23 @@ export function AppShell({ children }: { children: ReactNode }) {
   } = useCommunity();
   const initials = deriveInitials(currentUser.name);
 
-  const pendingMeetupsCount = matchedMeetups.filter(
-    (entry) =>
-      entry.myStatus !== "joined" &&
-      entry.myStatus !== "declined" &&
-      entry.score >= 60,
-  ).length;
-  const myConfirmedCount = myMeetups.length;
+  const pendingMeetupsCount = isOnboarding
+    ? 0
+    : matchedMeetups.filter(
+        (entry) =>
+          entry.myStatus !== "joined" &&
+          entry.myStatus !== "declined" &&
+          entry.score >= 60,
+      ).length;
+  const myConfirmedCount = isOnboarding ? 0 : myMeetups.length;
 
   return (
     <div className="min-h-screen bg-[#F8F1E7] text-[#141413]">
-      <main className="mx-auto w-full max-w-md px-4 pt-3 pb-28 md:max-w-xl">
+      <main
+        className={`mx-auto w-full max-w-md px-4 pt-3 md:max-w-xl ${
+          isOnboarding ? "pb-8" : "pb-28"
+        }`}
+      >
         {children}
       </main>
 
@@ -185,22 +194,25 @@ export function AppShell({ children }: { children: ReactNode }) {
         </div>
       ) : null}
 
-      <nav
-        aria-label="Primary navigation"
-        className="fixed inset-x-0 bottom-0 z-30 border-t border-[#E5DDD0] bg-[#F8F1E7]/95 pb-[env(safe-area-inset-bottom)] backdrop-blur-md"
-      >
-        <Suspense
-          fallback={
-            <div className="mx-auto h-14 w-full max-w-md md:max-w-xl" />
-          }
+      {!isOnboarding ? (
+        <nav
+          aria-label="Primary navigation"
+          className="fixed inset-x-0 bottom-0 z-30 border-t border-[#E5DDD0] bg-[#F8F1E7]/95 pb-[env(safe-area-inset-bottom)] backdrop-blur-md"
         >
-          <BottomNav
-            initials={initials}
-            pendingMeetupsCount={pendingMeetupsCount}
-            myConfirmedCount={myConfirmedCount}
-          />
-        </Suspense>
-      </nav>
+          <Suspense
+            fallback={
+              <div className="mx-auto h-14 w-full max-w-md md:max-w-xl" />
+            }
+          >
+            <BottomNav
+              pathname={pathname}
+              initials={initials}
+              pendingMeetupsCount={pendingMeetupsCount}
+              myConfirmedCount={myConfirmedCount}
+            />
+          </Suspense>
+        </nav>
+      ) : null}
 
       <AccountMenuModal />
       <NotificationCenterModal />

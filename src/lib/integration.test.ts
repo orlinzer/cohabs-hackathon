@@ -107,11 +107,12 @@ describe(
         `INSERT INTO house_members (
            id, house_id, name, room, avatar_initials, club_names, lease_end_date, stay_months,
            weekly_suggestion_cap, notification_delivery, quiet_hours_start, quiet_hours_end,
-           availability, social_scopes, preferred_time_window
+           availability, social_scopes, preferred_time_window, budget_pref, group_size_prefs
          ) VALUES (
            $1, $2, 'Maya Global', 'Room 4', 'MG', '["Run Club", "Supper Club"]'::jsonb,
            '2027-01-15', 11.5, 4, 'instant', '22:30', '08:30',
-           '["fri_eve","sat_morn"]'::jsonb, '["house_only","city"]'::jsonb, '18:30-22:00'
+           '["fri_eve","sat_morn"]'::jsonb, '["house_only","city"]'::jsonb, '18:30-22:00',
+           'up_to_15', '["buddy","small"]'::jsonb
          );`,
         [testMemberId, testHouseId],
       );
@@ -126,21 +127,26 @@ describe(
         `INSERT INTO meetups (
            id, city, house_id, title, activity_tag, cohabs_category, description, time_slot,
            scheduled_label, location, min_participants, max_participants, status, origin,
-           created_by_member_id, scope, video_link, partner_perk_id, ai_why_matched
+           created_by_member_id, scope, video_link, partner_perk_id, estimated_cost_eur, ai_why_matched
          ) VALUES (
            $1, 'Global', $2, 'Virtual Design Trivia', 'Trivia', 'Connect', 'Cross-city video call',
            'sun_aft', 'Sun 16:00', 'Global Video Room', 3, 8, 'suggested', 'auto_match',
-           $3, 'global_virtual', 'https://meet.jit.si/cohabs-test-room', $4, 'Matched on Design + Sunday slot'
+           $3, 'global_virtual', 'https://meet.jit.si/cohabs-test-room', $4, 12, 'Matched on Design + Sunday slot'
          );`,
         [testMeetupId, testHouseId, testMemberId, testPartnerId],
       );
 
-      const meetupRes = await pool.query<{ scope: string; video_link: string }>(
-        `SELECT scope, video_link FROM meetups WHERE id = $1;`,
+      const meetupRes = await pool.query<{
+        scope: string;
+        video_link: string;
+        estimated_cost_eur: number;
+      }>(
+        `SELECT scope, video_link, estimated_cost_eur FROM meetups WHERE id = $1;`,
         [testMeetupId],
       );
       assert.equal(meetupRes.rows[0]?.scope, "global_virtual");
       assert.match(meetupRes.rows[0]?.video_link ?? "", /^https:\/\/meet\.jit\.si\//);
+      assert.equal(meetupRes.rows[0]?.estimated_cost_eur, 12);
 
       const backfillJson = JSON.stringify([
         {
@@ -180,8 +186,10 @@ describe(
         social_scopes: string[];
         preferred_time_window: string;
         availability: string[];
+        budget_pref: string;
+        group_size_prefs: string[];
       }>(
-        `SELECT stay_months, events_attended_count, social_scopes, preferred_time_window, availability
+        `SELECT stay_months, events_attended_count, social_scopes, preferred_time_window, availability, budget_pref, group_size_prefs
          FROM house_members WHERE id = $1;`,
         [testMemberId],
       );
@@ -190,6 +198,8 @@ describe(
       assert.deepEqual(memberRes.rows[0]?.social_scopes, ["house_only", "city"]);
       assert.equal(memberRes.rows[0]?.preferred_time_window, "18:30-22:00");
       assert.ok((memberRes.rows[0]?.availability?.length ?? 0) >= 1);
+      assert.equal(memberRes.rows[0]?.budget_pref, "up_to_15");
+      assert.deepEqual(memberRes.rows[0]?.group_size_prefs, ["buddy", "small"]);
 
       await pool.query(`DELETE FROM meetups WHERE id = $1;`, [testMeetupId]);
       await pool.query(`DELETE FROM partners WHERE id = $1;`, [testPartnerId]);

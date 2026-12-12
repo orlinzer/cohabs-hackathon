@@ -1,6 +1,7 @@
 "use client";
 
-import { Check, Globe, Home, Sparkles, Users, Video, X } from "lucide-react";
+import { Check, Globe, Home, Loader2, Sparkles, Users, Video, X } from "lucide-react";
+import { useRouter } from "next/navigation";
 import { useMemo, useState } from "react";
 import { useCommunity } from "@/components/community-provider";
 import { Badge } from "@/components/ui/badge";
@@ -8,9 +9,14 @@ import { Button } from "@/components/ui/button";
 import { Card } from "@/components/ui/card";
 import { getCityClubs } from "@/lib/cohabs-app-data";
 import {
+  BUDGET_OPTIONS,
   INTEREST_OPTIONS,
+  WANT_TO_TRY_OPTIONS,
   formatInterestLabel,
+  formatWantToTryLabel,
   type AvailabilitySlot,
+  type BudgetPref,
+  type DietaryTag,
   type GroupSizePref,
   type SocialScope,
 } from "@/lib/community-types";
@@ -32,7 +38,15 @@ const GROUP_SIZE_OPTIONS: { id: GroupSizePref; label: string }[] = [
   { id: "any", label: "Any size" },
 ];
 
+const DIETARY_OPTIONS: { id: DietaryTag; label: string }[] = [
+  { id: "none", label: "No restriction" },
+  { id: "vegetarian", label: "Vegetarian" },
+  { id: "vegan", label: "Vegan" },
+  { id: "pescetarian", label: "Pescetarian" },
+];
+
 export function WeekendOptInModal() {
+  const router = useRouter();
   const {
     house,
     activeMember,
@@ -47,6 +61,9 @@ export function WeekendOptInModal() {
 
   const [selectedInterests, setSelectedInterests] = useState<string[]>(() => [
     ...activeMember.interests,
+  ]);
+  const [selectedWantToTry, setSelectedWantToTry] = useState<string[]>(() => [
+    ...activeMember.wantToTry,
   ]);
   const [selectedClubs, setSelectedClubs] = useState<string[]>(() => [
     ...(activeMember.clubNames ?? []),
@@ -70,8 +87,17 @@ export function WeekendOptInModal() {
       ? [...activeMember.socialScopes]
       : [activeMember.socialScope ?? "city"],
   );
-  const [groupSizePref, setGroupSizePref] = useState<GroupSizePref>(
-    activeMember.groupSizePref ?? "small",
+  const [selectedGroupSizes, setSelectedGroupSizes] = useState<GroupSizePref[]>(() =>
+    Array.isArray(activeMember.groupSizePrefs) &&
+    activeMember.groupSizePrefs.length > 0
+      ? [...activeMember.groupSizePrefs]
+      : [activeMember.groupSizePref ?? "small"],
+  );
+  const [budgetPref, setBudgetPref] = useState<BudgetPref>(
+    activeMember.budgetPref ?? "any",
+  );
+  const [dietary, setDietary] = useState<DietaryTag>(
+    activeMember.dietary ?? "none",
   );
   const [moodNote, setMoodNote] = useState(activeMember.weekendNote || "");
   const [submitting, setSubmitting] = useState(false);
@@ -84,6 +110,27 @@ export function WeekendOptInModal() {
     setSelectedInterests((prev) =>
       prev.includes(tag) ? prev.filter((item) => item !== tag) : [...prev, tag],
     );
+  }
+
+  function toggleWantToTry(tag: string) {
+    setSelectedWantToTry((prev) =>
+      prev.includes(tag) ? prev.filter((item) => item !== tag) : [...prev, tag],
+    );
+  }
+
+  function toggleGroupSize(sizeId: GroupSizePref) {
+    setSelectedGroupSizes((prev) => {
+      if (sizeId === "any") {
+        return ["any"];
+      }
+      const withoutAny = prev.filter((s) => s !== "any");
+      if (withoutAny.includes(sizeId)) {
+        return withoutAny.length > 1
+          ? withoutAny.filter((s) => s !== sizeId)
+          : withoutAny;
+      }
+      return [...withoutAny, sizeId];
+    });
   }
 
   function toggleClub(clubName: string) {
@@ -122,17 +169,23 @@ export function WeekendOptInModal() {
         ),
       );
       const timeWindow = `${startTime}-${endTime}`;
+      const primaryGroupSize = selectedGroupSizes[0] ?? "small";
       await updateProfile({
         interests:
           selectedInterests.length > 0
             ? selectedInterests
             : activeMember.interests,
+        wantToTry: selectedWantToTry,
         clubNames: selectedClubs,
         availability:
           mappedSlots.length > 0 ? mappedSlots : activeMember.availability,
         socialScopes: selectedScopes,
+        socialScope: selectedScopes[0] ?? "city",
         preferredTimeWindow: timeWindow,
-        groupSizePref,
+        groupSizePref: primaryGroupSize,
+        groupSizePrefs: selectedGroupSizes,
+        budgetPref,
+        dietary,
         optedInThisWeekend: true,
         weekendNote:
           moodNote.trim() ||
@@ -142,9 +195,21 @@ export function WeekendOptInModal() {
         adHocVibe: moodNote.trim() || undefined,
         scopes: selectedScopes,
         preferredTimeWindow: timeWindow,
-        groupSizePref,
+        groupSizePref: primaryGroupSize,
+        groupSizePrefs: selectedGroupSizes,
+        budgetPref,
+        dietary,
+        wantToTry: selectedWantToTry,
       });
       setWeekendModalOpen(false);
+      router.push("/matches#matched-meetups");
+      if (typeof document !== "undefined") {
+        setTimeout(() => {
+          document
+            .getElementById("matched-meetups")
+            ?.scrollIntoView({ behavior: "smooth", block: "start" });
+        }, 120);
+      }
     } finally {
       setSubmitting(false);
     }
@@ -223,6 +288,30 @@ export function WeekendOptInModal() {
                 </button>
               );
             })}
+          </div>
+          <div className="pt-1">
+            <p className="mb-1 text-[10px] font-semibold uppercase tracking-wide text-[#5E5A54]">
+              Want to Try or Learn
+            </p>
+            <div className="flex flex-wrap gap-1.5">
+              {WANT_TO_TRY_OPTIONS.map((tag) => {
+                const active = selectedWantToTry.includes(tag);
+                return (
+                  <button
+                    key={tag}
+                    type="button"
+                    onClick={() => toggleWantToTry(tag)}
+                    className={`rounded-full px-2.5 py-1 text-[11px] transition ${
+                      active
+                        ? "bg-[#1A65F1] font-semibold text-white"
+                        : "border border-[#DDD5C9] bg-white text-[#5E5A54]"
+                    }`}
+                  >
+                    {formatWantToTryLabel(tag)}
+                  </button>
+                );
+              })}
+            </div>
           </div>
           {cityClubs.length > 0 ? (
             <div className="flex flex-wrap gap-1.5 pt-0.5">
@@ -324,20 +413,20 @@ export function WeekendOptInModal() {
           </div>
         </div>
 
-        {/* 5. Flexible Group Sizing */}
+        {/* 5. Flexible Multi-Select Group Sizing */}
         <div className="flex flex-col gap-1.5">
           <p className="flex items-center gap-1 text-[11px] font-semibold uppercase tracking-wide text-[#5E5A54]">
             <Users className="h-3.5 w-3.5" aria-hidden="true" />
-            5. Group Size Preference
+            5. Group Size Preference (Select One or More)
           </p>
           <div className="grid grid-cols-4 gap-1.5">
             {GROUP_SIZE_OPTIONS.map((opt) => {
-              const active = groupSizePref === opt.id;
+              const active = selectedGroupSizes.includes(opt.id);
               return (
                 <button
                   key={opt.id}
                   type="button"
-                  onClick={() => setGroupSizePref(opt.id)}
+                  onClick={() => toggleGroupSize(opt.id)}
                   className={`h-8 rounded-sm border text-[11px] transition ${
                     active
                       ? "border-[#141413] bg-[#DCEEE1] font-semibold text-[#141413]"
@@ -351,17 +440,71 @@ export function WeekendOptInModal() {
           </div>
         </div>
 
+        {/* 6. Budget & Dietary (food/cooking only) */}
+        <div className="flex flex-col gap-2">
+          <p className="text-[11px] font-semibold uppercase tracking-wide text-[#5E5A54]">
+            6. Budget &amp; Dietary
+          </p>
+          <div className="grid grid-cols-4 gap-1.5">
+            {BUDGET_OPTIONS.map((opt) => {
+              const active = budgetPref === opt.id;
+              return (
+                <button
+                  key={opt.id}
+                  type="button"
+                  onClick={() => setBudgetPref(opt.id)}
+                  className={`h-8 rounded-sm border text-[11px] transition ${
+                    active
+                      ? "border-[#141413] bg-[#EFE2C4] font-semibold text-[#141413]"
+                      : "border-[#DDD5C9] bg-white text-[#5E5A54]"
+                  }`}
+                >
+                  {opt.label}
+                </button>
+              );
+            })}
+          </div>
+          <div className="flex flex-wrap items-center gap-1.5">
+            {DIETARY_OPTIONS.map((opt) => {
+              const active = dietary === opt.id;
+              return (
+                <button
+                  key={opt.id}
+                  type="button"
+                  onClick={() => setDietary(opt.id)}
+                  className={`rounded-full px-2.5 py-1 text-[11px] transition ${
+                    active
+                      ? "bg-[#141413] font-semibold text-white"
+                      : "border border-[#DDD5C9] bg-white text-[#5E5A54]"
+                  }`}
+                >
+                  {opt.label}
+                </button>
+              );
+            })}
+          </div>
+          <p className="text-[10px] text-[#6B655D]">
+            Dietary only applies to cooking and food meetups.
+          </p>
+        </div>
+
         <Button
           variant="highlight"
           disabled={submitting || isMatching || activeMember.isAwayThisWeek}
           onClick={() => void handleSubmit()}
           className="h-11 w-full"
         >
-          <Sparkles className="h-4 w-4" aria-hidden="true" />
+          {submitting || isMatching ? (
+            <Loader2 className="h-4 w-4 animate-spin" aria-hidden="true" />
+          ) : (
+            <Sparkles className="h-4 w-4" aria-hidden="true" />
+          )}
           {submitting || isMatching
             ? "Finding best meetups..."
             : "Find Matching Meetups"}
-          <Check className="h-4 w-4" aria-hidden="true" />
+          {submitting || isMatching ? null : (
+            <Check className="h-4 w-4" aria-hidden="true" />
+          )}
         </Button>
       </Card>
     </div>

@@ -17,6 +17,7 @@ import type {
   AuthUserSummary,
   AvailabilitySlot,
   BuddyMatch,
+  BudgetPref,
   CohabsCategory,
   CommunityClubRecord,
   CommunityHealthReport,
@@ -115,6 +116,8 @@ interface CommunityContextValue {
     clubNames?: string[];
     availability?: AvailabilitySlot[];
     groupSizePref?: GroupSizePref;
+    groupSizePrefs?: GroupSizePref[];
+    budgetPref?: BudgetPref;
     isAwayThisWeek?: boolean;
     openToCrossHouse?: boolean;
     optedInThisWeekend?: boolean;
@@ -154,6 +157,7 @@ interface CommunityContextValue {
     scope?: SocialScope;
     videoLink?: string;
     partnerPerkId?: string;
+    estimatedCostEur?: number;
     aiWhyMatched?: string;
   }) => Promise<MeetupRecord | null>;
   postMessage: (meetupId: string, body: string) => Promise<void>;
@@ -163,6 +167,10 @@ interface CommunityContextValue {
     scopes?: SocialScope[];
     preferredTimeWindow?: string;
     groupSizePref?: GroupSizePref;
+    groupSizePrefs?: GroupSizePref[];
+    budgetPref?: BudgetPref;
+    dietary?: DietaryTag;
+    wantToTry?: string[];
   }) => Promise<number>;
   joinHouse: (input: {
     inviteCode: string;
@@ -839,6 +847,7 @@ export function CommunityProvider({
       scope?: SocialScope;
       videoLink?: string;
       partnerPerkId?: string;
+      estimatedCostEur?: number;
       aiWhyMatched?: string;
     }) => {
       try {
@@ -889,6 +898,7 @@ export function CommunityProvider({
               ? generateVideoCallLink(localId, input.title)
               : null),
           partnerPerkId: input.partnerPerkId ?? null,
+          estimatedCostEur: input.estimatedCostEur ?? -1,
           aiWhyMatched: input.aiWhyMatched ?? "",
           createdAt: new Date().toISOString(),
         };
@@ -1044,10 +1054,19 @@ export function CommunityProvider({
       scopes?: SocialScope[];
       preferredTimeWindow?: string;
       groupSizePref?: GroupSizePref;
+      groupSizePrefs?: GroupSizePref[];
+      budgetPref?: BudgetPref;
+      dietary?: DietaryTag;
+      wantToTry?: string[];
     }) => {
       mutationEpochRef.current += 1;
       setIsMatching(true);
       try {
+        const nextGroupSizes =
+          options?.groupSizePrefs ??
+          (activeMember.groupSizePrefs?.length
+            ? activeMember.groupSizePrefs
+            : [options?.groupSizePref ?? activeMember.groupSizePref]);
         const res = await fetch("/api/community/match", {
           method: "POST",
           headers: { "Content-Type": "application/json" },
@@ -1059,7 +1078,12 @@ export function CommunityProvider({
             scopes: options?.scopes ?? activeMember.socialScopes,
             preferredTimeWindow:
               options?.preferredTimeWindow ?? activeMember.preferredTimeWindow,
-            groupSizePref: options?.groupSizePref ?? activeMember.groupSizePref,
+            groupSizePref:
+              options?.groupSizePref ?? nextGroupSizes[0] ?? activeMember.groupSizePref,
+            groupSizePrefs: nextGroupSizes,
+            budgetPref: options?.budgetPref ?? activeMember.budgetPref ?? "any",
+            dietary: options?.dietary ?? activeMember.dietary,
+            wantToTry: options?.wantToTry ?? activeMember.wantToTry,
           }),
         });
         if (res.status === 401) {
@@ -1098,6 +1122,13 @@ export function CommunityProvider({
                 : "Your active meetup list is already up to date!",
             );
           }
+          if (typeof window !== "undefined") {
+            window.dispatchEvent(
+              new CustomEvent("cohabs:meetups-generated", {
+                detail: { count: payload.created.length },
+              }),
+            );
+          }
           return payload.created.length;
         }
         return 0;
@@ -1132,6 +1163,13 @@ export function CommunityProvider({
         } else {
           showToast("All your overlapping slots already have Meetups!");
         }
+        if (typeof window !== "undefined") {
+          window.dispatchEvent(
+            new CustomEvent("cohabs:meetups-generated", {
+              detail: { count: drafts.length },
+            }),
+          );
+        }
         setStorageMode("local");
         return drafts.length;
       } finally {
@@ -1139,11 +1177,15 @@ export function CommunityProvider({
       }
     },
     [
+      activeMember.budgetPref,
+      activeMember.dietary,
       activeMember.groupSizePref,
+      activeMember.groupSizePrefs,
       activeMember.id,
       activeMember.preferredTimeWindow,
       activeMember.socialScope,
       activeMember.socialScopes,
+      activeMember.wantToTry,
       applySnapshot,
       house.id,
       houses,

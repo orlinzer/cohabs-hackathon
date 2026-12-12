@@ -17,7 +17,8 @@ import {
   Video,
 } from "lucide-react";
 import Link from "next/link";
-import { useMemo, useRef, useState, type FormEvent } from "react";
+import { useSearchParams } from "next/navigation";
+import { Suspense, useMemo, useRef, useState, type FormEvent } from "react";
 import {
   AlfredButlerIllustration,
   ChatThreadAvatar,
@@ -41,6 +42,8 @@ import type { CommunityMember } from "@/lib/community-types";
 import {
   buildMeetupIcs,
   buildMeetupWhatsAppText,
+  formatEstimatedCostLabel,
+  formatScheduledWithDate,
 } from "@/lib/matcher";
 
 const QUICK_ICEBREAKERS = [
@@ -59,7 +62,8 @@ const CHAT_FILTERS: ChatFilter[] = [
   "Events",
 ];
 
-export default function MyMeetupsPage() {
+function MyMeetupsPageInner() {
+  const searchParams = useSearchParams();
   const {
     house,
     houses,
@@ -73,7 +77,24 @@ export default function MyMeetupsPage() {
     showToast,
   } = useCommunity();
 
-  const [activeFilter, setActiveFilter] = useState<ChatFilter>("All");
+  const tabParam = searchParams.get("tab");
+  const focusId = searchParams.get("focus");
+  const routeKey = `${tabParam ?? ""}|${focusId ?? ""}`;
+  const routeDefaultFilter: ChatFilter =
+    tabParam?.toLowerCase() === "meetups" || Boolean(focusId)
+      ? "Meetups"
+      : "All";
+  const [filterOverride, setFilterOverride] = useState<{
+    routeKey: string;
+    filter: ChatFilter;
+  } | null>(null);
+  const activeFilter =
+    filterOverride?.routeKey === routeKey
+      ? filterOverride.filter
+      : routeDefaultFilter;
+  function setActiveFilter(next: ChatFilter) {
+    setFilterOverride({ routeKey, filter: next });
+  }
   const [searchOpen, setSearchOpen] = useState(false);
   const [searchQuery, setSearchQuery] = useState("");
   const [drafts, setDrafts] = useState<Record<string, string>>({});
@@ -282,15 +303,22 @@ export default function MyMeetupsPage() {
     if (activeFilter !== "Meetups" && activeFilter !== "All") {
       return [];
     }
-    if (!normalizedSearch) {
-      return myMeetups;
+    const base = !normalizedSearch
+      ? myMeetups
+      : myMeetups.filter((entry) =>
+          `${entry.meetup.title} ${entry.meetup.activityTag} ${entry.meetup.location}`
+            .toLowerCase()
+            .includes(normalizedSearch),
+        );
+    if (!focusId) {
+      return base;
     }
-    return myMeetups.filter((entry) =>
-      `${entry.meetup.title} ${entry.meetup.activityTag} ${entry.meetup.location}`
-        .toLowerCase()
-        .includes(normalizedSearch),
-    );
-  }, [activeFilter, myMeetups, normalizedSearch]);
+    const focused = base.find((entry) => entry.meetup.id === focusId);
+    if (!focused) {
+      return base;
+    }
+    return [focused, ...base.filter((entry) => entry.meetup.id !== focusId)];
+  }, [activeFilter, focusId, myMeetups, normalizedSearch]);
 
   const filteredThreads = useMemo(() => {
     if (activeFilter === "Meetups") {
@@ -431,7 +459,10 @@ export default function MyMeetupsPage() {
                   >
                     {meetup.status === "confirmed"
                       ? "Confirmed Meetup"
-                      : `Pending Quorum (${entry.joinedCount}/${meetup.minParticipants})`}
+                      : `${entry.joinedCount}/${meetup.minParticipants} joined · Needs ${Math.max(1, meetup.minParticipants - entry.joinedCount)} more`}
+                  </span>
+                  <span className="inline-flex rounded-full bg-[#F8F1E7] px-2 py-0.5 text-[10px] font-semibold text-[#141413]">
+                    {formatEstimatedCostLabel(entry.estimatedCostEur)}
                   </span>
                   {meetup.scope === "global_virtual" ? (
                     <Badge tone="purple">
@@ -445,6 +476,9 @@ export default function MyMeetupsPage() {
                       Partner Perk
                     </Badge>
                   ) : null}
+                  {entry.hasPerkBudgetBoost ? (
+                    <Badge tone="live">Discounted with Perk</Badge>
+                  ) : null}
                 </div>
                 <h2 className="mt-1 font-serif text-lg leading-snug text-[#141413]">
                   {meetup.title}
@@ -452,7 +486,7 @@ export default function MyMeetupsPage() {
                 <div className="mt-1 flex flex-wrap items-center gap-x-3 gap-y-0.5 text-[11px] text-[#6B655D]">
                   <span className="inline-flex items-center gap-1 font-medium text-[#141413]">
                     <Clock className="h-3 w-3 text-[#E46747]" aria-hidden="true" />
-                    {meetup.scheduledLabel}
+                    {formatScheduledWithDate(meetup.scheduledLabel, meetup.timeSlot)}
                   </span>
                   <span className="inline-flex items-center gap-1">
                     <MapPin className="h-3 w-3 text-[#3D5A45]" aria-hidden="true" />
@@ -853,5 +887,20 @@ export default function MyMeetupsPage() {
         onSelectMember={openMemberDmThread}
       />
     </div>
+  );
+}
+
+export default function MyMeetupsPage() {
+  return (
+    <Suspense
+      fallback={
+        <div className="flex flex-col gap-4 py-4">
+          <div className="h-10 w-32 animate-pulse rounded-full bg-[#EFE7DB]" />
+          <div className="h-44 w-full animate-pulse rounded-sm bg-white/80" />
+        </div>
+      }
+    >
+      <MyMeetupsPageInner />
+    </Suspense>
   );
 }

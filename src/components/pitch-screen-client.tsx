@@ -5,6 +5,7 @@ import {
   Building2,
   CheckCircle2,
   Cpu,
+  Download,
   QrCode as QrCodeIcon,
   ShieldCheck,
   Sparkles,
@@ -13,7 +14,7 @@ import {
   Video,
 } from "lucide-react";
 import Link from "next/link";
-import { useState, useSyncExternalStore } from "react";
+import { useRef, useSyncExternalStore } from "react";
 import { Logo } from "@/components/hackathon/logo";
 import { QrCode } from "@/components/hackathon/qr-code";
 import { Wordmark } from "@/components/hackathon/wordmark";
@@ -22,7 +23,7 @@ import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Progress } from "@/components/ui/progress";
 import { Separator } from "@/components/ui/separator";
 
-const JURY_CRITERIA_WEIGHTS = [
+const RUBRIC_CRITERIA = [
   {
     label: "Business & Member Impact",
     weight: 30,
@@ -31,12 +32,12 @@ const JURY_CRITERIA_WEIGHTS = [
   {
     label: "Innovation & Creativity",
     weight: 25,
-    note: "Proactive Alfred AI micro-groups + 22 Real Local Partner Perks",
+    note: "Proactive Alfred AI micro-groups + Real Local Partner Perks",
   },
   {
     label: "Execution & Demonstration",
     weight: 20,
-    note: "Live PostgreSQL persistence, /onboarding wizard & interactive QR",
+    note: "Live PostgreSQL persistence, /onboarding wizard & single Sign-Up QR",
   },
   {
     label: "Feasibility & Scalability",
@@ -50,24 +51,49 @@ const JURY_CRITERIA_WEIGHTS = [
   },
 ];
 
-const PITCH_HOUSES = [
-  { code: "FLAGEY-2026", label: "Flagey 10 · Brussels", city: "Brussels" },
-  { code: "LOUISE-2026", label: "Louise 14 · Brussels", city: "Brussels" },
-  { code: "WILLIAMSBURG-2026", label: "Williamsburg · NYC", city: "New York" },
-  { code: "BASTILLE-2026", label: "Bastille · Paris", city: "Paris" },
-];
-
 const emptySubscribe = () => () => {};
 
 export function PitchScreenClient() {
-  const [selectedHouse, setSelectedHouse] = useState(PITCH_HOUSES[0]);
+  const qrWrapperRef = useRef<HTMLDivElement | null>(null);
   const origin = useSyncExternalStore(
     emptySubscribe,
     () => window.location.origin,
-    () => "https://cohabs.app",
+    () => "https://cohabs-hackathon-2dp2h.ondigitalocean.app",
   );
 
-  const joinUrl = `${origin}/join/${selectedHouse.code}`;
+  const signupUrl = `${origin}/signup`;
+
+  function handleDownloadQrPng() {
+    const svg = qrWrapperRef.current?.querySelector("svg");
+    if (!svg) {
+      return;
+    }
+    const serialized = new XMLSerializer().serializeToString(svg);
+    const blob = new Blob([serialized], {
+      type: "image/svg+xml;charset=utf-8",
+    });
+    const url = URL.createObjectURL(blob);
+    const img = new Image();
+    img.onload = () => {
+      const size = 1024;
+      const canvas = document.createElement("canvas");
+      canvas.width = size;
+      canvas.height = size;
+      const ctx = canvas.getContext("2d");
+      if (ctx) {
+        ctx.fillStyle = "#FFFFFF";
+        ctx.fillRect(0, 0, size, size);
+        ctx.drawImage(img, 0, 0, size, size);
+        const pngUrl = canvas.toDataURL("image/png");
+        const link = document.createElement("a");
+        link.href = pngUrl;
+        link.download = "cohabs-meetups-signup-qr.png";
+        link.click();
+      }
+      URL.revokeObjectURL(url);
+    };
+    img.src = url;
+  }
 
   return (
     <div className="min-h-screen bg-[#F8F1E7] px-4 py-8 text-[#141413]">
@@ -94,7 +120,7 @@ export function PitchScreenClient() {
               href="/admin"
               className="cohabs-outline-pill inline-flex h-9 items-center gap-1.5 bg-white px-4 text-xs"
             >
-              CM Ops Radar
+              Community Ops Radar
             </Link>
           </div>
         </header>
@@ -131,12 +157,12 @@ export function PitchScreenClient() {
                   <div className="rounded-sm border border-[#E5DDD0] bg-[#FAF8F5] p-3">
                     <p className="flex items-center gap-1.5 text-xs font-semibold text-[#141413]">
                       <Cpu className="h-4 w-4 text-[#3D5A45]" aria-hidden="true" />
-                      3-Stage Gemini Engine
+                      3-Stage Alfred Engine
                     </p>
                     <p className="mt-1 text-xs text-[#5E5A54]">
                       Embedding similarity + exact{" "}
-                      <code>0.40/0.30/0.20/0.10</code> hybrid score +
-                      structured group pitches, excluding RSVP slot conflicts.
+                      <code>0.40/0.30/0.20/0.10</code> hybrid score + budget
+                      limits, excluding RSVP slot conflicts.
                     </p>
                   </div>
 
@@ -198,7 +224,7 @@ export function PitchScreenClient() {
               >
                 <span className="flex items-center gap-1.5">
                   <CheckCircle2 className="h-3.5 w-3.5 text-[#C85A32]" />
-                  22 Perks
+                  Perks
                 </span>
                 <ArrowRight className="h-3.5 w-3.5" />
               </Link>
@@ -218,14 +244,14 @@ export function PitchScreenClient() {
               >
                 <span className="flex items-center gap-1.5">
                   <Building2 className="h-3.5 w-3.5 text-[#141413]" />
-                  CM Radar
+                  Ops Radar
                 </span>
                 <ArrowRight className="h-3.5 w-3.5" />
               </Link>
             </div>
           </div>
 
-          {/* Live Audience QR Card */}
+          {/* Single Universal Sign-Up QR Card */}
           <Card corners="all" className="flex flex-col justify-between bg-white">
             <CardHeader className="items-center text-center">
               <Badge tone="info">
@@ -233,71 +259,66 @@ export function PitchScreenClient() {
                 Scan on Your Phone Now
               </Badge>
               <CardTitle className="mt-2 font-serif text-2xl font-normal text-[#141413]">
-                Instant House Opt-In
+                Scan to Create Your Account
               </CardTitle>
               <p className="text-xs text-[#5E5A54]">
-                Judges &amp; attendees: scan to pick your interests and test live
-                AI matching in <strong>{selectedHouse.label}</strong>.
+                Every attendee scans this single QR code to register their own
+                user and get randomly placed in{" "}
+                <strong>Cohabs Flagey 10</strong> or{" "}
+                <strong>Cohabs Jourdan 20</strong>.
               </p>
             </CardHeader>
 
             <CardContent className="flex flex-col items-center gap-4">
-              <div className="rounded-sm border border-[#E5DDD0] bg-white p-3 shadow-xs">
+              <div
+                ref={qrWrapperRef}
+                className="rounded-sm border border-[#E5DDD0] bg-white p-3 shadow-xs"
+              >
                 <QrCode
-                  value={joinUrl}
-                  size={220}
+                  value={signupUrl}
+                  size={236}
                   level="Q"
-                  title={`Join ${selectedHouse.label} Meetup QR Code`}
+                  title="Sign up for Cohabs Meetups QR Code"
                 />
               </div>
 
-              <div className="flex w-full flex-wrap justify-center gap-1.5">
-                {PITCH_HOUSES.map((house) => {
-                  const active = house.code === selectedHouse.code;
-                  return (
-                    <button
-                      key={house.code}
-                      type="button"
-                      onClick={() => setSelectedHouse(house)}
-                      className={`px-3 py-1 text-xs ${
-                        active
-                          ? "cohabs-filter-pill-active"
-                          : "cohabs-filter-pill bg-[#FAF8F5]"
-                      }`}
-                    >
-                      {house.label}
-                    </button>
-                  );
-                })}
-              </div>
-
               <div className="w-full rounded-sm border border-[#E5DDD0] bg-[#FAF8F5] px-3 py-2 text-center font-mono text-[11px] text-[#5E5A54] break-all">
-                {joinUrl}
+                {signupUrl}
               </div>
 
-              <Link
-                href={`/join/${selectedHouse.code}`}
-                className="cohabs-cta-pill inline-flex h-11 w-full items-center justify-center gap-2 px-4 text-sm"
-              >
-                Open Interactive Join Flow
-                <ArrowRight className="h-4 w-4" aria-hidden="true" />
-              </Link>
+              <div className="flex w-full flex-col gap-2">
+                <Link
+                  href="/signup"
+                  className="cohabs-cta-pill inline-flex h-11 w-full items-center justify-center gap-2 px-4 text-sm"
+                >
+                  Open Sign-Up Flow
+                  <ArrowRight className="h-4 w-4" aria-hidden="true" />
+                </Link>
+                <button
+                  type="button"
+                  onClick={handleDownloadQrPng}
+                  className="cohabs-outline-pill inline-flex h-10 w-full items-center justify-center gap-2 bg-[#FAF8F5] px-4 text-xs font-semibold"
+                >
+                  <Download className="h-3.5 w-3.5" aria-hidden="true" />
+                  Download High-Res QR (PNG)
+                </button>
+              </div>
             </CardContent>
           </Card>
         </div>
 
-        {/* Official Hackathon Jury Rubric Alignment (from hackathon://jury-criteria) */}
+        {/* Impact & Evaluation Alignment */}
         <Card className="bg-white">
           <CardHeader>
             <div className="flex flex-wrap items-center justify-between gap-2">
               <CardTitle className="font-serif text-lg font-normal text-[#141413]">
-                Hackathon Jury Rubric Alignment
+                Evaluation Alignment
               </CardTitle>
-              <Badge tone="info">70% Jury · 30% Votes</Badge>
+              <Badge tone="info">Member Experience · Business Impact</Badge>
             </div>
           </CardHeader>
           <CardContent className="grid gap-3 sm:grid-cols-2 lg:grid-cols-5">
-            {JURY_CRITERIA_WEIGHTS.map((criterion) => (
+            {RUBRIC_CRITERIA.map((criterion) => (
               <div
                 key={criterion.label}
                 className="flex flex-col justify-between rounded-sm border border-[#E5DDD0] bg-[#FAF8F5] p-3"

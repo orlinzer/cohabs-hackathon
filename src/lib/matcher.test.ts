@@ -4,8 +4,10 @@ import { describe, it } from "node:test";
 import type { CommunitySeedData } from "./community-types.ts";
 import {
   AVAILABILITY_SLOTS,
+  DEMO_ASSIGNMENT_HOUSE_IDS,
   formatInterestLabel,
   formatWantToTryLabel,
+  pickRandomDemoHouseId,
 } from "./community-types.ts";
 import {
   buildDeterministicInterestVector,
@@ -495,5 +497,15 @@ describe("v0.23.0 Budget Filter, Same-House Rule, No Self-Match & Health Accurac
       false,
     );
     assert.ok((health.avgStayMonths ?? 0) > 0);
+  });
+
+  it("picks uniformly between the two random signup assignment houses", () => {
+    assert.deepEqual(DEMO_ASSIGNMENT_HOUSE_IDS, ["flagey-10", "jourdan-20"]);
+    assert.equal(pickRandomDemoHouseId(0), "flagey-10");
+    assert.equal(pickRandomDemoHouseId(1), "jourdan-20");
+    for (let i = 0; i < 20; i += 1) {
+      const picked = pickRandomDemoHouseId();
+      assert.ok(DEMO_ASSIGNMENT_HOUSE_IDS.includes(picked));
+    }
   });
 });

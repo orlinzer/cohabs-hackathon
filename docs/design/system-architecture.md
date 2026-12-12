@@ -1,14 +1,13 @@
-# System Architecture — Cohabs Pantry
+# System Architecture — Cohabs Meetups
 
-## 1. Single-Repository Architecture (`v0.13.0`)
+## 1. Single-Repository Architecture (`v0.20.0`)
 
 ```text
 cohabs-hackathon (Unified Single Repository)
-├── src/                         # Next.js 16 App Router UI, API routes, Drizzle schema, pure matching/split logic
-├── public/                      # Static assets & product imagery
-├── data/                        # SEED_COMMUNITY.json & SEED_CATALOG.json
+├── src/                         # Next.js 16 App Router UI, API routes, Drizzle schema, pure matching & profile catalog logic
+├── data/                        # SEED_COMMUNITY.json & VIDEO_STORYBOARD.json
 ├── drizzle/                     # SQL migrations (0000–0007)
-├── app-scripts/                 # Node DB & seed scripts (migrate.mjs, build-seed-from-mock.mjs)
+├── app-scripts/                 # Node DB, seed & video scripts (migrate.mjs, build-seed-from-mock.mjs, *video*.mjs)
 ├── scripts/ + run.sh            # POSIX command runner modeled on linzer-examples-ffapp
 ├── .do/app.yaml                 # DigitalOcean App Platform spec (repo: orlinzer/cohabs-hackathon)
 ├── .github/workflows/           # ci.yml (dev/main PR verification) & deploy.yml (main -> DO App Platform)
@@ -25,10 +24,10 @@ cohabs-hackathon (Unified Single Repository)
 ## 2. Critical Engineering Invariants
 
 1. **Next.js 16 `cacheComponents: true` (`next.config.ts`):**
-   - Dynamic `GET` handlers that do not read `cookies()` (`GET /api/health`, `GET /api/version`, `GET /api/pantry`, `GET /api/community`) **must** call `await connection()` from `next/server`.
+   - Dynamic `GET` handlers that do not read `cookies()` (`GET /api/health`, `GET /api/version`, `GET /api/community`) **must** call `await connection()` from `next/server`.
    - Components reading `cookies()`, `usePathname()`, `useParams()`, or `searchParams` **must** sit inside `<Suspense>` boundaries (`AccountAuthCard`, `BottomNav`, `DashboardContent`, `AdminContent`, `JoinInvitePage`, `CommunityAuthGate`).
-2. **Next.js 16 Proxy (`cohab-hackathon-ui/src/proxy.ts`):**
-   - Route protection lives in `src/proxy.ts` (never `middleware.ts`), guarding `/feed/:path*`, `/home/:path*`, `/chat/:path*`, `/perks/:path*`, `/matches/:path*`, `/explore/:path*`, `/meetups/:path*`, `/onboarding/:path*`, `/pantry/:path*`, `/catalog/:path*`, `/batch/:path*`, `/account/:path*`, `/join/:path*`, `/dashboard/:path*`, and `/admin/:path*` optimistically while `src/lib/auth.ts` (`requireAuth()` / `requireRole("admin")`) enforces full DB session & role verification inside `<Suspense>` boundaries (`/pitch` remains intentionally open as the live auditorium QR presentation screen).
+2. **Next.js 16 Proxy (`src/proxy.ts`):**
+   - Route protection lives in `src/proxy.ts` (never `middleware.ts`), guarding `/feed/:path*`, `/home/:path*`, `/chat/:path*`, `/perks/:path*`, `/matches/:path*`, `/explore/:path*`, `/meetups/:path*`, `/onboarding/:path*`, `/account/:path*`, `/join/:path*`, `/dashboard/:path*`, and `/admin/:path*` optimistically while `src/lib/auth.ts` (`requireAuth()` / `requireRole("admin")`) enforces full DB session & role verification inside `<Suspense>` boundaries (`/pitch` remains intentionally open as the live auditorium QR presentation screen).
    - `GET /login` and `GET /signup` accept `?switch=1` so an already-authenticated user can sign into or create a different account cleanly without triggering an auto-redirect away from `/login` before authenticating.
    - Authentic 5-tab Cohabs mobile app navigation lives in `src/components/app-shell.tsx` (`Feed` `/feed`, `Home` `/home`, `Chat` `/meetups`, `Community` `/matches` + `/explore`, `You` `/account` + `/perks`), paired with official `@hackathon/ui` components (`src/components/ui/*`, `src/components/hackathon/*`), `src/lib/gemini-matcher.ts` (server-only `@google/genai` 3-stage pipeline), `NotificationCenterModal` (Web Notification demo push + Daily/Weekly Summary digest preview), and additive Postgres schemas `0005`–`0007`.
 3. **DigitalOcean Dev Database (`app-scripts/migrate.mjs` & `src/db/index.ts`):**
@@ -36,8 +35,9 @@ cohabs-hackathon (Unified Single Repository)
    - Both `src/db/index.ts` and `app-scripts/migrate.mjs` strip `sslmode` from `DATABASE_URL` when `DATABASE_CA_CERT` is present so `node-postgres` trusts the DigitalOcean CA certificate without `SELF_SIGNED_CERT_IN_CHAIN`.
 4. **Build-Time DB Independence:**
    - `getPool()` initializes lazily on first query so `next build` succeeds in CI with no `DATABASE_URL`.
-5. **Pure Testable Utilities (`src/lib/matcher.ts`, `cohabs-app-data.ts`, `cohabs-perks.ts`, `split.ts`, `remembered-accounts.ts`, `admin-user-policy.ts`, `version.ts` & `gemini-config.ts`):**
+5. **Pure Testable Utilities (`src/lib/matcher.ts`, `cohabs-app-data.ts`, `cohabs-perks.ts`, `cohabs-profile-catalog.ts`, `remembered-accounts.ts`, `admin-user-policy.ts`, `version.ts`, `gemini-config.ts`, `video-storyboard.ts`):**
    - Keep pure business-logic modules free of `server-only`, React, and DB imports so `node --test` runs them directly in Node.
+   - **Zero Payment Sharing (`v0.20.0`):** Legacy `split.ts`, `pantry-store.ts`, `/api/pantry/*`, and Dinner Kit cost splitting were removed.
 6. **App Platform `NODE_ENV` Scope (`.do/app.yaml`):**
    - `NODE_ENV=production` is scoped to `RUN_TIME` only so `npm install` includes `devDependencies` during build, and `DEMO_MODE` defaults to `"false"` for credentialed authentication.
 
@@ -49,7 +49,7 @@ cohabs-hackathon (Unified Single Repository)
 - The server resolves `currentMemberId` automatically via `house_members.user_id` (`ensureLinkedCommunityMember`) so signed-in actions always map cleanly to the authenticated user's resident profile (provisioning default interests/availability on first login so new signups see immediate matches).
 - `cohabs_remembered_accounts_v1` in `localStorage` (`src/lib/remembered-accounts.ts`) persists **only** `{ email, name, initials, lastSignedInAt }` (never passwords or session tokens) on the current device even after Sign Out, rendering one-tap email prefill + inline **Forget** / **Forget all** buttons directly on `/login`.
 - Per-device `cohabs_active_house_id` lives in `localStorage` while offline snapshot fallback uses `cohabs_community_state_v1`.
-- **Clean `/account` (`You` Tab) & Settings Navigation (`v0.19.0`):** `src/app/(community)/account/page.tsx` renders `<Suspense><ProfilePreferencesClient /></Suspense>` without trailing auth clutter below `Log out`. All profile editing (`?view=edit-profile`, `?view=edit-details`, `?view=edit-hotspots`), milestones (`?view=milestones`), payments & dinner splits (`?view=payments`), and Settings (`?view=settings`, grouping `Account settings`, `Preferences`, **`Meetups & Alfred`**, and `Legal` into clean sub-screens `?view=settings-*`) are URL-backed via `useSearchParams()` inside `<Suspense>` and draw structured language/interest/hotspot/milestone catalogs from pure `src/lib/cohabs-profile-catalog.ts`.
+- **Clean `/account` (`You` Tab) & Native Mock Sub-Views (`v0.20.0`):** `src/app/(community)/account/page.tsx` renders `<Suspense><ProfilePreferencesClient /></Suspense>` without trailing auth clutter below `Log out`. Profile editing (`?view=edit-profile`, `?view=edit-details`, `?view=edit-hotspots`), milestones (`?view=milestones`), native `Feedback` (`?view=feedback` with `Pending` / `Answered` tabs and 5 emoji rating faces), `My stay` (`?view=my-stay` with residence hero, address copy, `Move in` / `Move out`, and stay rows), read-only `Payments` (`?view=payments` matching Cohabs rent screen mockup with `PAID`/`WAITING`, `Due date`, `Amount owing`, `Payment method`, `Invoices`, and `Ask Alfred about my invoices` — zero payment sharing), and Settings (`?view=settings`, grouping `Account settings`, `Preferences`, **`Meetups & Alfred`**, and `Legal` into clean sub-screens `?view=settings-*`) are URL-backed via `useSearchParams()` inside `<Suspense>` and draw structured catalogs from pure `src/lib/cohabs-profile-catalog.ts`.
 
 ---
 

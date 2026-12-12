@@ -559,7 +559,7 @@ export function CohabsDoorButton({
   );
 }
 
-function ButlerTrayIcon() {
+export function AlfredClocheIcon() {
   return (
     <svg
       viewBox="0 0 24 24"
@@ -590,6 +590,10 @@ function ButlerTrayIcon() {
       />
     </svg>
   );
+}
+
+function ButlerTrayIcon() {
+  return <AlfredClocheIcon />;
 }
 
 export function AskAlfredBar({
@@ -729,7 +733,7 @@ export function AskAlfredBar({
               >
                 <span className="flex items-center gap-2.5">
                   <CalendarCheck className="h-4 w-4 text-[#3D5A45]" aria-hidden="true" />
-                  Open My Plans, Chat &amp; Dinner Kits
+                  Open My Plans &amp; Group Chat
                 </span>
               </Link>
 
@@ -843,6 +847,130 @@ export function CohabsProfileArc({
         {initials}
         <span className="sr-only">{name}</span>
       </div>
+    </div>
+  );
+}
+
+export function FeedbackMoodFace({ level }: { level: 1 | 2 | 3 | 4 | 5 }) {
+  const palette: Record<1 | 2 | 3 | 4 | 5, string> = {
+    1: "#F27656",
+    2: "#FACDC2",
+    3: "#FBF89A",
+    4: "#BCE5C8",
+    5: "#6CCB8A",
+  };
+  return (
+    <span
+      style={{ backgroundColor: palette[level] }}
+      className="flex h-11 w-11 items-center justify-center rounded-full shadow-2xs transition hover:scale-105 active:scale-95"
+    >
+      <svg viewBox="0 0 40 40" fill="none" className="h-9 w-9" aria-hidden="true">
+        <circle cx="14" cy="15.5" r="2" fill="#141413" />
+        <circle cx="26" cy="15.5" r="2" fill="#141413" />
+        {level === 1 ? (
+          <path
+            d="M12.5 28C14.5 23 25.5 23 27.5 28"
+            stroke="#141413"
+            strokeWidth="2.4"
+            strokeLinecap="round"
+          />
+        ) : level === 2 ? (
+          <path
+            d="M15 27.5C17 24.5 21 24 23.5 25.2"
+            stroke="#141413"
+            strokeWidth="2.4"
+            strokeLinecap="round"
+          />
+        ) : level === 3 ? (
+          <path
+            d="M14 25.5H26"
+            stroke="#141413"
+            strokeWidth="2.4"
+            strokeLinecap="round"
+          />
+        ) : level === 4 ? (
+          <path
+            d="M16.5 26.5C19.5 27 22 25.5 23.5 23"
+            stroke="#141413"
+            strokeWidth="2.4"
+            strokeLinecap="round"
+          />
+        ) : (
+          <path
+            d="M12.5 22.5C14.5 28 25.5 28 27.5 22.5"
+            stroke="#141413"
+            strokeWidth="2.4"
+            strokeLinecap="round"
+          />
+        )}
+      </svg>
+    </span>
+  );
+}
+
+export function CohabsStayDiningHero() {
+  return (
+    <div className="overflow-hidden border border-[#E5DDD0] bg-[#B47E49] shadow-2xs">
+      <svg
+        viewBox="0 0 400 220"
+        className="block h-52 w-full object-cover"
+        role="img"
+        aria-label="Cohabs residence shared wooden dining hall"
+      >
+        <defs>
+          <linearGradient id="stayWoodWall" x1="0" y1="0" x2="0" y2="1">
+            <stop offset="0%" stopColor="#946234" />
+            <stop offset="100%" stopColor="#BA8551" />
+          </linearGradient>
+          <linearGradient id="stayFloor" x1="0" y1="0" x2="0" y2="1">
+            <stop offset="0%" stopColor="#C48F59" />
+            <stop offset="100%" stopColor="#9E6A3B" />
+          </linearGradient>
+          <radialGradient id="stayLampGlow" cx="50%" cy="50%" r="50%">
+            <stop offset="0%" stopColor="#FFF6D6" stopOpacity="0.95" />
+            <stop offset="100%" stopColor="#E6B26B" stopOpacity="0" />
+          </radialGradient>
+        </defs>
+        {/* Warm wooden paneling & ceiling */}
+        <rect width="400" height="150" fill="url(#stayWoodWall)" />
+        <rect y="148" width="400" height="72" fill="url(#stayFloor)" />
+        {/* Wood mouldings */}
+        <rect x="0" y="0" width="68" height="150" fill="#7D4F28" opacity="0.65" />
+        <rect x="332" y="0" width="68" height="150" fill="#7D4F28" opacity="0.65" />
+        <rect x="14" y="18" width="40" height="106" rx="2" fill="none" stroke="#603B1B" strokeWidth="2" />
+        <rect x="346" y="18" width="40" height="106" rx="2" fill="none" stroke="#603B1B" strokeWidth="2" />
+        {/* Bright shared courtyard windows */}
+        <rect x="150" y="14" width="100" height="92" fill="#F2EDE1" />
+        <rect x="197" y="14" width="6" height="92" fill="#5D422A" />
+        <rect x="150" y="54" width="100" height="4" fill="#5D422A" />
+        {/* Indoor palms / house greenery */}
+        <g fill="#4E6F44">
+          <ellipse cx="145" cy="96" rx="24" ry="12" transform="rotate(-18 145 96)" />
+          <ellipse cx="164" cy="90" rx="20" ry="9" transform="rotate(14 164 90)" />
+          <ellipse cx="242" cy="92" rx="22" ry="10" transform="rotate(-14 242 92)" />
+          <ellipse cx="260" cy="96" rx="24" ry="11" transform="rotate(20 260 96)" />
+        </g>
+        {/* Kitchenette counter under window */}
+        <rect x="152" y="106" width="96" height="44" fill="#D5BC9B" />
+        <rect x="180" y="108" width="40" height="40" fill="#B5916D" />
+        {/* Pendant amber lamps */}
+        <circle cx="96" cy="24" r="34" fill="url(#stayLampGlow)" />
+        <circle cx="304" cy="24" r="34" fill="url(#stayLampGlow)" />
+        <line x1="96" y1="0" x2="96" y2="18" stroke="#2D241C" strokeWidth="2" />
+        <path d="M84 18H108L114 30H78L84 18Z" fill="#DFAA68" />
+        <line x1="304" y1="0" x2="304" y2="18" stroke="#2D241C" strokeWidth="2" />
+        <path d="M292 18H316L322 30H286L292 18Z" fill="#DFAA68" />
+        {/* Olive banquettes */}
+        <rect x="18" y="114" width="112" height="40" rx="4" fill="#465239" />
+        <rect x="270" y="114" width="112" height="40" rx="4" fill="#465239" />
+        {/* Wooden communal dining tables */}
+        <polygon points="0,152 108,144 132,220 0,220" fill="#E3C193" stroke="#9B6E42" strokeWidth="2" />
+        <polygon points="400,152 292,144 268,220 400,220" fill="#E3C193" stroke="#9B6E42" strokeWidth="2" />
+        <polygon points="150,154 250,154 268,184 132,184" fill="#DFBA8B" stroke="#9B6E42" strokeWidth="1.5" />
+        {/* Dining chairs */}
+        <rect x="92" y="160" width="24" height="32" rx="4" fill="#6F412A" />
+        <rect x="284" y="160" width="24" height="32" rx="4" fill="#6F412A" />
+      </svg>
     </div>
   );
 }

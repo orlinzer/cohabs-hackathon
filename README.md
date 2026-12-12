@@ -1,6 +1,6 @@
 # Cohabs Meetups (`cohabs-hackathon`)
 
-Mobile-first Cohabs coliving community activity matching platform (**Cohabs Meetups** + resident app experience + Alfred assistant + owner-protected Admin Console + HelloFresh shared dinner kits + 22 Cohabs Perks) deployed from a single repository.
+Mobile-first Cohabs coliving community activity matching platform (**Cohabs Meetups** + resident app experience + Alfred assistant + owner-protected Admin Console + 22 Cohabs Perks) deployed from a single repository. Payment sharing and cost splitting are explicitly out of scope.
 
 **Live Cloud App:** [https://cohabs-hackathon-2dp2h.ondigitalocean.app](https://cohabs-hackathon-2dp2h.ondigitalocean.app)
 
@@ -47,7 +47,7 @@ Run `./run.sh help` to list all commands:
 
 ## Key Features Implemented
 
-- **Cohabs Meetups & Native 5-Tab App (`/feed`, `/home`, `/meetups`, `/matches`, `/explore`, `/perks`, `/account`):** Editorial Cohabs aesthetic (`#F8F1E7`, `#141413`, `#BDD1FF`, `#C2E5CE`), guided 4-step `/onboarding`, Alfred proactive & Gemini hybrid matching, Web Notification & Digest center, HelloFresh food dinner box splits, 22 partner perks, and live `/pitch` QR screen.
+- **Cohabs Meetups & Native 5-Tab App (`/feed`, `/home`, `/meetups`, `/matches`, `/explore`, `/perks`, `/account`):** Editorial Cohabs aesthetic (`#F8F1E7`, `#141413`, `#BDD1FF`, `#C2E5CE`), guided 4-step `/onboarding`, Alfred proactive & Gemini hybrid matching, Web Notification & Digest center, native `Feedback` / `My stay` / `Payments` mockups, 22 partner perks, and live `/pitch` QR screen.
 - **Owner-Only Admin Console (`/admin`):** Server-side RBAC (`requireRole("admin")`) with Ops Health & Retention Radar, isolated resident auto-matching, house management, and user management (`Grant/Revoke admin`, house assignment, and safe non-owner user removal).
 - **Unified CI/CD & Version Check (`.github/workflows/{ci,deploy}.yml` & `GET /api/version`):** Every `dev`/`main` PR validates shell scripts, Docker Compose, Postgres 17 migrations + integration tests, TypeScript, ESLint, unit tests, and `next build`; merging `dev -> main` deploys automatically to DigitalOcean App Platform (`GET /api/version` exposes the deployed semantic version, `tag`, `commitSha`, and non-secret `ai` readiness).
 - **Enabling Live Gemini API (Local & DigitalOcean):** Copy `.env.example` to `.env` and set `GEMINI_API_KEY` locally; for DigitalOcean App Platform production deploys, add a repository secret named `GEMINI_API_KEY` under **GitHub Settings → Secrets and variables → Actions** (passed via `.github/workflows/deploy.yml` into `.do/app.yaml`). Confirm `"ai": { "configured": true }` via `GET /api/version`.

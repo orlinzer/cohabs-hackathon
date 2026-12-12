@@ -23,7 +23,7 @@ import type {
   CommunityHouse,
   CommunityMember,
   CommunitySnapshot,
-  DinnerKitMode,
+  DietaryTag,
   GeminiMatchEngineMode,
   GeminiMatchProposal,
   GroupSizePref,
@@ -42,12 +42,10 @@ import {
   checkMemberSuggestionBudget,
   computeBuddyMatches,
   computeCommunityHealth,
-  createDinnerKitFromPreset,
   generateProactiveMeetups,
   generateVideoCallLink,
   scoreMemberToMeetup,
 } from "@/lib/matcher";
-import type { DietaryTag } from "@/lib/pantry-types";
 import { rememberAccountOnDevice } from "@/lib/remembered-accounts";
 
 const ACTIVE_HOUSE_STORAGE_KEY = "cohabs_active_house_id";
@@ -140,14 +138,6 @@ interface CommunityContextValue {
     action: "join" | "pass" | "leave" | "lock_in" | "tentative",
   ) => Promise<void>;
   finalizePlan: (meetupId: string, finalizedPlan: string) => Promise<void>;
-  updateDinnerKit: (
-    meetupId: string,
-    payload:
-      | { action: "enable"; presetKey: string }
-      | { action: "set_mode"; mode: DinnerKitMode }
-      | { action: "claim_item"; itemId: string }
-      | { action: "disable" },
-  ) => Promise<void>;
   createMeetup: (input: {
     title: string;
     activityTag: string;
@@ -165,7 +155,6 @@ interface CommunityContextValue {
     videoLink?: string;
     partnerPerkId?: string;
     aiWhyMatched?: string;
-    estimatedCost?: string;
   }) => Promise<MeetupRecord | null>;
   postMessage: (meetupId: string, body: string) => Promise<void>;
   runMatchmaker: (options?: {
@@ -189,36 +178,18 @@ interface CommunityContextValue {
 const CommunityContext = createContext<CommunityContextValue | null>(null);
 
 function createDefaultPartners(): PartnerRecord[] {
-  return [
-    {
-      id: "hellofresh-featured",
-      name: "HelloFresh",
-      category: "Food & Drinks",
-      city: "Global",
-      offerHeadline: "Cohabs House Dinner Kits — up to 35% off group boxes",
-      description:
-        "Official Cohabs coliving sponsor powering shared Ramen, Tacos, and Risotto house dinner kits.",
-      offerTerms: [
-        "Delivered straight to your Cohabs kitchen",
-        "Supports Bring Items or Split Box €9.50/member",
-      ],
-      promoCode: "COHABS-FRESH35",
-      websiteUrl: "https://www.hellofresh.com",
-      isFeaturedSponsor: true,
-    },
-    ...COHABS_PERKS_CATALOG.map((p) => ({
-      id: p.id,
-      name: p.name,
-      category: p.category,
-      city: p.city,
-      offerHeadline: p.offerHeadline,
-      description: p.description,
-      offerTerms: p.offerTerms,
-      promoCode: p.promoCode ?? null,
-      websiteUrl: p.websiteUrl,
-      isFeaturedSponsor: false,
-    })),
-  ];
+  return COHABS_PERKS_CATALOG.map((p) => ({
+    id: p.id,
+    name: p.name,
+    category: p.category,
+    city: p.city,
+    offerHeadline: p.offerHeadline,
+    description: p.description,
+    offerTerms: p.offerTerms,
+    promoCode: p.promoCode ?? null,
+    websiteUrl: p.websiteUrl,
+    isFeaturedSponsor: false,
+  }));
 }
 
 function createSeedState(): LocalCommunityState {
@@ -851,103 +822,6 @@ export function CommunityProvider({
     [fetchLatestSnapshot, house.id, router, showToast],
   );
 
-  const updateDinnerKit = useCallback(
-    async (
-      meetupId: string,
-      payload:
-        | { action: "enable"; presetKey: string }
-        | { action: "set_mode"; mode: DinnerKitMode }
-        | { action: "claim_item"; itemId: string }
-        | { action: "disable" },
-    ) => {
-      const firstName =
-        activeMember.name.trim().split(/\s+/)[0] || activeMember.name;
-      setMeetups((prev) =>
-        prev.map((s) => {
-          if (s.id !== meetupId) return s;
-          if (payload.action === "enable") {
-            return {
-              ...s,
-              dinnerKit: createDinnerKitFromPreset(
-                payload.presetKey,
-                activeMember.id,
-                activeMember.name,
-              ),
-            };
-          }
-          if (payload.action === "disable") {
-            return { ...s, dinnerKit: null };
-          }
-          if (!s.dinnerKit) return s;
-          if (payload.action === "set_mode") {
-            return {
-              ...s,
-              dinnerKit: { ...s.dinnerKit, mode: payload.mode },
-            };
-          }
-          if (payload.action === "claim_item") {
-            return {
-              ...s,
-              dinnerKit: {
-                ...s.dinnerKit,
-                items: s.dinnerKit.items.map((item) => {
-                  if (item.id !== payload.itemId) return item;
-                  const mine = item.claimedByMemberId === activeMember.id;
-                  return {
-                    ...item,
-                    claimedByMemberId: mine ? null : activeMember.id,
-                    claimedByName: mine ? null : firstName,
-                  };
-                }),
-              },
-            };
-          }
-          return s;
-        }),
-      );
-
-      if (payload.action === "enable") {
-        showToast("Added Cohabs Dinner Kit!");
-      } else if (payload.action === "claim_item") {
-        showToast("Updated ingredient claim");
-      } else if (payload.action === "set_mode") {
-        showToast(
-          payload.mode === "cohabs_box"
-            ? "Switched to Shared Cohabs Box"
-            : "Switched to Split Ingredients",
-        );
-      }
-
-      try {
-        const res = await fetch(
-          `/api/community/meetups/${encodeURIComponent(meetupId)}/dinner-kit`,
-          {
-            method: "POST",
-            headers: { "Content-Type": "application/json" },
-            body: JSON.stringify(payload),
-          },
-        );
-        if (res.status === 401) {
-          router.replace("/login");
-          return;
-        }
-        if (res.ok) {
-          await fetchLatestSnapshot(house.id);
-        }
-      } catch {
-        setStorageMode("local");
-      }
-    },
-    [
-      activeMember.id,
-      activeMember.name,
-      fetchLatestSnapshot,
-      house.id,
-      router,
-      showToast,
-    ],
-  );
-
   const createMeetupAction = useCallback(
     async (input: {
       title: string;
@@ -966,7 +840,6 @@ export function CommunityProvider({
       videoLink?: string;
       partnerPerkId?: string;
       aiWhyMatched?: string;
-      estimatedCost?: string;
     }) => {
       try {
         const res = await fetch("/api/community/meetups", {
@@ -1009,7 +882,6 @@ export function CommunityProvider({
           origin: input.origin ?? "member_meetup",
           createdByMemberId: activeMember.id,
           finalizedPlan: "",
-          dinnerKit: null,
           scope,
           videoLink:
             input.videoLink ??
@@ -1018,7 +890,6 @@ export function CommunityProvider({
               : null),
           partnerPerkId: input.partnerPerkId ?? null,
           aiWhyMatched: input.aiWhyMatched ?? "",
-          estimatedCost: input.estimatedCost ?? "Free",
           createdAt: new Date().toISOString(),
         };
         const nextMeetups = [localMeetup, ...meetups];
@@ -1394,7 +1265,6 @@ export function CommunityProvider({
       updateProfile,
       respondMeetup,
       finalizePlan,
-      updateDinnerKit,
       createMeetup: createMeetupAction,
       postMessage,
       runMatchmaker,
@@ -1437,7 +1307,6 @@ export function CommunityProvider({
       updateProfile,
       respondMeetup,
       finalizePlan,
-      updateDinnerKit,
       createMeetupAction,
       postMessage,
       runMatchmaker,

@@ -1,39 +1,19 @@
-# PRD: Cohabs Pantry — Shared House Staples & Weekly Batch Replenishment
+# PRD: Cohabs Meetups — Proactive Coliving Community Matching
 
 ## 1. Problem Statement
-In a 15–25 person Cohabs house, shared essentials (olive oil, coffee, oat milk, dish soap, toilet paper, spices) constantly run out. Tracking them in WhatsApp is noisy, one person ends up fronting the bill, and splitting costs fairly across people with different diets or travel schedules creates friction.
+In a 15–59 person Cohabs house, residents want deeper friendships with neighbors across their house and city, yet 5 out of 7 members never initiate plans because organizing from scratch feels awkward or time-consuming. Static event lists and noisy group chats lead to no-shows and isolation.
 
-## 2. Target Demo Experience (The "Winning" Flow)
-Judges scan a QR code on the pitch slide, open the app on their phone, and experience:
-1. **Instant House View:** See the Ixelles house ("Maison Louise — 14 Members") and the countdown to this week's Sunday 18:00 batch order.
-2. **One-Tap Low-Stock Flagging:** Mark a staple as "Running Low" or add an item from the Brussels supermarket catalog (Delhaize / Colruyt items in EUR).
-3. **Fair Opt-In / Away Toggle:** Toggle "I'm away this week" (excludes user from perishables) or opt in/out of optional shared items (e.g., specialty coffee, oat milk).
-4. **Live Batch Cart & Cost Split:** View the consolidated weekly batch order, estimated bulk savings vs. individual delivery fees, and the exact per-member EUR breakdown.
-5. **Submit Batch Order:** Trigger a simulated "Confirm Weekly Batch Order" action that generates a structured order manifest (grouped by aisle/category) and a copyable payment/Tricount split summary.
+## 2. Target Experience
+1. **4-Step Onboarding & Profile Signals (`/onboarding`):** New residents share interests, "want to try" goals, weekly availability slots/time windows, preferred group size, and social scope (`My House`, `All City`, or `Global Virtual`), and receive immediate small-group suggestions from **Alfred**.
+2. **Native 5-Tab Cohabs Shell:**
+   - **Feed (`/feed`):** Editorial announcements, Ask Alfred search bar, quick-unlock Door CTA, and personalized Perk Meetup picks.
+   - **Home (`/home`):** Real house occupancy, demographic metrics, member list, open tickets, upcoming birthdays, and house operations.
+   - **Community (`/matches` & `/explore`):** Alfred Availability Check-In planner, transparent `40% / 30% / 20% / 10%` fit breakdowns, city clubs, events, residents directory, and 6-city houses.
+   - **Chat (`/meetups`):** Quorum confirmation, anti-no-show **"Confirm Showing Up"** lock-in, finalized plan banner, live housemate chat, `.ics` calendar export, and WhatsApp share.
+   - **You (`/account` & `/perks`):** Clean profile hub with 24 Milestones badges (`?view=milestones`), 22 Partner Perks (`/perks`), incident `Feedback` (`?view=feedback`), `My stay` (`?view=my-stay`), native `Payments` mockup (`?view=payments`), and structured `Settings -> Meetups & Alfred` guardrails (`?view=settings*`).
+3. **Owner Community Ops Console (`/admin`):** Multi-city House Engagement Radar, lease stay-length lift metrics, isolated-resident 1-click Auto-Match, Meetup moderation, user role/house management, and invite-link generation.
 
-## 3. Core Screens (Mobile-First Bottom Navigation)
-1. **House Pantry (`/pantry` — Default Home)**
-   - Header: House name, active member count, "Next Batch Order: Sun 18:00" badge, and a subtle "Demo Persona" switcher.
-   - Quick toggle: **"Home this week / Away"** for the current user.
-   - Categorized list of house staples (`Kitchen Basics`, `Coffee & Drinks`, `Cleaning & Home`, `Fresh Shared`).
-   - Each item card shows: Name, stock status (`In Stock`, `Running Low`, `Out`), EUR price, split type (`All Home Members` vs. `Opt-In Only`), and a 1-tap **"Add to Batch"** or **"Flag Low"** button.
-2. **Catalog & Add (`/catalog`)**
-   - Searchable list of pre-seeded Brussels supermarket products (`docs/SEED_CATALOG.json`) with category filters, dietary tags (`Vegan`, `Vegetarian`, `Pescetarian`), and EUR prices.
-   - "Add to This Week's Batch" with choice of: `Shared (Everyone Home)` or `Opt-In Group`.
-3. **Batch Cart & Split (`/batch`)**
-   - Consolidated list of all items queued for this week's order with quantity controls.
-   - **Savings Banner:** Shows estimated delivery fee saved (e.g., `€5.95 split 12 ways = €0.50/person`) + bulk discount estimate.
-   - **Your Share Card:** Highlights the logged-in user's exact total in EUR, itemized.
-   - **House Split Breakdown:** Expandable table showing what each housemate owes.
-   - **Primary CTA:** `Confirm & Export Batch Order` → opens a clean Order Manifest modal with:
-     - Items grouped by supermarket aisle.
-     - Copyable WhatsApp/Tricount summary text.
-     - Simulated "Order Sent to Cohabs Supplier" confirmation state.
-4. **Account & Preferences (`/account`)**
-   - Preserves existing account management.
-   - Adds dietary tags (`Vegetarian`, `Pescetarian`, `Vegan`, `None`), default opt-ins, and "Reset Demo Data" button.
-
-## 4. Non-Goals (Explicitly Out of Scope for 24h)
-- Real payment processing (Stripe/Payconiq live checkout).
-- Live supermarket web scraping or real delivery API integration.
-- Multi-house admin dashboards or complex role-based permissions.
+## 3. Non-Goals (Explicitly Out of Scope)
+- **Payment sharing, cost splitting, grocery batch carts, or peer-to-peer payment settlement** (removed completely in `v0.20.0`).
+- Live external payment processing or invoice collection (`Payments` is a native Cohabs rent-status screen mockup only).
+- Real out-of-band mobile push infrastructure (demonstrated live via Web Notification API + `NotificationCenterModal`).

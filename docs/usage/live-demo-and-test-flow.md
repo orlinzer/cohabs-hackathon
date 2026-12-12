@@ -95,24 +95,23 @@ This playbook provides a repeatable **6-minute Hackathon live stage script** AND
 - **Presenter Script:** *"Rather than replacing Cohabs Clubs and Perks, Meetups turns them into action — connecting real club members and partner discounts into small bookable outings."*
 - **Actions:**
   1. Open `/explore`: browse **Clubs** (`clubs.csv` + `club_members.csv` real counts, 1-tap Join Club), **Events**, **People** (1-tap Buddy Meetup), and **Houses** (view all 24 houses across 6 cities).
-  2. Open `/perks` (via `Feed` perk card or `You -> Perks`): filter categories (e.g. `Sport`, `Food & Drinks`), tap **Tero Padel** or **HelloFresh**, inspect **Offer terms**, tap to copy promo code, and optionally launch a Perk-Powered Meetup in one tap.
+  2. Open `/perks` (via `Feed` perk card or `You -> Perks`): filter categories (e.g. `Sport`, `Food & Drinks`), tap **Tero Padel** or **Bar & Beurre**, inspect **Offer terms**, tap to copy promo code, and optionally launch a Perk-Powered Meetup in one tap.
 - **Expected QA Result:**
   - All 22 partner perks display complete copy and promo actions.
 
 ---
 
-### Stage 6 — Anti-No-Show Lock-In, Group Chat & Food-Only HelloFresh Kits (`60s`)
+### Stage 6 — Anti-No-Show Lock-In, Group Finalized Plan & Live Chat (`60s`)
 - **Route:** `/meetups` (Bottom tab: **Chat**; `/chat` also redirects here cleanly)
-- **Presenter Script:** *"To kill group-chat flakes, confirmed meetups have one-tap attendance Lock-In, finalized plan pinning, and — for cooking meetups only — an interactive Cohabs HelloFresh Dinner Box Split."*
+- **Presenter Script:** *"To kill group-chat flakes, confirmed meetups have one-tap attendance Lock-In, finalized plan pinning, live icebreaker chat, calendar export, and WhatsApp sharing."*
 - **Actions:**
   1. Open **Chat** (`/meetups`).
   2. Tap **Confirm Showing Up** (verifies status flips to **Locked In ✓** and raises the Show-Up Confidence meter).
   3. Post an icebreaker message in chat; on a second phone/browser (optional), observe it sync within `<= 12s`.
   4. Pin a **Group Finalized Plan** (time & spot).
   5. Test `.ics` calendar download / WhatsApp share button.
-  6. Open a **food/cooking meetup** (e.g. `Flagey 10 Friday Ramen & Dinner Kit`): toggle between **Bring Items** (1-tap claim ingredient) and **Cohabs HelloFresh Box** (verify cent-exact per-person EUR breakdown + joined resident dietary alerts). Verify non-food meetups (runs/padel/virtual) do **not** show HelloFresh Dinner Kits.
 - **Expected QA Result:**
-  - No client crash or revert during chat, lock-in, or Dinner Kit toggling.
+  - No client crash or revert during chat, plan finalization, or attendance lock-in (and zero payment-sharing UI).
 
 ---
 
@@ -120,9 +119,8 @@ This playbook provides a repeatable **6-minute Hackathon live stage script** AND
 - **Routes:** `/account` (Bottom tab: **You**) + **Bell Modal**
 - **Presenter Script:** *"Residents never get spammed — Quiet Hours, Weekly Notification Caps, and Daily/Weekly Digests live under Account and are testable live via the Bell icon."*
 - **Actions:**
-  1. Open **You** (`/account`): note the clean decluttered layout (no Hero Points, Badges, Join by Code, or Flexible Availability Manager).
-  2. Expand **Payments & Dinner Box Splits** to inspect live food split totals.
-  3. Scroll to **Settings & Matching Preferences**: change **Weekly Notification Cap**, toggle **Delivery Mode** (`Daily / Weekly Summary`, `Instant Push`, `In-App Only`), adjust **Quiet Hours**, or toggle **Pause / Snooze Alfred Meetups**.
+  1. Open **You** (`/account`): note the clean native layout (`Edit profile`, `Badges`, `Perks`, `Feedback`, `My stay`, `Payments`, `Settings`, `Log out`), and tap `Feedback`, `My stay`, and `Payments` to preview the native Cohabs mockups (with zero payment sharing).
+  2. Open **Settings → Meetups & Alfred**: change **Weekly Notification Cap**, toggle **Delivery Mode** (`Daily / Weekly Summary`, `Instant Push`, `In-App Only`), adjust **Quiet Hours**, or toggle **Pause / Snooze Alfred Meetups**.
   4. Tap the **Bell** icon in the top Ask Alfred bar (or **Preview Summary / Test Push** in Settings) to open **Alfred Notifications & Digest**:
      - Under **Live Push Demo**: click **Allow Browser Push** (optional) and **Send Test Alfred Push** to see a live browser/in-app push notification (and notice Quiet Hours / Weekly Cap / In-App Only / Pause guardrails block or allow it live!).
      - Switch to the **Daily / Weekly Summary** tab and click **Copy Digest** or **Send to WhatsApp**.
@@ -174,7 +172,7 @@ This playbook provides a repeatable **6-minute Hackathon live stage script** AND
 | Jury Criterion | Weight | Where Shown Live in This Flow |
 | --- | :---: | --- |
 | **Business & Member Impact** | `30%` | Stage 1 (`/pitch` 5/7 problem), Stage 5 (`/perks` 22 partner redemptions), Stage 9 (`/admin` `leases.csv` stay-length lift, renewal risk & CM hours saved) |
-| **Innovation & Creativity** | `25%` | Stage 2 & Stage 4 (zero-organizer Gemini 3-stage matching, transparent `40/30/20/10` fit + Alfred Planner), Stage 6 (food-only HelloFresh Dinner Box splits), Stage 7 (Quiet Hours / Budget push guardrails) |
+| **Innovation & Creativity** | `25%` | Stage 2 & Stage 4 (zero-organizer Gemini 3-stage matching, transparent `40/30/20/10` fit + Alfred Planner), Stage 7 (Quiet Hours / Budget push guardrails) |
 | **Execution & Demonstration** | `20%` | Stage 3 (`Feed` & `Home` native 5-tab Cohabs aesthetic + real `rooms.csv` / `tickets.csv` / `members.csv` data), Stage 6 (live lock-in & 2-phone chat sync), Stage 7 (live Bell push test) |
 | **Feasibility & Scalability** | `15%` | Stage 0 (`/api/version` + `/api/health` on DigitalOcean + Postgres 17), Stage 5 (24 houses / 6 cities / 532 residents + clubs), Stage 8–9 (real auth + Owner RBAC) |
 | **Pitch & Storytelling** | `10%` | Stage 1 (`/pitch` QR auditorium hook) -> Stage 2 (`20s` onboarding) -> Stage 9 (`/admin` retention ROI) |

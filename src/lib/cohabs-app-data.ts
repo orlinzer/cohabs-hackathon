@@ -245,12 +245,12 @@ export const COHABS_PERKS: CohabsPerk[] = [
     shortMark: "C&R",
   },
   {
-    id: "perk-hellofresh",
-    name: "Cohabs Dinner Kit",
-    offer: "€3.50/person shared dinner box bundle inside Meetups",
-    bgHex: "#C2E5CE",
-    textHex: "#141413",
-    shortMark: "KIT",
+    id: "perk-paname",
+    name: "Paname Kebab",
+    offer: "Free fries when you buy a Berliner kebab in Ixelles",
+    bgHex: "#141413",
+    textHex: "#FFFFFF",
+    shortMark: "PK",
   },
   {
     id: "perk-art",

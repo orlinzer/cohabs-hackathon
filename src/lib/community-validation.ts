@@ -1,6 +1,12 @@
 import { z } from "zod";
 import { AVAILABILITY_SLOTS } from "./community-types";
-import { dietaryTagSchema } from "./pantry-validation";
+
+export const dietaryTagSchema = z.enum([
+  "vegan",
+  "vegetarian",
+  "pescetarian",
+  "none",
+]);
 
 const availabilityEnumValues = AVAILABILITY_SLOTS.map((s) => s.id) as [
   (typeof AVAILABILITY_SLOTS)[number]["id"],
@@ -84,24 +90,6 @@ export const finalizePlanSchema = z.object({
   finalizedPlan: z.string().trim().min(3).max(240),
 });
 
-export const dinnerKitActionSchema = z.discriminatedUnion("action", [
-  z.object({
-    action: z.literal("enable"),
-    presetKey: z.string().trim().min(1).max(40).default("ramen"),
-  }),
-  z.object({
-    action: z.literal("set_mode"),
-    mode: z.enum(["bring_items", "cohabs_box"]),
-  }),
-  z.object({
-    action: z.literal("claim_item"),
-    itemId: z.string().trim().min(1).max(40),
-  }),
-  z.object({
-    action: z.literal("disable"),
-  }),
-]);
-
 export const createMeetupSchema = z.object({
   title: z.string().trim().min(3).max(90),
   activityTag: z.string().trim().min(2).max(40),
@@ -121,7 +109,6 @@ export const createMeetupSchema = z.object({
   videoLink: z.string().trim().max(240).optional(),
   partnerPerkId: z.string().trim().max(80).optional(),
   aiWhyMatched: z.string().trim().max(400).optional(),
-  estimatedCost: z.string().trim().max(40).optional(),
 });
 
 export const createMessageSchema = z.object({

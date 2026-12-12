@@ -1,14 +1,16 @@
 import assert from "node:assert/strict";
 import test from "node:test";
 import {
+  COHABS_FEEDBACK_ITEMS,
   COHABS_INTEREST_CATEGORIES,
   COHABS_LANGUAGES,
   COHABS_MILESTONE_GROUPS,
   DEFAULT_HOTSPOTS,
+  getHouseStayMockDetails,
   TOTAL_MILESTONE_BADGES,
 } from "./cohabs-profile-catalog.ts";
 
-test("cohabs-profile-catalog exports complete languages, interest groups, hotspots, and 24 milestones", () => {
+test("cohabs-profile-catalog exports complete languages, interest groups, hotspots, 24 milestones, feedback & stay mockups", () => {
   assert.ok(COHABS_LANGUAGES.length >= 20);
   assert.ok(COHABS_LANGUAGES.some((l) => l.id === "English" && l.popular));
 
@@ -26,4 +28,24 @@ test("cohabs-profile-catalog exports complete languages, interest groups, hotspo
   assert.equal(DEFAULT_HOTSPOTS.length, 4);
   assert.equal(COHABS_MILESTONE_GROUPS.length, 6);
   assert.equal(TOTAL_MILESTONE_BADGES, 24);
+
+  const pendingFeedback = COHABS_FEEDBACK_ITEMS.filter(
+    (item) => item.defaultStatus === "pending",
+  );
+  assert.equal(pendingFeedback.length, 2);
+
+  const stay = getHouseStayMockDetails(
+    {
+      id: "chatelain-50",
+      name: "Cohabs Chatelain 50",
+      neighborhood: "Ixelles",
+      city: "Brussels",
+      avgRentEur: 1644,
+    },
+    { room: "Room 4" },
+  );
+  assert.equal(stay.houseShort, "Chatelain 50");
+  assert.equal(stay.roomLabel, "Room # 4");
+  assert.equal(stay.amountOwingEur, 1644);
+  assert.equal(stay.paymentMethod, "Bank transfer");
 });

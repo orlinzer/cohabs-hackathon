@@ -1,4 +1,4 @@
-# Usage & Getting Started — Cohabs Pantry
+# Usage & Getting Started — Cohabs Meetups
 
 > **Live Demo, Video & QA Guides:**
 > - [Live User Demo & End-to-End Test Playbook](./live-demo-and-test-flow.md) — 6-minute stage walkthrough, full QA checklist, and jury rubric mapping
@@ -14,7 +14,7 @@ cd cohabs-hackathon
 ./run.sh start
 ```
 
-Open [http://localhost:3000](http://localhost:3000) (redirects to `/pantry`).
+Open [http://localhost:3000](http://localhost:3000) (redirects to `/feed` once signed in).
 
 To stop cleanly:
 
@@ -31,10 +31,9 @@ The Admin Console (`/admin`) is strictly protected by server-side RBAC (`require
 1. Sign up on `/signup` with `orlinzer@gmail.com` (set via `INITIAL_ADMIN_EMAIL`, automatically granted `admin` role and protected from demotion).
 2. All other signups automatically receive the `member` role.
 3. As an admin, visit `/admin` to:
-   - Grant or revoke `admin` access for other users and link users to housemate profiles.
+   - Grant or revoke `admin` access for other users and assign/link users to housemate profiles.
    - Create additional Cohabs houses and copy `/join/<inviteCode>` links.
-   - Review scraped/custom products, edit EUR prices, delete non-seed products, and inspect `scrape_runs` logs.
-   - Audit confirmed `batch_orders` and reset demo data.
+   - Monitor Multi-City House Health Radar, isolated-resident Auto-Match triggers, Meetup moderation, and Seed Reset controls.
 
 ---
 

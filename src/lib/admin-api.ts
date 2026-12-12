@@ -3,7 +3,10 @@ import "server-only";
 import { NextResponse } from "next/server";
 import type { PublicUser } from "@/db/schema";
 import { getCurrentUser } from "./auth";
-import { isDemoMode } from "./pantry-store";
+
+function isDemoMode(): boolean {
+  return process.env.DEMO_MODE === "true";
+}
 
 export async function requireAdminApi(): Promise<
   { ok: true; user: PublicUser } | { ok: false; response: NextResponse }
@@ -24,19 +27,6 @@ export async function requireAdminApi(): Promise<
   }
 
   return { ok: true, user };
-}
-
-export async function requirePantryWriteAccess(): Promise<NextResponse | null> {
-  if (isDemoMode()) {
-    return null;
-  }
-
-  const user = await getCurrentUser();
-  if (!user) {
-    return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
-  }
-
-  return null;
 }
 
 export async function requireCommunityAccess(): Promise<

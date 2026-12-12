@@ -22,7 +22,7 @@ const newsreader = Newsreader({
 export const metadata: Metadata = {
   title: "Cohabs — Member App & Meetup",
   description:
-    "Cohabs member app with proactive micro-group Meetup matching, Gemini 3-stage hybrid recommendations, 22 partner perks, house calendar, clubs, and shared dinner kits across 6 cities.",
+    "Cohabs member app with proactive micro-group Meetup matching, 3-stage hybrid recommendations, 22 partner perks, house calendar, and clubs across 6 cities.",
 };
 
 export default function RootLayout({ children }: LayoutProps<"/">) {

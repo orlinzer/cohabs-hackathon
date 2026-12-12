@@ -18,7 +18,6 @@ import {
   Sparkles,
   UserPlus,
   Users,
-  UtensilsCrossed,
   Video,
   X,
 } from "lucide-react";
@@ -562,21 +561,10 @@ export default function MatchesPage() {
                         ? ORIGIN_LABELS[meetup.origin]
                         : "In-House Cozy"}
                     </span>
-                    {meetup.dinnerKit?.enabled ? (
-                      <span className="inline-flex items-center gap-1 rounded-full bg-[#F7C8BA] px-2.5 py-0.5 text-[10px] font-semibold text-[#141413]">
-                        <UtensilsCrossed className="h-2.5 w-2.5" aria-hidden="true" />
-                        Dinner Kit
-                      </span>
-                    ) : null}
                     {meetup.scope === "global_virtual" ? (
                       <span className="inline-flex items-center gap-1 rounded-full bg-[#EFEAE2] px-2.5 py-0.5 text-[10px] font-semibold text-[#141413]">
                         <Video className="h-2.5 w-2.5" aria-hidden="true" />
                         Virtual
-                      </span>
-                    ) : null}
-                    {meetup.estimatedCost && meetup.estimatedCost !== "Free" ? (
-                      <span className="inline-flex items-center rounded-full bg-[#D9DFEA] px-2.5 py-0.5 text-[10px] font-semibold text-[#141413]">
-                        {meetup.estimatedCost}
                       </span>
                     ) : null}
                   </div>

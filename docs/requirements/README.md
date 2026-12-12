@@ -1,6 +1,6 @@
-# Requirements — Cohabs Pantry
+# Requirements — Cohabs Meetups
 
-This directory contains the **Requirements** for **Cohabs Pantry — Maison Louise (`cohabs-hackathon`)**, authored following ISO/IEC/IEEE 29148 requirements engineering practices and aligned with the documentation suite convention of `linzer-examples-ffapp`.
+This directory contains the **Requirements** for **Cohabs Meetups (`cohabs-hackathon`)**, authored following ISO/IEC/IEEE 29148 requirements engineering practices and aligned with the documentation suite convention of `linzer-examples-ffapp`. Legacy Pantry & payment-sharing requirements were retired and removed from scope in `v0.20.0`.
 
 ---
 
@@ -9,11 +9,11 @@ This directory contains the **Requirements** for **Cohabs Pantry — Maison Loui
 | Document                                                                             | Scope                                                                                                                                             | ID Prefix(es)    |
 | ------------------------------------------------------------------------------------ | ------------------------------------------------------------------------------------------------------------------------------------------------- | ---------------- |
 | [stakeholder-requirements.md](./stakeholder-requirements.md)                         | User personas, stakeholder catalog, business/user needs, and core end-to-end user journeys.                                                       | `STK-*`          |
-| [functional-requirements.md](./functional-requirements.md)                           | What the software must do — testable functional behaviors across Auth, Houses, Pantry/Catalog, Batch Splitting, Admin Console, and Scraper.       | `FR-*`           |
-| [non-functional-requirements.md](./non-functional-requirements.md)                   | Quantifiable quality attributes — security, accounting accuracy, mobile-first UX, reliability, Next.js 16 / DB compatibility, and performance.    | `NFR-*`          |
-| [architectural-technical-requirements.md](./architectural-technical-requirements.md) | Structural submodule boundaries, DB contracts, Next.js 16 invariants, POSIX `./run.sh` tooling, Docker Compose, migrations, and CI/CD pipelines.  | `ARC-*`, `TEC-*` |
+| [functional-requirements.md](./functional-requirements.md)                           | What the software must do — testable functional behaviors across Auth, Houses, Community Matching, Perks, Native Cohabs App Shell, Admin Console, and deprecated legacy history. | `FR-*`           |
+| [non-functional-requirements.md](./non-functional-requirements.md)                   | Quantifiable quality attributes — security, scoring precision, mobile-first UX, reliability, Next.js 16 / DB compatibility, and performance.    | `NFR-*`          |
+| [architectural-technical-requirements.md](./architectural-technical-requirements.md) | Structural boundaries, DB contracts, Next.js 16 invariants, POSIX `./run.sh` tooling, Docker Compose, migrations, and CI/CD pipelines.  | `ARC-*`, `TEC-*` |
 | [requirements-verification.md](./requirements-verification.md)                       | Verification results covering conflicts, duplications, taxonomy, ISO/IEC/IEEE 29148 quality criteria, and end-to-end traceability.                | Audit Report     |
-| [implementation-status.md](./implementation-status.md)                               | Live per-requirement implementation tracker (`47` Implemented, `0` Partial, `0` Planned at `v0.3.0`) linked to code, tests, CI runs, and live URL.  | Status Tracker   |
+| [implementation-status.md](./implementation-status.md)                               | Live per-requirement implementation tracker across active Meetups requirements and `Removed (v0.20.0)` legacy items linked to code, tests, CI runs, and live URL. | Status Tracker   |
 
 ---
 
@@ -39,11 +39,11 @@ Every requirement row in the tables across this directory carries a live `Status
 
 ### Priority Classification (MoSCoW)
 
-| Priority     | Meaning in Cohabs Pantry                                                                                                    |
+| Priority     | Meaning in Cohabs Meetups                                                                                                    |
 | ------------ | --------------------------------------------------------------------------------------------------------------------------- |
-| **`Must`**   | Core coliving pantry, split accuracy, owner-protected admin governance, cloud deployment, and workspace hygiene behaviors.  |
-| **`Should`** | High-value demo, operational, and data-enrichment capabilities (on-demand supermarket scraping, order history, RBAC audits). |
-| **`Could`**  | Future post-hackathon enhancements (not currently blocking `v0.2.0`).                                                       |
+| **`Must`**   | Core coliving community matching, owner-protected admin governance, cloud deployment, and workspace hygiene behaviors.  |
+| **`Should`** | High-value demo, operational, and native mock-screen capabilities (automated pitch video, RBAC audits, mock stay/payments). |
+| **`Could`**  | Future post-hackathon enhancements. |
 
 ### Scope Tags
 

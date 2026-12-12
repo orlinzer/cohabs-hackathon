@@ -660,13 +660,18 @@ export async function recordDemoScenes({ baseUrlOverride } = {}) {
         { timeout: 2500 },
       );
       await wait(900);
-      await touchClick(page, page.getByRole("button", { name: /Send Test Alfred Push/i }), {
-        timeout: 2200,
-      });
+      const notifDialog = page.getByRole("dialog", { name: /Alfred Push & Summary Center/i });
+      await touchClick(
+        page,
+        notifDialog.getByRole("button", { name: /Send Test Alfred Push/i }),
+        { timeout: 2200 },
+      );
       await wait(1100);
-      await touchClick(page, page.getByRole("button", { name: /Daily \/ Weekly Summary/i }), {
-        timeout: 2200,
-      });
+      await touchClick(
+        page,
+        notifDialog.getByRole("button", { name: /Daily \/ Weekly Summary/i }),
+        { timeout: 2200 },
+      );
       await wait(1300);
 
       await paceRemaining(actionStartMs, readyOffsetSec, targetFor(sceneId));

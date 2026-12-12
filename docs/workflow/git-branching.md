@@ -1,6 +1,6 @@
 # Git Branching & PR-Only AI Agent Workflow — Cohabs Pantry
 
-This guide defines the **mandatory PR-only Git branching and deployment workflow** for **both human engineers and AI coding agents** working in `cohabs-hackathon` and its submodules (`cohab-hackathon-ui`, `cohab-hackathon-scriper`).
+This guide defines the **mandatory PR-only Git branching and deployment workflow** for **both human engineers and AI coding agents** working in `cohabs-hackathon` and its submodule (`cohab-hackathon-ui`). (`cohab-hackathon-scriper` was detached from the parent workspace in `v0.12.1`.)
 
 ---
 
@@ -71,7 +71,7 @@ gh pr create --base dev --head feature/my-short-feature-name --fill
 
 ### 4. Promote `dev` -> `main` (Only When Deployment Is Needed)
 
-When a cloud deployment or release promotion is explicitly requested, run the workspace release PR helper (which opens `dev -> main` PRs across `cohab-hackathon-ui`, `cohab-hackathon-scriper`, and `cohabs-hackathon` whenever `origin/dev` is ahead of `origin/main`, without merging):
+When a cloud deployment or release promotion is explicitly requested, run the workspace release PR helper (which opens `dev -> main` PRs across `cohab-hackathon-ui` and `cohabs-hackathon` whenever `origin/dev` is ahead of `origin/main`, without merging):
 
 ```sh
 ./run.sh pr-dev-to-main --dry-run
@@ -80,19 +80,18 @@ When a cloud deployment or release promotion is explicitly requested, run the wo
 ```
 
 - **UI Deployment Trigger:** Once the owner merges the `dev -> main` PR in `cohab-hackathon-ui`, [`deploy.yml`](../../cohab-hackathon-ui/.github/workflows/deploy.yml) runs migrations, tests, lint, `next build`, and deploys to DigitalOcean App Platform (`https://cohabs-hackathon-2dp2h.ondigitalocean.app`).
-- **Workspace / Scraper CI:** Merging `dev -> main` in parent `cohabs-hackathon` or `cohab-hackathon-scriper` runs their `ci.yml` verification workflows.
+- **Workspace CI:** Merging `dev -> main` in parent `cohabs-hackathon` runs its `ci.yml` verification workflow.
 
 ---
 
 ## GitHub Server-Side Branch Protection / Rulesets (Active)
 
-All three repositories are **Public** with active GitHub Rulesets (`Protect dev and main (PR-only)`) enforcing Pull-Request-only changes on both `dev` and `main` for **every contributor (including admins — zero bypass actors)**:
+All active workspace repositories are **Public** with GitHub Rulesets (`Protect dev and main (PR-only)`) enforcing Pull-Request-only changes on both `dev` and `main` for **every contributor (including admins — zero bypass actors)**:
 
 | Repository | Ruleset ID | Target Branches | Enforced Rules | Bypass Actors |
 | --- | --- | --- | --- | --- |
 | `orlinzer/cohabs-hackathon` | `29294276` | `refs/heads/main`, `refs/heads/dev` | `pull_request`, `non_fast_forward`, `deletion` | `[]` (None) |
 | `orlinzer/cohab-hackathon-ui` | `29294280` | `refs/heads/main`, `refs/heads/dev` | `pull_request`, `non_fast_forward`, `deletion` | `[]` (None) |
-| `orlinzer/cohab-hackathon-scriper` | `29294281` | `refs/heads/main`, `refs/heads/dev` | `pull_request`, `non_fast_forward`, `deletion` | `[]` (None) |
 
 `required_approving_review_count` is set to `0` so the solo repository owner (`orlinzer`) can review and merge Pull Requests directly on GitHub while still blocking all direct pushes, force pushes, branch deletions, and non-PR merges across every contributor.
 
@@ -104,9 +103,8 @@ Every major AI coding tool reads repo-level instruction files at startup. To gua
 
 | Tool / Agent | Auto-Loaded Instruction File | Scope |
 | --- | --- | --- |
-| **Antigravity (`always_on` Rules)** | [`.agents/rules/git-branching.md`](../../.agents/rules/git-branching.md), [`.agents/rules/sdlc-workflow.md`](../../.agents/rules/sdlc-workflow.md) | Parent workspace & submodules |
+| **Antigravity (`always_on` Rules)** | [`.agents/rules/git-branching.md`](../../.agents/rules/git-branching.md), [`.agents/rules/sdlc-workflow.md`](../../.agents/rules/sdlc-workflow.md) | Parent workspace & UI submodule |
 | **Antigravity / Codex / Cursor / Windsurf** | [`AGENTS.md`](../../AGENTS.md) | Parent workspace |
 | **UI Submodule Agents** | [`cohab-hackathon-ui/AGENTS.md`](../../cohab-hackathon-ui/AGENTS.md) | `cohab-hackathon-ui` submodule |
-| **Scraper Submodule Agents** | [`cohab-hackathon-scriper/AGENTS.md`](../../cohab-hackathon-scriper/AGENTS.md) | `cohab-hackathon-scriper` submodule |
-| **Claude Code** | [`CLAUDE.md`](../../CLAUDE.md) | Parent workspace & submodules |
-| **GitHub Copilot** | [`.github/copilot-instructions.md`](../../.github/copilot-instructions.md) | Parent workspace & submodules |
+| **Claude Code** | [`CLAUDE.md`](../../CLAUDE.md) | Parent workspace & UI submodule |
+| **GitHub Copilot** | [`.github/copilot-instructions.md`](../../.github/copilot-instructions.md) | Parent workspace & UI submodule |

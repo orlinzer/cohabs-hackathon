@@ -42,16 +42,5 @@ services:
       timeout: 5s
       retries: 10
 
-  scraper:
-    profiles: ["scraper"]
-    build:
-      context: ./cohab-hackathon-scriper
-      dockerfile: Dockerfile
-    depends_on:
-      db:
-        condition: service_healthy
-    environment:
-      DATABASE_URL: postgresql://postgres:postgres@db:5432/cohabs_hackathon
-
 volumes:
   postgres_data:

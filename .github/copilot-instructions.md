@@ -1,6 +1,6 @@
 # GitHub Copilot Instructions — `cohabs-hackathon`
 
-Follow [AGENTS.md](../AGENTS.md), [docs/workflow/sdlc.md](../docs/workflow/sdlc.md), and [docs/workflow/git-branching.md](../docs/workflow/git-branching.md) across `cohabs-hackathon`, `cohab-hackathon-ui`, and `cohab-hackathon-scriper`.
+Follow [AGENTS.md](../AGENTS.md), [docs/workflow/sdlc.md](../docs/workflow/sdlc.md), and [docs/workflow/git-branching.md](../docs/workflow/git-branching.md) across `cohabs-hackathon` and `cohab-hackathon-ui`.
 
 ## Mandatory Cumulative SDLC & PR-Only Git Workflow (Before Implementing Anything)
 1. Branch from `dev` (`feature/<short-name>` or `bugfix/<short-name>`). **Never commit, push, or merge directly on `main` or `dev`.**

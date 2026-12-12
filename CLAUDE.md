@@ -1,6 +1,6 @@
 # Claude Code Instructions — `cohabs-hackathon`
 
-Read [AGENTS.md](./AGENTS.md), [docs/workflow/sdlc.md](./docs/workflow/sdlc.md), and [docs/workflow/git-branching.md](./docs/workflow/git-branching.md) before implementing **anything** in this repository or its submodules (`cohab-hackathon-ui`, `cohab-hackathon-scriper`).
+Read [AGENTS.md](./AGENTS.md), [docs/workflow/sdlc.md](./docs/workflow/sdlc.md), and [docs/workflow/git-branching.md](./docs/workflow/git-branching.md) before implementing **anything** in this repository or its submodule (`cohab-hackathon-ui`).
 
 ## Mandatory 11-Step Cumulative SDLC & PR-Only Workflow
 Modeled on `linzer-examples-ffapp`, execute these steps in exact order on every feature or bugfix:

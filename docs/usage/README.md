@@ -20,30 +20,7 @@ To stop cleanly:
 
 ---
 
-## 2. Running the On-Demand Supermarket Scraper
-
-The `cohab-hackathon-scriper` submodule runs locally on demand to fetch live Belgian supermarket prices (`Delhaize`, `Colruyt`, `Carrefour Market`) from Open Prices Belgium (`prices.openfoodfacts.org`) and upsert them into PostgreSQL `products`:
-
-```sh
-# Preview without writing to Postgres (uses live API or --offline fixture)
-./run.sh scrape -- --dry-run --store delhaize --limit 6
-
-# Write live Delhaize items into local Docker Postgres
-./run.sh scrape -- --store delhaize --limit 8
-
-# Force offline Belgian fixture
-./run.sh scrape -- --offline --limit 6
-```
-
-To target DigitalOcean Postgres from your local machine:
-
-```sh
-DATABASE_URL="<digitalocean-postgres-url>" DATABASE_CA_CERT="$(cat ca.crt)" ./run.sh scrape -- --store delhaize --limit 8
-```
-
----
-
-## 3. Admin Console Access (`orlinzer@gmail.com`)
+## 2. Admin Console Access (`orlinzer@gmail.com`)
 
 The Admin Console (`/admin`) is strictly protected by server-side RBAC (`requireRole("admin")`):
 
@@ -57,7 +34,7 @@ The Admin Console (`/admin`) is strictly protected by server-side RBAC (`require
 
 ---
 
-## 4. `./run.sh` Command Reference
+## 3. `./run.sh` Command Reference
 
 Run `./run.sh help` at any time:
 
@@ -68,8 +45,7 @@ Run `./run.sh help` at any time:
 ./run.sh restart       # Stop and start Docker Compose stack
 ./run.sh build         # Build Docker Compose images
 ./run.sh migrate       # Run Drizzle migrations against DATABASE_URL
-./run.sh scrape        # Run on-demand supermarket scraper
-./run.sh test          # Verify typecheck, lint, tests, and build in all submodules
+./run.sh test          # Verify typecheck, lint, tests, and build in cohab-hackathon-ui
 ./run.sh validate-sh   # Validate POSIX shell syntax across run.sh and scripts/*.sh
 ./run.sh version       # Print VERSION.txt
 ```

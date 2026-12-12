@@ -1,5 +1,5 @@
 #!/bin/sh
-# DESC: Open release Pull Requests from dev to main (UI, scraper, parent)
+# DESC: Open release Pull Requests from dev to main (UI and parent)
 set -eu
 
 ROOT_DIR="$(cd "$(dirname "$0")/.." >/dev/null 2>&1 && pwd)"
@@ -11,14 +11,14 @@ TITLE="release: promote dev to main (${TODAY})"
 
 print_usage() {
   cat <<'EOF'
-Usage: ./run.sh pr-dev-to-main [options] [ui|scraper|parent|all]
+Usage: ./run.sh pr-dev-to-main [options] [ui|parent|all]
 
 Open Pull Requests from dev -> main for repositories whose origin/dev has
 commits ahead of origin/main. Never auto-merges any Pull Request.
 
 Options:
   --dry-run         Preview which repositories would open or skip PRs
-  --only <target>   One of: all (default), ui, scraper, parent
+  --only <target>   One of: all (default), ui, parent
   --title <text>    Custom Pull Request title
   -h, --help        Show this help message
 EOF
@@ -32,7 +32,7 @@ while [ $# -gt 0 ]; do
       ;;
     --only)
       if [ $# -lt 2 ]; then
-        echo "Error: --only requires a target (all|ui|scraper|parent)." >&2
+        echo "Error: --only requires a target (all|ui|parent)." >&2
         exit 1
       fi
       TARGET="$2"
@@ -46,7 +46,7 @@ while [ $# -gt 0 ]; do
       TITLE="$2"
       shift 2
       ;;
-    ui|scraper|parent|all)
+    ui|parent|all)
       TARGET="$1"
       shift
       ;;
@@ -63,9 +63,9 @@ while [ $# -gt 0 ]; do
 done
 
 case "$TARGET" in
-  all|ui|scraper|parent) ;;
+  all|ui|parent) ;;
   *)
-    echo "Error: Invalid target '$TARGET'. Expected all, ui, scraper, or parent." >&2
+    echo "Error: Invalid target '$TARGET'. Expected all, ui, or parent." >&2
     exit 1
     ;;
 esac
@@ -124,10 +124,6 @@ Merging this PR into \`main\` triggers \`.github/workflows/deploy.yml\` and Digi
 
 if [ "$TARGET" = "all" ] || [ "$TARGET" = "ui" ]; then
   open_release_pr "cohab-hackathon-ui" "$ROOT_DIR/cohab-hackathon-ui" "orlinzer/cohab-hackathon-ui"
-fi
-
-if [ "$TARGET" = "all" ] || [ "$TARGET" = "scraper" ]; then
-  open_release_pr "cohab-hackathon-scriper" "$ROOT_DIR/cohab-hackathon-scriper" "orlinzer/cohab-hackathon-scriper"
 fi
 
 if [ "$TARGET" = "all" ] || [ "$TARGET" = "parent" ]; then

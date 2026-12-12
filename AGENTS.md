@@ -17,24 +17,24 @@ Modeled on `linzer-examples-ffapp`, **every human and AI agent MUST execute thes
 ---
 
 ## Project Context
-This is a mobile-first coliving weekly pantry, batch replenishment, cent-exact EUR cost-splitting, owner-protected Admin Console, and on-demand Belgian supermarket scraper platform for **Cohabs Maison Louise (Ixelles, Brussels)**.
+This is a mobile-first Cohabs coliving community matching platform (**Cohabs Meetups** + resident app mockup + owner-protected Admin Console, built on the Cohabs Pantry Next.js/Postgres foundation) for **Cohabs houses**.
 
 ## Architecture & Coding Constraints
 - **Real-world credentialed auth & remembered accounts:** Never allow unauthenticated passwordless switching between users (`DEMO_MODE=false` default). Protect `/pantry`, `/catalog`, `/batch`, `/account`, `/join/[code]`, `/dashboard`, `/admin`, and `/api/pantry/*` with real sessions, provide **Sign out** and **Switch user** (`/login?switch=1`), and remember only `{ email, name, initials, lastSignedInAt }` on-device (`cohabs_remembered_accounts_v1`) with inline **Forget** buttons on `/login`.
 - **Owner-only admin & User Management:** Only `INITIAL_ADMIN_EMAIL` (`orlinzer@gmail.com`) receives `admin` automatically on signup and cannot be demoted; other users start as `member` and admins manage user roles in `/admin`.
 - **Mobile-first UI:** Design for a 390px viewport first, scaling cleanly to desktop.
 - **Visual Language:** Warm, clean, modern coliving aesthetic (off-white background `#FAF8F5`, deep charcoal text `#1C1917`, warm terracotta/olive accents `#C85A32` / `#3D5A45`, generous whitespace, rounded cards).
-- **No external supermarket APIs in the web UI:** Use `cohab-hackathon-ui/data/SEED_CATALOG.json` (mirrored from `docs/SEED_CATALOG.json`) as the seed catalog; live supermarket syncing lives exclusively in the on-demand `cohab-hackathon-scriper` submodule.
+- **No external supermarket APIs in the web UI:** Use `cohab-hackathon-ui/data/SEED_CATALOG.json` (mirrored from `docs/SEED_CATALOG.json`) as the seed catalog.
 - **Persistence:** Reuse PostgreSQL + Drizzle ORM (`cohab-hackathon-ui/src/db/`), with `localStorage` fallback when offline.
 - **Type Safety:** Strict TypeScript. No `any`. Validate API/Server Action payloads with `zod`.
 - **Dependencies:** Keep dependency footprint minimal.
 
 ## Verification
-- After every milestone, run `./run.sh validate-sh` and `./run.sh test` (which runs `verify` across `cohab-hackathon-ui` and `cohab-hackathon-scriper`) and fix all TypeScript/lint errors before logging results and merging to `dev`.
+- After every milestone, run `./run.sh validate-sh` and `./run.sh test` (which runs `verify` in `cohab-hackathon-ui`) and fix all TypeScript/lint errors before logging results and opening PRs to `dev`.
 
 ## Codebase Handoff & Invariants
 Read `docs/README.md`, `docs/plans/README.md`, `docs/requirements/README.md`, `docs/workflow/sdlc.md`, and `docs/design/system-architecture.md` before modifying database, auth, submodule, or deployment files. Key invariants:
-- **Submodule Topology:** UI/API/migrations live in `cohab-hackathon-ui` (`orlinzer/cohab-hackathon-ui`); on-demand scraper lives in `cohab-hackathon-scriper` (`orlinzer/cohab-hackathon-scriper`); shared docs & `./run.sh` scripts live in this parent repo.
+- **Submodule Topology:** UI/API/migrations live in `cohab-hackathon-ui` (`orlinzer/cohab-hackathon-ui`); shared docs & `./run.sh` scripts live in this parent repo (`cohab-hackathon-scriper` was detached from this parent repo in `v0.12.1`).
 - **Next.js 16 `cacheComponents: true`:** Wrap components reading `cookies()`, `usePathname()`, `useParams()`, or `searchParams` in `<Suspense>`, and call `await connection()` in dynamic `GET` route handlers (`/api/pantry`, `/api/health`).
 - **Next.js 16 Proxy:** Route protection lives in `cohab-hackathon-ui/src/proxy.ts` (do not create `middleware.ts`).
 - **DigitalOcean Dev DB:** `cohab-hackathon-ui/scripts/migrate.mjs` applies `drizzle/*.sql` directly in `public` without `CREATE SCHEMA` (avoids SQLSTATE `42501`), and strips `sslmode` when `DATABASE_CA_CERT` is present.

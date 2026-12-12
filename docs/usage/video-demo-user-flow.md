@@ -1,10 +1,36 @@
 # Short Pitch Video User Flow — Cohabs Meetups (New Resident Journey)
 
-A camera-ready **98–110 second product walkthrough** showing how a brand-new Cohabs resident experiences every feature inside the native Cohabs app shell — **without using `/pitch`**. Designed specifically to record as a crisp screen-capture video for your live pitch.
+A camera-ready **98–110 second product walkthrough** showing how a brand-new Cohabs resident experiences every feature inside the native Cohabs app shell — **without using `/pitch`**. Designed both as a manual recording guide and an **automated 1-command 16:9 narrated MP4 generator (`./run.sh generate-video`)**.
 
 - **Recording URL:** https://cohabs-hackathon-2dp2h.ondigitalocean.app/signup *(or `http://localhost:3000/signup`)*
-- **Recommended Aspect / Viewport:** `390×844` mobile frame (DevTools Device Mode with toolbar/bookmarks hidden, or iPhone/Android screen recording at 1080p)
+- **Recommended Aspect / Viewport:** `390×844` mobile frame (or automated 1920×1080 16:9 framed MP4 via `./run.sh generate-video`)
 - **Demo Resident Credentials:** Fresh account created live during Scene 1 (e.g., `Maya Vermeulen` / `maya.video@example.com` / `CohabsDemo2026!`)
+
+---
+
+## Automated One-Command Video Generator (`./run.sh generate-video`)
+
+You can regenerate the complete **16:9 narrated MP4 pitch video** (mobile screen capture inside a calibrated titanium phone bezel on Cohabs `#F8F1E7` cream, bold editorial captions, and **Gemini TTS** voiceover) anytime with one command:
+
+```sh
+./run.sh generate-video
+```
+
+### Prerequisites
+- Local `ffmpeg` + `ffprobe` (`ffmpeg` built with standard H.264/AAC filters), Google Chrome (`/usr/bin/google-chrome` or `CHROME_EXECUTABLE_PATH`), and Node >= 22 (`npm ci`).
+- `GEMINI_API_KEY` set in `.env` or environment (for `gemini-2.5-flash-preview-tts`).
+
+### Useful Flags & Re-running Fast
+- `./run.sh generate-video --url http://127.0.0.1:3000` — record against a local Next.js server instead of production.
+- `./run.sh generate-video --voice Aoede` — switch Gemini TTS prebuilt voice (`Kore` by default).
+- `./run.sh generate-video --skip-tts` — reuse cached WAV narration in `out/video-work/audio/` (zero extra Gemini TTS API calls).
+- `./run.sh generate-video --skip-record` — reuse cached raw Playwright screen captures and only re-composite captions/bezel/audio.
+- `./run.sh generate-video --force-tts` / `--clean` — force fresh Gemini TTS synthesis or wipe cached intermediate files.
+
+### Editing Narration or Bold Captions
+All scene copy, voiceover lines, feature pills, and caption headlines live in [`data/VIDEO_STORYBOARD.json`](../../data/VIDEO_STORYBOARD.json) (validated by [`src/lib/video-storyboard.test.ts`](../../src/lib/video-storyboard.test.ts), which also enforces that `/pitch` never enters the video flow). Edit `data/VIDEO_STORYBOARD.json` and run `./run.sh generate-video` — SHA-256 caching automatically re-synthesizes only the scenes whose text changed and outputs the final gitignored video at `out/cohabs-meetups-pitch-demo.mp4`.
+
+**Optional Automated Cleanup:** Export `DEMO_ADMIN_EMAIL` and `DEMO_ADMIN_PASSWORD` before running `./run.sh generate-video` to delete the temporary resident account automatically when recording finishes (otherwise remove the email printed in `out/video-work/last-demo-user.json` under `/admin` → Users).
 
 ---
 

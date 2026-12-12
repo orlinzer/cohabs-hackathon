@@ -19,7 +19,8 @@ flowchart LR
     UD --> IMP["8. Update Implementation"]
     IMP --> TST["9. Update & Run Tests"]
     TST --> VER["10. Verify Non-Contradiction +\nimplementation-verification.md"]
-    VER --> PR["11. Push Branch & Open PR to dev\n(Owner Merges; PR -> main Only for Deploy)"]
+    VER --> BUMP["11a. Bump Version\n(./run.sh version-update)"]
+    BUMP --> PR["11b. Push Branch & Open PR to dev\n(Owner Merges; PR -> main Only for Deploy)"]
 ```
 
 ### Exact Sequential Checklist
@@ -46,8 +47,9 @@ Before writing or changing application code:
    - Add or update unit, integration, and verification tests covering the new or fixed requirements, then run `./run.sh validate-sh` and `./run.sh test` (plus `npm run test:integration` for DB changes).
 10. **Verify Non-Contradiction & Log Implementation Verification:**
     - Confirm the implementation satisfies every new/updated requirement **and does not contradict or regress any prior requirements**, sync `Status` in [docs/requirements/implementation-status.md](../requirements/implementation-status.md), and record exact verified test/build results in [docs/design/implementation-verification.md](../design/implementation-verification.md).
-11. **Push Feature Branch & Open a Pull Request into `dev` (AI Agents MUST NOT Merge):**
-    - Push only your verified `feature/*` or `bugfix/*` branch (`git push -u origin <branch>`) and open a Pull Request targeting `dev` (`gh pr create --base dev --head <branch>`) for the **repository owner** to review and merge. Never push or merge directly into `dev` or `main`. Only open a `dev -> main` PR (`gh pr create --base main --head dev`) when a production DigitalOcean deploy or release promotion is explicitly needed.
+11. **Bump Semantic Version, Push Feature Branch & Open a Pull Request into `dev` (AI Agents MUST NOT Merge):**
+    - Before creating a PR from `feature/*` or `bugfix/*` to `dev`, run `./run.sh version-update <X.Y.Z>` to bump and sync `VERSION.txt`, `package.json`, and `package-lock.json`.
+    - Push only your verified `feature/*` or `bugfix/*` branch (`git push -u origin <branch>`) and open a Pull Request targeting `dev` (`gh pr create --base dev --head <branch>`) for the **repository owner** to review and merge. Never push or merge directly into `dev` or `main`. Only open a `dev -> main` PR (`./run.sh pr-dev-to-main`) when a production DigitalOcean deploy or release promotion is explicitly needed (verify the deployed release afterward at `GET /api/version`).
 
 ---
 

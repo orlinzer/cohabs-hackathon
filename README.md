@@ -40,7 +40,7 @@ Run `./run.sh help` to list all commands:
 - `./run.sh test` — Run `next typegen`, `tsc --noEmit`, `eslint`, unit tests, and `next build`
 - `./run.sh validate-sh` — Validate POSIX shell syntax across `run.sh` and `scripts/*.sh`
 - `./run.sh pr-dev-to-main` — Open a `dev -> main` release PR (triggers `deploy.yml` on merge)
-- `./run.sh version` / `./run.sh version-update <ver>`
+- `./run.sh version` / `./run.sh version-update <ver>` — Print or sync semantic version (`VERSION.txt`, `package.json`, `package-lock.json`; required before opening any PR to `dev`)
 
 ---
 
@@ -48,7 +48,7 @@ Run `./run.sh help` to list all commands:
 
 - **Cohabs Meetups & Native 5-Tab App (`/feed`, `/home`, `/meetups`, `/matches`, `/explore`, `/perks`, `/account`):** Editorial Cohabs aesthetic (`#F8F1E7`, `#141413`, `#BDD1FF`, `#C2E5CE`), guided 4-step `/onboarding`, Alfred proactive & Gemini hybrid matching, Web Notification & Digest center, HelloFresh food dinner box splits, 22 partner perks, and live `/pitch` QR screen.
 - **Owner-Only Admin Console (`/admin`):** Server-side RBAC (`requireRole("admin")`) with Ops Health & Retention Radar, isolated resident auto-matching, house management, and user management (`Grant/Revoke admin`, house assignment, and safe non-owner user removal).
-- **Unified CI/CD (`.github/workflows/ci.yml` & `.github/workflows/deploy.yml`):** Every `dev`/`main` PR validates shell scripts, Docker Compose, Postgres 17 migrations + integration tests, TypeScript, ESLint, unit tests, and `next build`; merging `dev -> main` deploys automatically to DigitalOcean App Platform.
+- **Unified CI/CD & Version Check (`.github/workflows/{ci,deploy}.yml` & `GET /api/version`):** Every `dev`/`main` PR validates shell scripts, Docker Compose, Postgres 17 migrations + integration tests, TypeScript, ESLint, unit tests, and `next build`; merging `dev -> main` deploys automatically to DigitalOcean App Platform (`GET /api/version` exposes the deployed semantic version, `tag`, and `commitSha`).
 
 ---
 

@@ -38,6 +38,35 @@ export interface CalibratedSceneAudio {
   tailPadSec: number;
 }
 
+export interface MockDataCounts {
+  houseCount: number;
+  cityCount: number;
+  clubCount: number;
+}
+
+export interface DiagramCueFrame {
+  id: string;
+  activeStage: 1 | 2 | 3 | 4;
+  activeWeightIndex: number | null;
+  startSec: number;
+  durationSec: number;
+}
+
+const DIAGRAM_CUE_SPECS: ReadonlyArray<{
+  id: string;
+  activeStage: 1 | 2 | 3 | 4;
+  activeWeightIndex: number | null;
+  fraction: number;
+}> = [
+  { id: "step-1", activeStage: 1, activeWeightIndex: null, fraction: 0.0 },
+  { id: "step-2", activeStage: 2, activeWeightIndex: null, fraction: 0.32 },
+  { id: "step-3-w0", activeStage: 3, activeWeightIndex: 0, fraction: 0.44 },
+  { id: "step-3-w1", activeStage: 3, activeWeightIndex: 1, fraction: 0.60 },
+  { id: "step-3-w2", activeStage: 3, activeWeightIndex: 2, fraction: 0.69 },
+  { id: "step-3-w3", activeStage: 3, activeWeightIndex: 3, fraction: 0.76 },
+  { id: "step-4", activeStage: 4, activeWeightIndex: null, fraction: 0.88 },
+];
+
 const FORBIDDEN_PRODUCT_BRAND_PATTERN = /\bgemini\b/i;
 
 export function validateVideoStoryboard(raw: unknown): VideoStoryboard {
@@ -283,4 +312,121 @@ export function computeSceneTiming(
     speedFactor,
     padTailSec: 0,
   };
+}
+
+/**
+ * Extracts verified house, city, and club counts directly from a community seed dataset.
+ */
+export function extractMockDataCounts(rawSeed: unknown): MockDataCounts {
+  if (!rawSeed || typeof rawSeed !== "object") {
+    throw new Error("Community seed dataset must be a JSON object.");
+  }
+  const seed = rawSeed as Record<string, unknown>;
+  const rawHouses = Array.isArray(seed.houses) ? seed.houses : [];
+  const houseIds = new Set<string>();
+  const cities = new Set<string>();
+
+  for (let i = 0; i < rawHouses.length; i += 1) {
+    const item = rawHouses[i];
+    if (!item || typeof item !== "object") {
+      continue;
+    }
+    const house = item as Record<string, unknown>;
+    const id =
+      typeof house.id === "string" && house.id.trim()
+        ? house.id.trim()
+        : `house-${i}`;
+    houseIds.add(id);
+    if (typeof house.city === "string" && house.city.trim()) {
+      cities.add(house.city.trim());
+    }
+  }
+
+  if (houseIds.size === 0) {
+    throw new Error("Community seed dataset contains zero houses.");
+  }
+
+  const rawClubs = Array.isArray(seed.clubs) ? seed.clubs : [];
+  const clubIds = new Set<string>();
+  for (let i = 0; i < rawClubs.length; i += 1) {
+    const item = rawClubs[i];
+    if (!item || typeof item !== "object") {
+      continue;
+    }
+    const club = item as Record<string, unknown>;
+    const id =
+      typeof club.id === "string" && club.id.trim()
+        ? club.id.trim()
+        : `club-${i}`;
+    clubIds.add(id);
+  }
+
+  return {
+    houseCount: houseIds.size,
+    cityCount: cities.size,
+    clubCount: clubIds.size,
+  };
+}
+
+function applyMockCountTokens(value: string, counts: MockDataCounts): string {
+  return value
+    .replaceAll("{{HOUSE_COUNT}}", String(counts.houseCount))
+    .replaceAll("{{CITY_COUNT}}", String(counts.cityCount))
+    .replaceAll("{{CLUB_COUNT}}", String(counts.clubCount));
+}
+
+/**
+ * Resolves {{HOUSE_COUNT}}, {{CITY_COUNT}}, and {{CLUB_COUNT}} placeholders across all scenes
+ * and re-validates the storyboard constraints.
+ */
+export function resolveStoryboardTemplates(
+  storyboard: VideoStoryboard,
+  counts: MockDataCounts,
+): VideoStoryboard {
+  const resolved: VideoStoryboard = {
+    ...storyboard,
+    title: applyMockCountTokens(storyboard.title, counts),
+    subtitle: applyMockCountTokens(storyboard.subtitle, counts),
+    scenes: storyboard.scenes.map((scene) => ({
+      ...scene,
+      badge: applyMockCountTokens(scene.badge, counts),
+      captionHeadline: applyMockCountTokens(scene.captionHeadline, counts),
+      captionSubline: applyMockCountTokens(scene.captionSubline, counts),
+      featurePills: scene.featurePills.map((pill) =>
+        applyMockCountTokens(pill, counts),
+      ),
+      voiceover: applyMockCountTokens(scene.voiceover, counts),
+    })),
+  };
+
+  return validateVideoStoryboard(resolved);
+}
+
+/**
+ * Builds the 7 progressive cue frames for Slide 05 synchronized to measured speech duration
+ * and extending through the trailing pause up to totalDurationSec.
+ */
+export function computeDiagramCueSchedule(
+  speechDurationSec: number,
+  totalDurationSec: number,
+): DiagramCueFrame[] {
+  const safeSpeech = Math.max(1, Number(speechDurationSec.toFixed(3)));
+  const safeTotal = Math.max(safeSpeech, Number(totalDurationSec.toFixed(3)));
+
+  const starts = DIAGRAM_CUE_SPECS.map((spec) =>
+    Number((safeSpeech * spec.fraction).toFixed(3)),
+  );
+
+  return DIAGRAM_CUE_SPECS.map((spec, idx) => {
+    const startSec = starts[idx];
+    const endSec = idx < starts.length - 1 ? starts[idx + 1] : safeTotal;
+    const durationSec = Number(Math.max(0.25, endSec - startSec).toFixed(3));
+    return {
+      id: spec.id,
+      activeStage: spec.activeStage,
+      activeWeightIndex: spec.activeWeightIndex,
+      startSec,
+      durationSec,
+    };
+  });
 }

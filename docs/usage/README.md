@@ -1,5 +1,7 @@
 # Usage & Getting Started — Cohabs Pantry
 
+> **Live Demo & End-to-End Test Guide:** See the step-by-step [Live User Demo & End-to-End Test Playbook](./live-demo-and-test-flow.md) for a 6-minute Hackathon presentation script, full QA verification checklist, and jury rubric mapping.
+
 ## 1. Quickstart (Docker Compose)
 
 Clone the repository and start PostgreSQL + the Next.js app:

@@ -8,7 +8,7 @@ Welcome to the documentation hub for **Cohabs Pantry** (`orlinzer/cohabs-hackath
 
 | Suite | Entry Point | Contents |
 | --- | --- | --- |
-| **Usage & Getting Started** | [usage/README.md](./usage/README.md) | Quickstart, `./run.sh` CLI, Docker Compose, Owner/Admin Console (`orlinzer@gmail.com`) |
+| **Usage & Getting Started** | [usage/README.md](./usage/README.md) | Quickstart, `./run.sh` CLI, Docker Compose, [Live Demo & QA Playbook](./usage/live-demo-and-test-flow.md), Owner/Admin Console (`orlinzer@gmail.com`) |
 | **Workflow & Scripts** | [workflow/README.md](./workflow/README.md) | [11-Step SDLC Workflow](./workflow/sdlc.md), [Git Branching & PR-Only AI Workflow](./workflow/git-branching.md), and [Scripts Convention](./workflow/scripts-convention.md) |
 | **Product & Domain Specs** | [PRD.md](./PRD.md) | [PRD](./PRD.md), [Data Model & Split Logic](./DATA_MODEL.md), [Seed Catalog](./SEED_CATALOG.json) |
 | **1. Planning** | [plans/README.md](./plans/README.md) | [Project Plan & Milestones](./plans/README.md) and [Plan Verification Log](./plans/plan-verification.md) |

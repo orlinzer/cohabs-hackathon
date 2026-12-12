@@ -629,7 +629,7 @@ export async function recordDemoScenes({ baseUrlOverride } = {}) {
     }
 
     // ---------------------------------------------------------
-    // SCENE 8: /account + Notification Modal (Quiet Hours, Summary)
+    // SCENE 8: /account (Clean You -> Settings -> Meetups & Alfred -> Bell Modal)
     // ---------------------------------------------------------
     {
       const sceneId = "scene-08";
@@ -638,26 +638,36 @@ export async function recordDemoScenes({ baseUrlOverride } = {}) {
         baseUrl,
         "/account",
       );
-      await wait(1000);
-      await touchScroll(page, 460, 1000);
-      await wait(750);
-      await touchScroll(page, 900, 1000);
-      await wait(800);
+      await wait(950);
+      await touchScroll(page, 260, 800);
+      await wait(450);
+      await touchClick(page, page.getByRole("button", { name: /^Settings$/i }), {
+        timeout: 2500,
+      });
+      await wait(900);
+      await touchScroll(page, 340, 850);
+      await wait(450);
+      await touchClick(
+        page,
+        page.getByRole("button", { name: /Alfred notifications & quiet hours/i }),
+        { timeout: 2500 },
+      );
+      await wait(950);
 
       await touchClick(
         page,
         page.getByRole("button", { name: /Preview Summary \/ Test Push/i }),
         { timeout: 2500 },
       );
-      await wait(950);
+      await wait(900);
       await touchClick(page, page.getByRole("button", { name: /Send Test Alfred Push/i }), {
         timeout: 2200,
       });
-      await wait(1200);
+      await wait(1100);
       await touchClick(page, page.getByRole("button", { name: /Daily \/ Weekly Summary/i }), {
         timeout: 2200,
       });
-      await wait(1400);
+      await wait(1300);
 
       await paceRemaining(actionStartMs, readyOffsetSec, targetFor(sceneId));
       const saved = await closeAndSaveScene(page, sceneId);

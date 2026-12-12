@@ -148,7 +148,7 @@ export default function FeedPage() {
         <div className="mt-2.5 grid grid-cols-2 gap-3">
           <Link
             href="/matches"
-            className="flex min-h-[168px] flex-col justify-between rounded-sm bg-[#C2E5CE] p-3.5 transition hover:brightness-[0.98]"
+            className="flex min-h-[168px] flex-col justify-between rounded-sm bg-[#B5DFC4] p-3.5 transition hover:brightness-[0.98]"
           >
             <div className="flex items-center justify-between text-xs font-medium text-[#141413]">
               <span>Community</span>
@@ -164,7 +164,7 @@ export default function FeedPage() {
 
           <Link
             href="/explore?tab=events"
-            className="flex min-h-[168px] flex-col justify-between rounded-sm bg-[#C2E5CE] p-3.5 transition hover:brightness-[0.98]"
+            className="flex min-h-[168px] flex-col justify-between rounded-sm bg-[#B5DFC4] p-3.5 transition hover:brightness-[0.98]"
           >
             <span className="text-xs font-medium text-[#141413]">
               Community

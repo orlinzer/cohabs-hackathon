@@ -1,6 +1,9 @@
+export type VideoSceneKind = "mobile" | "diagram" | "desktop";
+
 export interface VideoScene {
   id: string;
   stepNumber: number;
+  kind: VideoSceneKind;
   route: string;
   badge: string;
   captionHeadline: string;
@@ -17,6 +20,7 @@ export interface VideoStoryboard {
   width: number;
   height: number;
   fps: number;
+  targetTotalDurationSec: number;
   defaultVoice: string;
   ttsModel: string;
   canvasHex: string;
@@ -28,6 +32,13 @@ export interface SceneTiming {
   speedFactor: number;
   padTailSec: number;
 }
+
+export interface CalibratedSceneAudio {
+  targetDurationSec: number;
+  tailPadSec: number;
+}
+
+const FORBIDDEN_PRODUCT_BRAND_PATTERN = /\bgemini\b/i;
 
 export function validateVideoStoryboard(raw: unknown): VideoStoryboard {
   if (!raw || typeof raw !== "object") {
@@ -50,6 +61,15 @@ export function validateVideoStoryboard(raw: unknown): VideoStoryboard {
   }
 
   if (
+    FORBIDDEN_PRODUCT_BRAND_PATTERN.test(String(obj.title)) ||
+    FORBIDDEN_PRODUCT_BRAND_PATTERN.test(String(obj.subtitle))
+  ) {
+    throw new Error(
+      'Storyboard title/subtitle must use "Alfred" branding rather than naming Gemini.',
+    );
+  }
+
+  if (
     typeof obj.width !== "number" ||
     obj.width <= 0 ||
     typeof obj.height !== "number" ||
@@ -59,6 +79,12 @@ export function validateVideoStoryboard(raw: unknown): VideoStoryboard {
   ) {
     throw new Error("Storyboard width, height, and fps must be positive numbers.");
   }
+
+  const targetTotalDurationSec =
+    typeof obj.targetTotalDurationSec === "number" &&
+    obj.targetTotalDurationSec > 0
+      ? obj.targetTotalDurationSec
+      : 150;
 
   if (!Array.isArray(obj.scenes) || obj.scenes.length === 0) {
     throw new Error("Storyboard must define at least one scene.");
@@ -78,6 +104,13 @@ export function validateVideoStoryboard(raw: unknown): VideoStoryboard {
       throw new Error(`Duplicate scene id "${id}".`);
     }
     seenIds.add(id);
+
+    const rawKind = typeof s.kind === "string" ? s.kind.trim() : "mobile";
+    if (rawKind !== "mobile" && rawKind !== "diagram" && rawKind !== "desktop") {
+      throw new Error(
+        `Scene "${id}" kind "${rawKind}" must be mobile, diagram, or desktop.`,
+      );
+    }
 
     const route = typeof s.route === "string" ? s.route.trim() : "";
     if (!route.startsWith("/")) {
@@ -101,14 +134,6 @@ export function validateVideoStoryboard(raw: unknown): VideoStoryboard {
         `Scene "${id}" must have non-empty badge, captionHeadline, captionSubline, and voiceover.`,
       );
     }
-    if (/\/pitch\b/i.test(voiceover) || /\/pitch\b/i.test(captionHeadline)) {
-      throw new Error(`Scene "${id}" must not reference /pitch.`);
-    }
-
-    const stepNumber =
-      typeof s.stepNumber === "number" && Number.isInteger(s.stepNumber)
-        ? s.stepNumber
-        : idx + 1;
 
     const featurePills = Array.isArray(s.featurePills)
       ? s.featurePills
@@ -119,12 +144,36 @@ export function validateVideoStoryboard(raw: unknown): VideoStoryboard {
       throw new Error(`Scene "${id}" must include at least one feature pill.`);
     }
 
+    const userVisibleTexts = [
+      badge,
+      captionHeadline,
+      captionSubline,
+      voiceover,
+      ...featurePills,
+    ];
+    for (const txt of userVisibleTexts) {
+      if (/\/pitch\b/i.test(txt)) {
+        throw new Error(`Scene "${id}" must not reference /pitch.`);
+      }
+      if (FORBIDDEN_PRODUCT_BRAND_PATTERN.test(txt)) {
+        throw new Error(
+          `Scene "${id}" must credit Alfred rather than naming Gemini in viewer-facing copy.`,
+        );
+      }
+    }
+
+    const stepNumber =
+      typeof s.stepNumber === "number" && Number.isInteger(s.stepNumber)
+        ? s.stepNumber
+        : idx + 1;
+
     const tailPadSec =
-      typeof s.tailPadSec === "number" && s.tailPadSec >= 0 ? s.tailPadSec : 0.5;
+      typeof s.tailPadSec === "number" && s.tailPadSec >= 0 ? s.tailPadSec : 0.6;
 
     return {
       id,
       stepNumber,
+      kind: rawKind,
       route,
       badge,
       captionHeadline,
@@ -142,6 +191,7 @@ export function validateVideoStoryboard(raw: unknown): VideoStoryboard {
     width: obj.width,
     height: obj.height,
     fps: obj.fps,
+    targetTotalDurationSec,
     defaultVoice: String(obj.defaultVoice).trim(),
     ttsModel: String(obj.ttsModel).trim(),
     canvasHex: String(obj.canvasHex).trim(),
@@ -154,7 +204,7 @@ export function buildGeminiTtsPrompt(voiceover: string): string {
   if (!cleaned) {
     throw new Error("Voiceover text cannot be empty.");
   }
-  return `Read aloud as a warm, confident, upbeat startup product narrator in clear conversational English at a natural steady pace. Do not add extra words:\n\n${cleaned}`;
+  return `Read aloud as a warm, confident, unhurried startup product narrator in clear conversational English. Pronounce every word distinctly at a relaxed presentation pace without adding extra words:\n\n${cleaned}`;
 }
 
 export function parsePcmMimeRate(mimeType: string | undefined): number {
@@ -167,6 +217,47 @@ export function parsePcmMimeRate(mimeType: string | undefined): number {
   }
   const parsed = Number.parseInt(match[1], 10);
   return Number.isFinite(parsed) && parsed >= 8000 ? parsed : 24000;
+}
+
+export function calibrateSceneDurations(
+  measuredSpeechSecs: Record<string, number>,
+  scenes: VideoScene[],
+  targetTotalSec = 150,
+): Record<string, CalibratedSceneAudio> {
+  if (scenes.length === 0) {
+    return {};
+  }
+
+  const baseSpeech = scenes.map((scene) => {
+    const raw = measuredSpeechSecs[scene.id] ?? 10;
+    return Math.max(1, Number(raw.toFixed(3)));
+  });
+
+  const defaultPads = scenes.map((s) => Math.max(0.45, s.tailPadSec || 0.6));
+  const sumSpeech = baseSpeech.reduce((a, b) => a + b, 0);
+  const minTotal = sumSpeech + defaultPads.reduce((a, b) => a + b, 0);
+
+  let pads: number[];
+  if (targetTotalSec <= minTotal) {
+    pads = defaultPads;
+  } else {
+    const extraAvailable = targetTotalSec - minTotal;
+    const perSceneExtra = extraAvailable / scenes.length;
+    pads = defaultPads.map((p) =>
+      Number(Math.min(4.5, p + perSceneExtra).toFixed(3)),
+    );
+  }
+
+  const result: Record<string, CalibratedSceneAudio> = {};
+  for (let i = 0; i < scenes.length; i += 1) {
+    const speech = baseSpeech[i];
+    const pad = pads[i];
+    result[scenes[i].id] = {
+      tailPadSec: pad,
+      targetDurationSec: Number((speech + pad).toFixed(3)),
+    };
+  }
+  return result;
 }
 
 export function computeSceneTiming(

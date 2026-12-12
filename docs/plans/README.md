@@ -45,6 +45,7 @@ This directory contains the **Planning** baseline for **Cohabs Pantry — Maison
 | **`v0.16.0` — Live End-to-End QA & Hackathon Demo Playbook** | Documents the complete 10-stage live QA & stage demo flow across the Cohabs app (`docs/usage/live-demo-and-test-flow.md`) mapped to the jury rubric, and updates `src/lib/version.test.ts` to validate synced `VERSION.txt` / `package.json` dynamically across version bumps | `Complete & Verified` |
 | **`v0.16.1` — Short Pitch Video New-User Storyboard** | Adds a dedicated 98–110s shot-by-shot screen-recording user flow (`docs/usage/video-demo-user-flow.md`, excluding `/pitch`) showcasing every new Cohabs app feature for the pitch video | `Complete & Verified` |
 | **`v0.17.0` — Automated Narrated Pitch Video Pipeline** | Reusable Playwright + Gemini TTS (`gemini-2.5-flash-preview-tts`) + `ffmpeg` pipeline (`./run.sh generate-video`, `data/VIDEO_STORYBOARD.json`) producing a 16:9 phone-framed & bold-captioned `.mp4` walkthrough (`out/`, gitignored) excluding `/pitch` | `Complete & Verified` |
+| **`v0.18.0` — Pitch Video v2 (Touch Indicator, Matchmaking Diagram, 2:30 Runtime & Admin Scene)** | Upgrades the pitch video pipeline with animated touch/scroll finger indicators, Alfred-only branding, updated resident/CM script copy, standalone Matchmaking Algorithm diagram (`docs/usage/alfred-matchmaking-diagram.png`), `150s` auto-calibration, live `/admin` desktop scene, and `--local` self-contained mode | `Complete & Verified` |
 
 ---
 

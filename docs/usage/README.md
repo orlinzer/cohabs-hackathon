@@ -2,7 +2,7 @@
 
 > **Live Demo, Video & QA Guides:**
 > - [Live User Demo & End-to-End Test Playbook](./live-demo-and-test-flow.md) — 6-minute stage walkthrough, full QA checklist, and jury rubric mapping
-> - [Short Pitch Video User Flow](./video-demo-user-flow.md) — Shot-by-shot ~98–110s screen-recording storyboard for new residents (excludes `/pitch`)
+> - [Short Pitch Video User Flow](./video-demo-user-flow.md) — Shot-by-shot **2:30** walkthrough (with [Matchmaking Algorithm Diagram](./alfred-matchmaking-diagram.png), live `/admin`, & `./run.sh generate-video --local`, excludes `/pitch`)
 
 ## 1. Quickstart (Docker Compose)
 
@@ -51,7 +51,7 @@ Run `./run.sh help` at any time:
 ./run.sh migrate       # Run Drizzle migrations (app-scripts/migrate.mjs) against DATABASE_URL
 ./run.sh test          # Verify typegen, tsc, eslint, unit tests, and build in cohabs-hackathon
 ./run.sh validate-sh   # Validate POSIX shell syntax across run.sh and scripts/*.sh
-./run.sh generate-video # Build 16:9 narrated MP4 pitch video (Playwright + Gemini TTS + ffmpeg -> out/)
+./run.sh generate-video # Build 2:30 16:9 narrated MP4 pitch video (--local runs self-contained DB + server)
 ./run.sh version       # Print VERSION.txt
 ./run.sh version-update <X.Y.Z>  # Bump & sync VERSION.txt, package.json, package-lock.json (required pre-PR to dev)
 ```

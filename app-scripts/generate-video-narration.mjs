@@ -4,6 +4,7 @@ import fs from "node:fs";
 import path from "node:path";
 import {
   buildGeminiTtsPrompt,
+  calibrateSceneDurations,
   parsePcmMimeRate,
   validateVideoStoryboard,
 } from "../src/lib/video-storyboard.ts";
@@ -68,11 +69,11 @@ async function synthesizeSceneSpeech(ai, model, voice, prompt) {
   throw lastError;
 }
 
-async function convertToNormalizedWav(rawBytes, mimeType, wavOutPath, tailPadSec) {
+async function convertToSpeechWav(rawBytes, mimeType, speechWavPath) {
   const isPcm = /pcm|l16/i.test(mimeType);
   const tempRaw = path.join(
     AUDIO_DIR,
-    `${path.basename(wavOutPath, ".wav")}.raw.${isPcm ? "pcm" : "bin"}`,
+    `${path.basename(speechWavPath, ".wav")}.raw.${isPcm ? "pcm" : "bin"}`,
   );
   fs.writeFileSync(tempRaw, rawBytes);
 
@@ -81,29 +82,41 @@ async function convertToNormalizedWav(rawBytes, mimeType, wavOutPath, tailPadSec
       ? ["-f", "s16le", "-ar", String(parsePcmMimeRate(mimeType)), "-ac", "1", "-i", tempRaw]
       : ["-i", tempRaw];
 
-    const afFilter = [
-      "loudnorm=I=-16:TP=-1.5:LRA=11",
-      `apad=pad_dur=${tailPadSec.toFixed(2)}`,
-    ].join(",");
-
     await execFileAsync("ffmpeg", [
       "-y",
       ...inputArgs,
       "-af",
-      afFilter,
+      "loudnorm=I=-16:TP=-1.5:LRA=11",
       "-ar",
       "48000",
       "-ac",
       "2",
       "-c:a",
       "pcm_s16le",
-      wavOutPath,
+      speechWavPath,
     ]);
   } finally {
     if (fs.existsSync(tempRaw)) {
       fs.unlinkSync(tempRaw);
     }
   }
+}
+
+async function padSpeechWav(speechWavPath, finalWavPath, tailPadSec) {
+  await execFileAsync("ffmpeg", [
+    "-y",
+    "-i",
+    speechWavPath,
+    "-af",
+    `apad=pad_dur=${tailPadSec.toFixed(3)}`,
+    "-ar",
+    "48000",
+    "-ac",
+    "2",
+    "-c:a",
+    "pcm_s16le",
+    finalWavPath,
+  ]);
 }
 
 export async function generateAllNarration({
@@ -126,8 +139,8 @@ export async function generateAllNarration({
     const existing = JSON.parse(fs.readFileSync(durationsPath, "utf8"));
     for (const scene of storyboard.scenes) {
       const wavPath = path.join(AUDIO_DIR, `${scene.id}.wav`);
-      if (!fs.existsSync(wavPath)) {
-        throw new Error(`--skip-tts requested, but missing cached audio: ${wavPath}`);
+      if (!fs.existsSync(wavPath) || !existing[scene.id]) {
+        throw new Error(`--skip-tts requested, but missing cached audio for ${scene.id}`);
       }
     }
     console.log("Using cached Gemini TTS narration tracks.");
@@ -142,22 +155,21 @@ export async function generateAllNarration({
   }
 
   const ai = new GoogleGenAI({ apiKey, apiVersion: "v1beta" });
-  const durations = {};
+  const speechDurations = {};
 
   for (let i = 0; i < storyboard.scenes.length; i += 1) {
     const scene = storyboard.scenes[i];
-    const wavPath = path.join(AUDIO_DIR, `${scene.id}.wav`);
+    const speechWavPath = path.join(AUDIO_DIR, `${scene.id}.speech.wav`);
     const metaPath = path.join(AUDIO_DIR, `${scene.id}.meta.json`);
     const prompt = buildGeminiTtsPrompt(scene.voiceover);
     const cacheKey = hashCacheKey({
       model,
       voice,
       prompt,
-      tailPadSec: scene.tailPadSec,
     });
 
     let cacheHit = false;
-    if (!force && fs.existsSync(wavPath) && fs.existsSync(metaPath)) {
+    if (!force && fs.existsSync(speechWavPath) && fs.existsSync(metaPath)) {
       try {
         const meta = JSON.parse(fs.readFileSync(metaPath, "utf8"));
         if (meta.cacheKey === cacheKey) {
@@ -169,13 +181,13 @@ export async function generateAllNarration({
     }
 
     if (cacheHit) {
-      const sec = await getMediaDurationSec(wavPath);
-      durations[scene.id] = { wavPath, durationSec: sec, cached: true };
-      console.log(`  [${i + 1}/${storyboard.scenes.length}] ${scene.id}: using cached TTS (${sec.toFixed(2)}s)`);
+      const sec = await getMediaDurationSec(speechWavPath);
+      speechDurations[scene.id] = sec;
+      console.log(`  [${i + 1}/${storyboard.scenes.length}] ${scene.id}: cached speech (${sec.toFixed(2)}s)`);
       continue;
     }
 
-    console.log(`  [${i + 1}/${storyboard.scenes.length}] ${scene.id}: synthesizing Gemini TTS (${model}, voice=${voice})...`);
+    console.log(`  [${i + 1}/${storyboard.scenes.length}] ${scene.id}: synthesizing TTS (${model}, voice=${voice})...`);
     const { base64Data, mimeType } = await synthesizeSceneSpeech(
       ai,
       model,
@@ -183,9 +195,10 @@ export async function generateAllNarration({
       prompt,
     );
     const audioBytes = Buffer.from(base64Data, "base64");
-    await convertToNormalizedWav(audioBytes, mimeType, wavPath, scene.tailPadSec);
+    await convertToSpeechWav(audioBytes, mimeType, speechWavPath);
 
-    const sec = await getMediaDurationSec(wavPath);
+    const sec = await getMediaDurationSec(speechWavPath);
+    speechDurations[scene.id] = sec;
     fs.writeFileSync(
       metaPath,
       JSON.stringify(
@@ -195,22 +208,48 @@ export async function generateAllNarration({
           voice,
           mimeType,
           cacheKey,
-          durationSec: sec,
+          speechDurationSec: sec,
           generatedAt: new Date().toISOString(),
         },
         null,
         2,
       ),
     );
-    durations[scene.id] = { wavPath, durationSec: sec, cached: false };
-    console.log(`      -> ready (${sec.toFixed(2)}s)`);
+    console.log(`      -> speech ready (${sec.toFixed(2)}s)`);
 
     if (i < storyboard.scenes.length - 1) {
       await sleep(450);
     }
   }
 
+  // Calibrate per-scene trailing silence so total runtime hits targetTotalDurationSec (~150s / 2:30)
+  const calibrated = calibrateSceneDurations(
+    speechDurations,
+    storyboard.scenes,
+    storyboard.targetTotalDurationSec,
+  );
+  const durations = {};
+
+  for (const scene of storyboard.scenes) {
+    const speechWavPath = path.join(AUDIO_DIR, `${scene.id}.speech.wav`);
+    const wavPath = path.join(AUDIO_DIR, `${scene.id}.wav`);
+    const cal = calibrated[scene.id];
+    await padSpeechWav(speechWavPath, wavPath, cal.tailPadSec);
+    const finalSec = await getMediaDurationSec(wavPath);
+    durations[scene.id] = {
+      wavPath,
+      speechDurationSec: speechDurations[scene.id],
+      tailPadSec: cal.tailPadSec,
+      durationSec: finalSec,
+    };
+  }
+
   fs.writeFileSync(durationsPath, JSON.stringify(durations, null, 2));
+  const totalSec = Object.values(durations).reduce(
+    (sum, item) => sum + Number(item.durationSec || 0),
+    0,
+  );
+  console.log(`Calibrated narration total across ${storyboard.scenes.length} scenes: ${totalSec.toFixed(2)}s (target=${storyboard.targetTotalDurationSec}s).`);
   return durations;
 }
 
@@ -219,10 +258,5 @@ if (import.meta.url === `file://${process.argv[1]}`) {
   const skipTts = process.argv.includes("--skip-tts");
   const voiceIdx = process.argv.indexOf("--voice");
   const voiceOverride = voiceIdx >= 0 ? process.argv[voiceIdx + 1] : undefined;
-  const result = await generateAllNarration({ force, skipTts, voiceOverride });
-  const totalSec = Object.values(result).reduce(
-    (sum, item) => sum + Number(item.durationSec || 0),
-    0,
-  );
-  console.log(`Gemini TTS narration complete: ${Object.keys(result).length} scenes, total ${totalSec.toFixed(2)}s.`);
+  await generateAllNarration({ force, skipTts, voiceOverride });
 }

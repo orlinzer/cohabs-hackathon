@@ -1,20 +1,20 @@
-# Requirements Implementation Status (`v0.11.0`) — Cohabs Meetups
+# Requirements Implementation Status (`v0.12.0`) — Cohabs Meetups
 
-This document tracks per-requirement implementation status across all **75 implementation requirements** (`47 FR`, `12 NFR`, `8 ARC`, `8 TEC`) mapped to **16 stakeholder needs** (`STK-001`–`STK-016`) at **`v0.11.0`** (Full Meetups Rebrand, Demo Push & Summary Center, Real Mock Data Enrichment & MCP Jury Rubric).
+This document tracks per-requirement implementation status across all **76 implementation requirements** (`48 FR`, `12 NFR`, `8 ARC`, `8 TEC`) mapped to **16 stakeholder needs** (`STK-001`–`STK-016`) at **`v0.12.0`** (Admin User Removal & Safe Account Cleanup).
 
 It mirrors the `Status` column inside [functional-requirements.md](./functional-requirements.md), [non-functional-requirements.md](./non-functional-requirements.md), and [architectural-technical-requirements.md](./architectural-technical-requirements.md), backed by verified code artifacts, unit & Postgres 17 integration suites, and build verification.
 
 ---
 
-## Executive Scorecard (`v0.11.0`)
+## Executive Scorecard (`v0.12.0`)
 
-| Requirement Category         | Total | `Implemented (v0.1.0–v0.11.0)` | `Partial` | `Planned` | Spec Source                                                                                                                               |
+| Requirement Category         | Total | `Implemented (v0.1.0–v0.12.0)` | `Partial` | `Planned` | Spec Source                                                                                                                               |
 | ---------------------------- | ----: | -----------------------------: | --------: | --------: | ----------------------------------------------------------------------------------------------------------------------------------------- |
-| **Functional (`FR-*`)**      |    47 |                             47 |         0 |         0 | [functional-requirements.md](./functional-requirements.md)                                                                                |
+| **Functional (`FR-*`)**      |    48 |                             48 |         0 |         0 | [functional-requirements.md](./functional-requirements.md)                                                                                |
 | **Non-Functional (`NFR-*`)** |    12 |                             12 |         0 |         0 | [non-functional-requirements.md](./non-functional-requirements.md)                                                                        |
 | **Architectural (`ARC-*`)**  |     8 |                              8 |         0 |         0 | [architectural-technical-requirements.md](./architectural-technical-requirements.md#2-architectural-requirements-arc-001--arc-007)        |
 | **Technical (`TEC-*`)**      |     8 |                              8 |         0 |         0 | [architectural-technical-requirements.md](./architectural-technical-requirements.md#3-technical--operational-requirements-tec-001--tec-008) |
-| **Total**                    | **75** |                        **75** |     **0** |     **0** | **All 3 Requirement Suites (100% Complete; 0 Open `v0.1.0`–`v0.11.0` Items)**                                                             |
+| **Total**                    | **76** |                        **76** |     **0** |     **0** | **All 3 Requirement Suites (100% Complete; 0 Open `v0.1.0`–`v0.12.0` Items)**                                                             |
 
 ### Delivery Milestones Breakdown
 
@@ -31,6 +31,7 @@ It mirrors the `Status` column inside [functional-requirements.md](./functional-
 | **Requirements PDF & `@hackathon/ui`** | `v0.9.0` | `Verified Complete` | `4` newly `Implemented (v0.9.0)` (`68` cumulative Implemented; `0` open items) |
 | **UX Review, Onboarding & Fixes** | `v0.10.0` | `Verified Complete` | `4` newly `Implemented (v0.10.0)` (`72` cumulative Implemented; `0` open items) |
 | **Meetups Rebrand, Demo Push & Mock Enrichment** | `v0.11.0` | `Verified Complete` | `3` newly `Implemented (v0.11.0)` (`75` cumulative Implemented; `0` open items) |
+| **Admin User Removal** | `v0.12.0` | `Verified Complete` | `1` newly `Implemented (v0.12.0)` (`76` cumulative Implemented; `0` open items) |
 
 ---
 
@@ -113,6 +114,7 @@ Every requirement below satisfies its acceptance criteria cleanly and is verifie
 | **FR-UX-005**    | `FR`     | `Implemented (v0.11.0)` | `cohab-hackathon-ui/drizzle/0007_rename_sparks_to_meetups.sql`, `src/app/(community)/meetups/page.tsx`, `src/app/api/community/meetups/*`, `src/lib/{community-types,community-validation,cohabs-perks,matcher,community-store,gemini-matcher}.ts`, `src/components/{admin-console-client,pitch-screen-client,community-provider,app-shell,persona-switcher}.tsx` | Zero remaining `spark` product identifiers in `cohab-hackathon-ui/src/` & `SEED_COMMUNITY.json`; `0007` Postgres 17 migration + `integration.test.ts` (`4/4`) + `next build` (`44` routes) passing |
 | **FR-NOTIF-001** | `FR`     | `Implemented (v0.11.0)` | `cohab-hackathon-ui/src/components/notification-center-modal.tsx`, `src/components/{community-provider,cohabs-ui,profile-preferences-client,app-shell}.tsx` | Live Web Notification API + Quiet Hours / Weekly Cap / In-App Only gating + Daily/Weekly Summary Copy/WhatsApp preview compiled cleanly (`tsc` & `next build` green) |
 | **FR-DATA-001**  | `FR`     | `Implemented (v0.11.0)` | `cohab-hackathon-ui/scripts/build-seed-from-mock.mjs`, `data/SEED_COMMUNITY.json`, `src/app/(community)/{home,explore}/page.tsx`, `src/components/{admin-console-client,pitch-screen-client}.tsx` | Real `tickets.csv` (`144` tickets), `rooms.csv` occupancy %, `clubs.csv` (`24` clubs), `members.csv` `birthDate` (`532` residents), and MCP `hackathon://jury-criteria` weights verified in `matcher.test.ts` (`39/39`), `/api/community` & `200` SSR checks |
+| **FR-ADMIN-005** | `FR`     | `Implemented (v0.12.0)` | `cohab-hackathon-ui/src/lib/{admin-user-policy,auth-service,validation}.ts`, `src/app/api/admin/users/route.ts`, `src/components/admin-console-client.tsx` | Admin user removal verified with unit tests (`admin-user-policy.test.ts`), Postgres integration test (`integration.test.ts`), `tsc`, `eslint`, and `next build` |
 | **ARC-008**      | `ARC`    | `Implemented (v0.4.0)` | `cohab-hackathon-ui/drizzle/0003_community_matching.sql`, `src/db/schema.ts`, `src/lib/community-store.ts`, `data/SEED_COMMUNITY.json` | `npm run db:migrate` applied `0000`–`0003` cleanly in Postgres 17; `integration.test.ts` (`3/3`) & scraper `verify` (`4/4`) pass |
 | **TEC-008**      | `TEC`    | `Implemented (v0.2.0)` | `README.md`, `AGENTS.md`, `CLAUDE.md`, `.github/copilot-instructions.md`, `.agents/rules/*`, submodule `AGENTS.md`, `docs/{plans,requirements,design,adr,workflow,usage}/*` | Complete ISO/IEC/IEEE 29148 plan, requirements, design, SDLC/git-branching, ADR & verification logs (`55` IDs, `0` broken links) |
 

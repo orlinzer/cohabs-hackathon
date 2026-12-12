@@ -443,61 +443,6 @@ function main() {
   const messages = [];
   const participantPairSeen = new Set();
 
-  function buildDinnerKitForMeetup(title, activityTag, ownerMember) {
-    const lower = `${title} ${activityTag}`.toLowerCase();
-    if (
-      !lower.includes("cook") &&
-      !lower.includes("pasta") &&
-      !lower.includes("dinner") &&
-      !lower.includes("sourdough") &&
-      !lower.includes("ramen") &&
-      !lower.includes("tapas")
-    ) {
-      return null;
-    }
-    const ownerFirst = ownerMember ? ownerMember.name.split(" ")[0] : "Host";
-    const ownerId = ownerMember ? ownerMember.id : null;
-    if (lower.includes("pasta")) {
-      return {
-        enabled: true,
-        mode: "bring_items",
-        recipeName: "Fresh Cacio e Pepe & Burrata Night",
-        totalBoxEur: 28.5,
-        items: [
-          { id: "dk_1", name: "Artisan Tonnarelli Pasta", qty: "800g", claimedByMemberId: ownerId, claimedByName: ownerFirst },
-          { id: "dk_2", name: "Pecorino Romano & Black Pepper", qty: "250g", claimedByMemberId: null, claimedByName: null },
-          { id: "dk_3", name: "Burrata & Cherry Tomatoes", qty: "2 packs", claimedByMemberId: null, claimedByName: null },
-          { id: "dk_4", name: "Sourdough Baguette & Olive Oil", qty: "2 loaves", claimedByMemberId: null, claimedByName: null },
-        ],
-      };
-    }
-    if (lower.includes("sourdough")) {
-      return {
-        enabled: true,
-        mode: "cohabs_box",
-        recipeName: "Sourdough & Roasted Tomato Soup Kit",
-        totalBoxEur: 24.0,
-        items: [
-          { id: "dk_1", name: "Organic Bread Flour & Starter", qty: "1.5kg", claimedByMemberId: ownerId, claimedByName: ownerFirst },
-          { id: "dk_2", name: "San Marzano Tomatoes & Garlic", qty: "3 tins", claimedByMemberId: null, claimedByName: null },
-          { id: "dk_3", name: "Fresh Basil & Plant Cream", qty: "1 bunch", claimedByMemberId: null, claimedByName: null },
-        ],
-      };
-    }
-    return {
-      enabled: true,
-      mode: "bring_items",
-      recipeName: "Homemade Miso Ramen & Crispy Tofu Kit",
-      totalBoxEur: 32.0,
-      items: [
-        { id: "dk_1", name: "Fresh Ramen Noodles & Miso Paste", qty: "1 pack", claimedByMemberId: ownerId, claimedByName: ownerFirst },
-        { id: "dk_2", name: "Shiitake Mushrooms & Bok Choy", qty: "500g", claimedByMemberId: null, claimedByName: null },
-        { id: "dk_3", name: "Smoked Tofu & Free-Range Eggs", qty: "6 pcs", claimedByMemberId: null, claimedByName: null },
-        { id: "dk_4", name: "Scallions, Sesame & Chili Crisp", qty: "1 jar", claimedByMemberId: null, claimedByName: null },
-      ],
-    };
-  }
-
   function addParticipant(meetupId, memberId, status, joinedAt, commitmentStatus) {
     if (!seenMemberIds.has(memberId)) return false;
     const pairKey = `${meetupId}::${memberId}`;
@@ -547,7 +492,6 @@ function main() {
     const status =
       evtAttendees.length >= minParticipants ? "confirmed" : "suggested";
 
-    const creatorMember = members.find((m) => m.id === creatorId) ?? members[0];
     meetups.push({
       id: evt.id,
       city: cityName,
@@ -570,12 +514,10 @@ function main() {
         status === "confirmed"
           ? `Meet at ${hostHouse.name} Common Area (${scheduledLabel}) — confirm attendance in chat!`
           : "",
-      dinnerKit: buildDinnerKitForMeetup(evt.title, activityTag, creatorMember),
       scope: "city",
       videoLink: null,
       partnerPerkId: null,
       aiWhyMatched: "",
-      estimatedCost: "Free",
       createdAt: "2026-12-11T10:00:00.000Z",
     });
 
@@ -596,18 +538,18 @@ function main() {
     {
       city: "Brussels",
       houseId: "flagey-10",
-      title: "Flagey 10 Friday Ramen & Dinner Kit",
+      title: "Flagey 10 Friday Ramen Night",
       activityTag: "Cooking",
       cohabsCategory: "Create",
       timeSlot: "fri_eve",
       scheduledLabel: "Fri 19:30 · 2h",
       location: "Cohabs Flagey 10 Kitchen",
       description:
-        "In-house cozy dinner for opted-in Flagey 10 housemates — claim 1 ingredient or split a €8/person Cohabs Dinner Box.",
+        "In-house cozy dinner for opted-in Flagey 10 housemates — cook together in the shared kitchen.",
       minParticipants: 3,
       maxParticipants: 6,
       origin: "auto_match",
-      msg: "Grabbed noodles & miso! Claim scallions or tofu in the Dinner Kit panel below.",
+      msg: "Grabbed noodles & miso! Meet in the kitchen at 19:30.",
     },
     {
       city: "Brussels",
@@ -818,7 +760,6 @@ function main() {
       scope: "global_virtual",
       videoLink: "https://meet.jit.si/cohabs-meetup-global-cowork",
       aiWhyMatched: "Matched across 6 countries on midday Tech & Coffee overlap.",
-      estimatedCost: "Free",
       msg: "Drop in from any kitchen or desk across our 6 countries!",
     },
     {
@@ -838,7 +779,6 @@ function main() {
       scope: "global_virtual",
       videoLink: "https://meet.jit.si/cohabs-meetup-global-languages",
       aiWhyMatched: "Optimal 6–8 group size with Language Exchange & Travel fans worldwide.",
-      estimatedCost: "Free",
       msg: "¡Hola! Salut! Ready for 25 min FR / ES / EN?",
     },
   ];
@@ -884,12 +824,10 @@ function main() {
       origin: tpl.origin,
       createdByMemberId: creator.id,
       finalizedPlan: "",
-      dinnerKit: buildDinnerKitForMeetup(tpl.title, tpl.activityTag, creator),
       scope: tpl.scope ?? "city",
       videoLink: tpl.videoLink ?? null,
       partnerPerkId: tpl.partnerPerkId ?? null,
       aiWhyMatched: tpl.aiWhyMatched ?? "",
-      estimatedCost: tpl.estimatedCost ?? "Free",
       createdAt: "2026-12-11T18:00:00.000Z",
     });
 

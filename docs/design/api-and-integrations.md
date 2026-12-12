@@ -1,6 +1,6 @@
 # API & Integrations
 
-## 1. Community Matching Endpoints (`cohab-hackathon-ui`)
+## 1. Community Matching Endpoints
 
 With `DEMO_MODE=false` (default), all `/api/community/*` read/write endpoints require an authenticated session (`401 Unauthorized` when missing), and `POST /api/community/reset` + `/api/admin/*` require an `admin` role (`403 Forbidden` for members).
 
@@ -8,20 +8,16 @@ With `DEMO_MODE=false` (default), all `/api/community/*` read/write endpoints re
 | --- | --- | --- |
 | `GET /api/health` | Public | Runs `SELECT 1` against Postgres (`200` connected / `503` disconnected) |
 | `GET /api/version` | Public (`Cache-Control: no-store`) | Returns deployed version payload `{ name, version, tag, source, commitSha, environment, ai }` (`src/lib/version.ts` + `src/lib/gemini-config.ts`) |
-| `GET /api/community?houseId=...` | Authenticated (`401` if anon) | Auto-seeds Brussels community houses/members/sparks if empty, auto-links `house_members.user_id`, and returns `{ house, houses, members, sparks, participants, messages, demoMode, currentUser, currentMemberId, health }` |
-| `POST /api/community/match` | Authenticated | Runs `generateProactiveSparks` for the active city/house or a target resident and persists new non-duplicate Sparks |
-| `POST /api/community/sparks` | Authenticated | Creates a custom or 2-person buddy Spark and automatically joins the creator |
-| `POST /api/community/sparks/[id]/respond` | Authenticated | Records `join`, `pass`, `leave`, `lock_in`, or `tentative` and updates Spark status to `confirmed` when `joined >= minParticipants` |
-| `POST /api/community/sparks/[id]/finalize` | Authenticated | Locks a group-finalized `finalizedPlan` in chat and posts a confirmation message |
-| `POST /api/community/sparks/[id]/dinner-kit` | Authenticated | Enables/disables a Cohabs HelloFresh Dinner Kit, toggles `bring_items` vs `cohabs_box`, or claims/unclaims an ingredient item |
-| `POST /api/community/sparks/[id]/messages` | Authenticated | Posts a group icebreaker chat message to `spark_messages` |
-| `PATCH /api/community/members/[id]` | Authenticated | Updates `interests`, `wantToTry`, `availability`, `groupSizePref`, `openToCrossHouse`, `isAwayThisWeek`, `optedInThisWeekend`, `weekendNote`, `socialScope`, `job`, or `bio` |
-| `POST /api/community/kudos` | Authenticated | Awards `+1` House Hero kudos point (`hero_points`) to a fellow resident |
+| `GET /api/community?houseId=...` | Authenticated (`401` if anon) | Auto-seeds community houses/members/meetups if empty, auto-links `house_members.user_id`, and returns `{ house, houses, members, meetups, participants, messages, demoMode, currentUser, currentMemberId, health }` |
+| `POST /api/community/match` | Authenticated | Runs 3-stage matching (`gemini-matcher.ts` / `matcher.ts`) for the active city/house or resident and persists new non-duplicate Meetups |
+| `POST /api/community/meetups` | Authenticated | Creates a custom or 2-person buddy Meetup and automatically joins the creator |
+| `POST /api/community/meetups/[id]/respond` | Authenticated | Records `join`, `pass`, `leave`, `lock_in`, or `tentative` and updates Meetup status to `confirmed` when `joined >= minParticipants` |
+| `POST /api/community/meetups/[id]/finalize` | Authenticated | Locks a group-finalized `finalizedPlan` in chat and posts a confirmation message |
+| `POST /api/community/meetups/[id]/messages` | Authenticated | Posts a group icebreaker chat message to `meetup_messages` |
+| `PATCH /api/community/members/[id]` | Authenticated | Updates `interests`, `wantToTry`, `availability`, `groupSizePref`, `socialScope`, `socialScopes`, `preferredTimeWindow`, `optedInThisWeekend`, `weekendNote`, notification caps, quiet hours, or pause toggle |
 | `POST /api/community/join` | Authenticated | Joins a Cohabs house via `inviteCode` with optional initial interests & availability |
-| `POST /api/community/reset` | Admin (`403` for members) | Resets houses, members, sparks, participants, and messages back to `SEED_COMMUNITY.json` |
-| `GET/POST/DELETE /api/admin/community` | Admin only | Inspects Ops Health & Retention Radar metrics, triggers city-wide or isolated-resident Auto-Spark matching, and cancels/moderates Sparks |
-
-*(Legacy `/api/pantry/*` endpoints remain available for backward compatibility.)*
+| `POST /api/community/reset` | Admin (`403` for members) | Resets houses, members, meetups, participants, and messages back to `SEED_COMMUNITY.json` |
+| `GET/POST/DELETE /api/admin/community` | Admin only | Inspects Ops Health & Retention Radar metrics, triggers city-wide or isolated-resident Auto-Match, and cancels/moderates Meetups |
 
 ## 2. Auth & Strict Admin RBAC Endpoints
 
@@ -31,15 +27,10 @@ With `DEMO_MODE=false` (default), all `/api/community/*` read/write endpoints re
 | `POST /api/auth/login` | Public | Verifies scrypt hash and sets HTTP-only `cohabs_session` cookie |
 | `POST /api/auth/logout` | Public | Revokes session in DB and clears cookie |
 | `GET /api/me` | Authenticated | Returns current user (`401` if unauthenticated) |
-| `GET/PATCH/DELETE /api/admin/users` | Admin only (`403` for members) | List users, grant/revoke `admin` (owner protected), assign user house, link `house_members.user_id`, or remove non-owner users (`DELETE ?userId=<uuid>` or JSON `{ userId }`, returning `{ ok: true, deletedUser, removedMemberIds }`) |
+| `GET/PATCH/DELETE /api/admin/users` | Admin only (`403` for members) | List users, grant/revoke `admin` (owner protected), assign user house, link `house_members.user_id`, or remove non-owner users (`DELETE ?userId=<uuid>`) |
 | `GET/POST /api/admin/houses` | Admin only | List or create Cohabs houses |
-| `GET/PATCH/DELETE /api/admin/products` | Admin only | Inspect catalog + `scrape_runs`, edit prices, delete non-seed items |
-| `GET /api/admin/orders` | Admin only | Audit all confirmed `batch_orders` |
 
-## 3. Scraper Integration (`cohab-hackathon-scriper`)
-
-- Queries `https://prices.openfoodfacts.org/api/v1/prices` filtered to Belgian supermarket locations (`Delhaize` `1408`/`1411`, `Carrefour Market` `2334`, `Colruyt` `3822`/`5881`/`1545`) in `EUR`, falling back to `src/offline-fixture.ts` if offline.
-- Upserts normalized products into `products` on `external_code` and logs each execution in `scrape_runs`.
+*(Note: Legacy `/api/pantry/*`, `/api/admin/orders`, `/api/admin/products`, and `/api/community/meetups/[id]/dinner-kit` endpoints were removed in `v0.20.0`.)*
 - **`v0.9.0` Community APIs & Gemini Server Integration (`cohab-hackathon-ui`):**
   - `GET / POST / DELETE /api/community/availabilities` manages 3-mode flexible resident availability records (`specific_date`, `recurring_weekday`, `calendar_sync`).
   - `POST /api/community/match` runs `src/lib/gemini-matcher.ts` (`import "server-only"`; reads `GEMINI_API_KEY` server-side via `@google/genai`): Stage 1 filter (incl. same-slot RSVP conflict check & budget enforcement) -> Stage 2 `gemini-embedding-2` cosine similarity (`0.40 * interest + 0.30 * availability + 0.20 * perk_fit + 0.10 * novelty`) -> Stage 3 `gemini-4-hydrogen` / `gemini-3.5-flash-lite` structured JSON proposal synthesis with automatic deterministic fallback when offline or rate-limited.

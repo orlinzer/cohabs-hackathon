@@ -31,7 +31,7 @@ const JURY_CRITERIA_WEIGHTS = [
   {
     label: "Innovation & Creativity",
     weight: 25,
-    note: "Proactive Alfred AI micro-groups + Perk & HelloFresh Kitchen Splits",
+    note: "Proactive Alfred AI micro-groups + 22 Real Local Partner Perks",
   },
   {
     label: "Execution & Demonstration",

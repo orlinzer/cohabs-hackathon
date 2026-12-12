@@ -2,14 +2,8 @@ import assert from "node:assert/strict";
 import { randomUUID } from "node:crypto";
 import { after, before, describe, it } from "node:test";
 import { Pool } from "pg";
-import { calculateBatchSplit, formatBatchSummary, roundEur } from "./split.ts";
-import type { BatchItem, CatalogProduct, HouseMember, SeedData } from "./pantry-types.ts";
-import { readFileSync } from "node:fs";
 
 const DATABASE_URL = process.env.DATABASE_URL;
-const seedData = JSON.parse(
-  readFileSync(new URL("../../data/SEED_CATALOG.json", import.meta.url), "utf8"),
-) as SeedData;
 
 describe(
   "PostgreSQL integration",
@@ -36,11 +30,7 @@ describe(
         "users",
         "sessions",
         "houses",
-        "products",
-        "scrape_runs",
         "house_members",
-        "batch_items",
-        "batch_orders",
         "meetups",
         "meetup_participants",
         "meetup_messages",
@@ -71,8 +61,8 @@ describe(
       );
 
       await pool.query(
-        `INSERT INTO meetups (id, city, house_id, title, activity_tag, cohabs_category, description, time_slot, scheduled_label, location, min_participants, max_participants, status, origin, created_by_member_id, finalized_plan, dinner_kit)
-         VALUES ($1, 'Brussels', $2, 'Integration Test 5K', 'Running', 'Move', 'Test meetup', 'sat_morn', 'Sat 10:00', 'Front Door', 2, 4, 'suggested', 'auto_match', $3, 'Meet at 10:00 sharp', '{"enabled":true,"mode":"bring_items","recipeName":"Test Kit","totalBoxEur":24,"items":[]}'::jsonb);`,
+        `INSERT INTO meetups (id, city, house_id, title, activity_tag, cohabs_category, description, time_slot, scheduled_label, location, min_participants, max_participants, status, origin, created_by_member_id, finalized_plan)
+         VALUES ($1, 'Brussels', $2, 'Integration Test 5K', 'Running', 'Move', 'Test meetup', 'sat_morn', 'Sat 10:00', 'Front Door', 2, 4, 'suggested', 'auto_match', $3, 'Meet at 10:00 sharp');`,
         [testMeetupId, testHouseId, testMemberId],
       );
 
@@ -99,74 +89,6 @@ describe(
         testMemberId,
       ]);
       await pool.query(`DELETE FROM houses WHERE id = $1;`, [testHouseId]);
-    });
-
-    it("enforces unique email and persists custom product + cent-exact order", async () => {
-      const testProductId = `itest-${randomUUID().slice(0, 8)}`;
-      await pool.query(
-        `INSERT INTO houses (id, name, neighborhood, next_batch_cutoff, delivery_fee_eur, invite_code)
-         VALUES ('maison-louise', 'Cohabs Maison Louise', 'Ixelles, Brussels', 'Sunday 18:00', 5.95, 'LOUISE-2026')
-         ON CONFLICT (id) DO NOTHING;`,
-      );
-
-      await pool.query(
-        `INSERT INTO products (id, name, brand, store, category, unit, price_eur, image_url, dietary_tags, is_staple, source, external_code)
-         VALUES ($1, 'Integration Test Olive Oil', 'Delhaize', 'Delhaize', 'Kitchen Basics', '1L', 10.00, '/images/products/p1.jpg', '["vegan"]'::jsonb, false, 'custom', $2);`,
-        [testProductId, `custom:${testProductId}`],
-      );
-
-      const members: HouseMember[] = seedData.members.slice(0, 3);
-      const catalog: CatalogProduct[] = [
-        {
-          id: testProductId,
-          name: "Integration Test Olive Oil",
-          brand: "Delhaize",
-          store: "Delhaize",
-          category: "Kitchen Basics",
-          unit: "1L",
-          priceEur: 10.0,
-          dietaryTags: ["vegan"],
-          isStaple: false,
-        },
-      ];
-      const items: BatchItem[] = [
-        {
-          id: "itest-b1",
-          productId: testProductId,
-          quantity: 1,
-          status: "running_low",
-          splitMode: "all_home",
-          optedInMemberIds: [],
-          addedByMemberId: "m1",
-        },
-      ];
-
-      const split = calculateBatchSplit(items, catalog, members, 5.95);
-      assert.equal(split.grandTotal, 15.95);
-      const sum = roundEur(
-        split.memberBreakdowns.reduce((acc, m) => acc + m.total, 0),
-      );
-      assert.equal(sum, split.grandTotal);
-
-      const summary = formatBatchSummary(seedData.house, split);
-      const refCode = `IT-${randomUUID().slice(0, 6).toUpperCase()}`;
-
-      await pool.query(
-        `INSERT INTO batch_orders (house_id, reference_code, total_eur, active_member_count, summary_text, confirmed_by_member_id)
-         VALUES ('maison-louise', $1, $2, $3, $4, 'm1');`,
-        [refCode, split.grandTotal.toFixed(2), split.activePayerCount, summary],
-      );
-
-      const orderRes = await pool.query<{ reference_code: string }>(
-        `SELECT reference_code FROM batch_orders WHERE reference_code = $1;`,
-        [refCode],
-      );
-      assert.equal(orderRes.rows.length, 1);
-
-      await pool.query(`DELETE FROM batch_orders WHERE reference_code = $1;`, [
-        refCode,
-      ]);
-      await pool.query(`DELETE FROM products WHERE id = $1;`, [testProductId]);
     });
 
     it("supports v0.11.0 renamed meetups, partners, lease metrics, social_scopes, and global_virtual columns", async () => {
@@ -196,7 +118,7 @@ describe(
 
       await pool.query(
         `INSERT INTO partners (id, name, category, city, offer_headline, description, is_featured_sponsor)
-         VALUES ($1, 'HelloFresh Test', 'Food & Drinks', 'Global', '35% Off Box', 'Sponsor test', true);`,
+         VALUES ($1, 'Tero Padel Test', 'Sport', 'Brussels', 'Discounted Court', 'Partner test', false);`,
         [testPartnerId],
       );
 
@@ -204,11 +126,11 @@ describe(
         `INSERT INTO meetups (
            id, city, house_id, title, activity_tag, cohabs_category, description, time_slot,
            scheduled_label, location, min_participants, max_participants, status, origin,
-           created_by_member_id, scope, video_link, partner_perk_id, ai_why_matched, estimated_cost
+           created_by_member_id, scope, video_link, partner_perk_id, ai_why_matched
          ) VALUES (
            $1, 'Global', $2, 'Virtual Design Trivia', 'Trivia', 'Connect', 'Cross-city video call',
            'sun_aft', 'Sun 16:00', 'Global Video Room', 3, 8, 'suggested', 'auto_match',
-           $3, 'global_virtual', 'https://meet.jit.si/cohabs-test-room', $4, 'Matched on Design + Sunday slot', 'Free'
+           $3, 'global_virtual', 'https://meet.jit.si/cohabs-test-room', $4, 'Matched on Design + Sunday slot'
          );`,
         [testMeetupId, testHouseId, testMemberId, testPartnerId],
       );

@@ -1,3 +1,5 @@
+import type { CommunityHouse, CommunityMember } from "./community-types";
+
 export interface LanguageOption {
   id: string;
   label: string;
@@ -297,3 +299,79 @@ export const COHABS_MILESTONE_GROUPS: MilestoneCategoryGroup[] = [
 ];
 
 export const TOTAL_MILESTONE_BADGES = 24;
+
+export interface FeedbackPromptItem {
+  id: string;
+  question: string;
+  detail?: string;
+  dateLabel: string;
+  defaultStatus: "pending" | "answered";
+  defaultRating?: 1 | 2 | 3 | 4 | 5;
+}
+
+export const COHABS_FEEDBACK_ITEMS: FeedbackPromptItem[] = [
+  {
+    id: "fb_inc_1",
+    question: "Are you happy with your last incident resolution?",
+    detail: "Correct check-in inventory photos for room 4",
+    dateLabel: "8 Dec 2026",
+    defaultStatus: "pending",
+  },
+  {
+    id: "fb_inc_2",
+    question: "Are you happy with your last incident resolution?",
+    dateLabel: "4 Dec 2026",
+    defaultStatus: "pending",
+  },
+  {
+    id: "fb_movein_1",
+    question: "How smooth was your Cohabs welcome & house key handover?",
+    detail: "Welcome pack & door access setup",
+    dateLabel: "25 Oct 2026",
+    defaultStatus: "answered",
+    defaultRating: 5,
+  },
+];
+
+const HOUSE_STREET_ADDRESS_MAP: Record<string, string> = {
+  "chatelain-50": "Rue Paul Emile Janson 50, Ixelles 1050, Brussels",
+  "flagey-10": "Place Eugène Flagey 10, Ixelles 1050, Brussels",
+  "jourdan-20": "Place Jourdan 20, Etterbeek 1040, Brussels",
+  "ambiorix-37": "Square Ambiorix 37, Brussels 1000, Brussels",
+  "botanique-247": "Rue Royale 247, Schaerbeek 1030, Brussels",
+  "parvis-16": "Parvis de Saint-Gilles 16, Saint-Gilles 1060, Brussels",
+};
+
+export interface HouseStayMockDetails {
+  houseShort: string;
+  roomLabel: string;
+  address: string;
+  moveInDate: string;
+  moveOutDate: string;
+  nextDueDate: string;
+  amountOwingEur: number;
+  paymentMethod: string;
+}
+
+export function getHouseStayMockDetails(
+  house: Pick<CommunityHouse, "id" | "name" | "neighborhood" | "city" | "avgRentEur">,
+  member: Pick<CommunityMember, "room" | "moveInDate" | "moveOutDate">,
+): HouseStayMockDetails {
+  const houseShort = house.name.replace(/^Cohabs\s+/i, "").trim() || house.name;
+  const rawRoom = (member.room || "Room 4").trim();
+  const roomNumMatch = rawRoom.match(/(\d+)/);
+  const roomLabel = roomNumMatch ? `Room # ${roomNumMatch[1]}` : rawRoom;
+  const address =
+    HOUSE_STREET_ADDRESS_MAP[house.id] ?? `${house.neighborhood}, ${house.city}`;
+
+  return {
+    houseShort,
+    roomLabel,
+    address,
+    moveInDate: "Oct 24, 2026",
+    moveOutDate: "Nov 25, 2027",
+    nextDueDate: "Jan 2, 2027",
+    amountOwingEur: house.avgRentEur ? Math.round(house.avgRentEur) : 1644,
+    paymentMethod: "Bank transfer",
+  };
+}

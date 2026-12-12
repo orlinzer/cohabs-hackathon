@@ -26019,12 +26019,10 @@
       "origin": "member_meetup",
       "createdByMemberId": "usr_00088",
       "finalizedPlan": "Meet at Cohabs Ambiorix 37 Common Area (Wed 30 Dec · 18:00) — confirm attendance in chat!",
-      "dinnerKit": null,
       "scope": "city",
       "videoLink": null,
       "partnerPerkId": null,
       "aiWhyMatched": "",
-      "estimatedCost": "Free",
       "createdAt": "2026-12-11T10:00:00.000Z"
     },
     {
@@ -26044,47 +26042,10 @@
       "origin": "member_meetup",
       "createdByMemberId": "usr_00510",
       "finalizedPlan": "Meet at Cohabs Ambiorix 37 Common Area (Fri 18 Dec · 19:00) — confirm attendance in chat!",
-      "dinnerKit": {
-        "enabled": true,
-        "mode": "bring_items",
-        "recipeName": "Homemade Miso Ramen & Crispy Tofu Kit",
-        "totalBoxEur": 32,
-        "items": [
-          {
-            "id": "dk_1",
-            "name": "Fresh Ramen Noodles & Miso Paste",
-            "qty": "1 pack",
-            "claimedByMemberId": "usr_00510",
-            "claimedByName": "Luca"
-          },
-          {
-            "id": "dk_2",
-            "name": "Shiitake Mushrooms & Bok Choy",
-            "qty": "500g",
-            "claimedByMemberId": null,
-            "claimedByName": null
-          },
-          {
-            "id": "dk_3",
-            "name": "Smoked Tofu & Free-Range Eggs",
-            "qty": "6 pcs",
-            "claimedByMemberId": null,
-            "claimedByName": null
-          },
-          {
-            "id": "dk_4",
-            "name": "Scallions, Sesame & Chili Crisp",
-            "qty": "1 jar",
-            "claimedByMemberId": null,
-            "claimedByName": null
-          }
-        ]
-      },
       "scope": "city",
       "videoLink": null,
       "partnerPerkId": null,
       "aiWhyMatched": "",
-      "estimatedCost": "Free",
       "createdAt": "2026-12-11T10:00:00.000Z"
     },
     {
@@ -26104,12 +26065,10 @@
       "origin": "member_meetup",
       "createdByMemberId": "usr_00510",
       "finalizedPlan": "Meet at Cohabs Ambiorix 37 Common Area (Tue 15 Dec · 18:00) — confirm attendance in chat!",
-      "dinnerKit": null,
       "scope": "city",
       "videoLink": null,
       "partnerPerkId": null,
       "aiWhyMatched": "",
-      "estimatedCost": "Free",
       "createdAt": "2026-12-11T10:00:00.000Z"
     },
     {
@@ -26129,12 +26088,10 @@
       "origin": "member_meetup",
       "createdByMemberId": "usr_00510",
       "finalizedPlan": "Meet at Cohabs Ambiorix 37 Common Area (Sun 13 Dec · 16:00) — confirm attendance in chat!",
-      "dinnerKit": null,
       "scope": "city",
       "videoLink": null,
       "partnerPerkId": null,
       "aiWhyMatched": "",
-      "estimatedCost": "Free",
       "createdAt": "2026-12-11T10:00:00.000Z"
     },
     {
@@ -26154,47 +26111,10 @@
       "origin": "member_meetup",
       "createdByMemberId": "usr_00664",
       "finalizedPlan": "Meet at Cohabs Ambiorix 37 Common Area (Sun 27 Dec · 18:00) — confirm attendance in chat!",
-      "dinnerKit": {
-        "enabled": true,
-        "mode": "bring_items",
-        "recipeName": "Homemade Miso Ramen & Crispy Tofu Kit",
-        "totalBoxEur": 32,
-        "items": [
-          {
-            "id": "dk_1",
-            "name": "Fresh Ramen Noodles & Miso Paste",
-            "qty": "1 pack",
-            "claimedByMemberId": "usr_00664",
-            "claimedByName": "Sofia"
-          },
-          {
-            "id": "dk_2",
-            "name": "Shiitake Mushrooms & Bok Choy",
-            "qty": "500g",
-            "claimedByMemberId": null,
-            "claimedByName": null
-          },
-          {
-            "id": "dk_3",
-            "name": "Smoked Tofu & Free-Range Eggs",
-            "qty": "6 pcs",
-            "claimedByMemberId": null,
-            "claimedByName": null
-          },
-          {
-            "id": "dk_4",
-            "name": "Scallions, Sesame & Chili Crisp",
-            "qty": "1 jar",
-            "claimedByMemberId": null,
-            "claimedByName": null
-          }
-        ]
-      },
       "scope": "city",
       "videoLink": null,
       "partnerPerkId": null,
       "aiWhyMatched": "",
-      "estimatedCost": "Free",
       "createdAt": "2026-12-11T10:00:00.000Z"
     },
     {
@@ -26214,12 +26134,10 @@
       "origin": "member_meetup",
       "createdByMemberId": "usr_00664",
       "finalizedPlan": "Meet at Cohabs Ambiorix 37 Common Area (Sat 12 Dec · 16:00) — confirm attendance in chat!",
-      "dinnerKit": null,
       "scope": "city",
       "videoLink": null,
       "partnerPerkId": null,
       "aiWhyMatched": "",
-      "estimatedCost": "Free",
       "createdAt": "2026-12-11T10:00:00.000Z"
     },
     {
@@ -26239,47 +26157,10 @@
       "origin": "ambassador",
       "createdByMemberId": "usr_00187",
       "finalizedPlan": "Meet at Cohabs Chatelain 50 Common Area (Fri 25 Dec · 19:00) — confirm attendance in chat!",
-      "dinnerKit": {
-        "enabled": true,
-        "mode": "bring_items",
-        "recipeName": "Homemade Miso Ramen & Crispy Tofu Kit",
-        "totalBoxEur": 32,
-        "items": [
-          {
-            "id": "dk_1",
-            "name": "Fresh Ramen Noodles & Miso Paste",
-            "qty": "1 pack",
-            "claimedByMemberId": "usr_00187",
-            "claimedByName": "Enzo"
-          },
-          {
-            "id": "dk_2",
-            "name": "Shiitake Mushrooms & Bok Choy",
-            "qty": "500g",
-            "claimedByMemberId": null,
-            "claimedByName": null
-          },
-          {
-            "id": "dk_3",
-            "name": "Smoked Tofu & Free-Range Eggs",
-            "qty": "6 pcs",
-            "claimedByMemberId": null,
-            "claimedByName": null
-          },
-          {
-            "id": "dk_4",
-            "name": "Scallions, Sesame & Chili Crisp",
-            "qty": "1 jar",
-            "claimedByMemberId": null,
-            "claimedByName": null
-          }
-        ]
-      },
       "scope": "city",
       "videoLink": null,
       "partnerPerkId": null,
       "aiWhyMatched": "",
-      "estimatedCost": "Free",
       "createdAt": "2026-12-11T10:00:00.000Z"
     },
     {
@@ -26299,47 +26180,10 @@
       "origin": "ambassador",
       "createdByMemberId": "usr_00640",
       "finalizedPlan": "Meet at Cohabs Horta 187 Common Area (Fri 18 Dec · 16:00) — confirm attendance in chat!",
-      "dinnerKit": {
-        "enabled": true,
-        "mode": "bring_items",
-        "recipeName": "Homemade Miso Ramen & Crispy Tofu Kit",
-        "totalBoxEur": 32,
-        "items": [
-          {
-            "id": "dk_1",
-            "name": "Fresh Ramen Noodles & Miso Paste",
-            "qty": "1 pack",
-            "claimedByMemberId": "usr_00640",
-            "claimedByName": "Tariq"
-          },
-          {
-            "id": "dk_2",
-            "name": "Shiitake Mushrooms & Bok Choy",
-            "qty": "500g",
-            "claimedByMemberId": null,
-            "claimedByName": null
-          },
-          {
-            "id": "dk_3",
-            "name": "Smoked Tofu & Free-Range Eggs",
-            "qty": "6 pcs",
-            "claimedByMemberId": null,
-            "claimedByName": null
-          },
-          {
-            "id": "dk_4",
-            "name": "Scallions, Sesame & Chili Crisp",
-            "qty": "1 jar",
-            "claimedByMemberId": null,
-            "claimedByName": null
-          }
-        ]
-      },
       "scope": "city",
       "videoLink": null,
       "partnerPerkId": null,
       "aiWhyMatched": "",
-      "estimatedCost": "Free",
       "createdAt": "2026-12-11T10:00:00.000Z"
     },
     {
@@ -26359,47 +26203,10 @@
       "origin": "member_meetup",
       "createdByMemberId": "usr_00702",
       "finalizedPlan": "Meet at Cohabs Belleville 56 Common Area (Sat 12 Dec · 17:00) — confirm attendance in chat!",
-      "dinnerKit": {
-        "enabled": true,
-        "mode": "bring_items",
-        "recipeName": "Fresh Cacio e Pepe & Burrata Night",
-        "totalBoxEur": 28.5,
-        "items": [
-          {
-            "id": "dk_1",
-            "name": "Artisan Tonnarelli Pasta",
-            "qty": "800g",
-            "claimedByMemberId": "usr_00702",
-            "claimedByName": "Nina"
-          },
-          {
-            "id": "dk_2",
-            "name": "Pecorino Romano & Black Pepper",
-            "qty": "250g",
-            "claimedByMemberId": null,
-            "claimedByName": null
-          },
-          {
-            "id": "dk_3",
-            "name": "Burrata & Cherry Tomatoes",
-            "qty": "2 packs",
-            "claimedByMemberId": null,
-            "claimedByName": null
-          },
-          {
-            "id": "dk_4",
-            "name": "Sourdough Baguette & Olive Oil",
-            "qty": "2 loaves",
-            "claimedByMemberId": null,
-            "claimedByName": null
-          }
-        ]
-      },
       "scope": "city",
       "videoLink": null,
       "partnerPerkId": null,
       "aiWhyMatched": "",
-      "estimatedCost": "Free",
       "createdAt": "2026-12-11T10:00:00.000Z"
     },
     {
@@ -26419,12 +26226,10 @@
       "origin": "member_meetup",
       "createdByMemberId": "usr_00898",
       "finalizedPlan": "Meet at Cohabs Belleville 56 Common Area (Sat 26 Dec · 16:00) — confirm attendance in chat!",
-      "dinnerKit": null,
       "scope": "city",
       "videoLink": null,
       "partnerPerkId": null,
       "aiWhyMatched": "",
-      "estimatedCost": "Free",
       "createdAt": "2026-12-11T10:00:00.000Z"
     },
     {
@@ -26444,12 +26249,10 @@
       "origin": "member_meetup",
       "createdByMemberId": "usr_00898",
       "finalizedPlan": "Meet at Cohabs Belleville 56 Common Area (Sat 9 Jan · 18:00) — confirm attendance in chat!",
-      "dinnerKit": null,
       "scope": "city",
       "videoLink": null,
       "partnerPerkId": null,
       "aiWhyMatched": "",
-      "estimatedCost": "Free",
       "createdAt": "2026-12-11T10:00:00.000Z"
     },
     {
@@ -26469,12 +26272,10 @@
       "origin": "member_meetup",
       "createdByMemberId": "usr_00898",
       "finalizedPlan": "Meet at Cohabs Belleville 56 Common Area (Sun 3 Jan · 16:00) — confirm attendance in chat!",
-      "dinnerKit": null,
       "scope": "city",
       "videoLink": null,
       "partnerPerkId": null,
       "aiWhyMatched": "",
-      "estimatedCost": "Free",
       "createdAt": "2026-12-11T10:00:00.000Z"
     },
     {
@@ -26494,47 +26295,10 @@
       "origin": "member_meetup",
       "createdByMemberId": "usr_00725",
       "finalizedPlan": "Meet at Cohabs Belleville 56 Common Area (Fri 25 Dec · 17:00) — confirm attendance in chat!",
-      "dinnerKit": {
-        "enabled": true,
-        "mode": "bring_items",
-        "recipeName": "Homemade Miso Ramen & Crispy Tofu Kit",
-        "totalBoxEur": 32,
-        "items": [
-          {
-            "id": "dk_1",
-            "name": "Fresh Ramen Noodles & Miso Paste",
-            "qty": "1 pack",
-            "claimedByMemberId": "usr_00725",
-            "claimedByName": "Sacha"
-          },
-          {
-            "id": "dk_2",
-            "name": "Shiitake Mushrooms & Bok Choy",
-            "qty": "500g",
-            "claimedByMemberId": null,
-            "claimedByName": null
-          },
-          {
-            "id": "dk_3",
-            "name": "Smoked Tofu & Free-Range Eggs",
-            "qty": "6 pcs",
-            "claimedByMemberId": null,
-            "claimedByName": null
-          },
-          {
-            "id": "dk_4",
-            "name": "Scallions, Sesame & Chili Crisp",
-            "qty": "1 jar",
-            "claimedByMemberId": null,
-            "claimedByName": null
-          }
-        ]
-      },
       "scope": "city",
       "videoLink": null,
       "partnerPerkId": null,
       "aiWhyMatched": "",
-      "estimatedCost": "Free",
       "createdAt": "2026-12-11T10:00:00.000Z"
     },
     {
@@ -26554,47 +26318,10 @@
       "origin": "ambassador",
       "createdByMemberId": "usr_00699",
       "finalizedPlan": "Meet at Cohabs Buttes Chaumont 10 Common Area (Tue 5 Jan · 17:00) — confirm attendance in chat!",
-      "dinnerKit": {
-        "enabled": true,
-        "mode": "bring_items",
-        "recipeName": "Homemade Miso Ramen & Crispy Tofu Kit",
-        "totalBoxEur": 32,
-        "items": [
-          {
-            "id": "dk_1",
-            "name": "Fresh Ramen Noodles & Miso Paste",
-            "qty": "1 pack",
-            "claimedByMemberId": "usr_00699",
-            "claimedByName": "Fatima"
-          },
-          {
-            "id": "dk_2",
-            "name": "Shiitake Mushrooms & Bok Choy",
-            "qty": "500g",
-            "claimedByMemberId": null,
-            "claimedByName": null
-          },
-          {
-            "id": "dk_3",
-            "name": "Smoked Tofu & Free-Range Eggs",
-            "qty": "6 pcs",
-            "claimedByMemberId": null,
-            "claimedByName": null
-          },
-          {
-            "id": "dk_4",
-            "name": "Scallions, Sesame & Chili Crisp",
-            "qty": "1 jar",
-            "claimedByMemberId": null,
-            "claimedByName": null
-          }
-        ]
-      },
       "scope": "city",
       "videoLink": null,
       "partnerPerkId": null,
       "aiWhyMatched": "",
-      "estimatedCost": "Free",
       "createdAt": "2026-12-11T10:00:00.000Z"
     },
     {
@@ -26614,47 +26341,10 @@
       "origin": "ambassador",
       "createdByMemberId": "usr_00766",
       "finalizedPlan": "Meet at Cohabs Gambetta 11 Common Area (Mon 11 Jan · 17:00) — confirm attendance in chat!",
-      "dinnerKit": {
-        "enabled": true,
-        "mode": "bring_items",
-        "recipeName": "Homemade Miso Ramen & Crispy Tofu Kit",
-        "totalBoxEur": 32,
-        "items": [
-          {
-            "id": "dk_1",
-            "name": "Fresh Ramen Noodles & Miso Paste",
-            "qty": "1 pack",
-            "claimedByMemberId": "usr_00766",
-            "claimedByName": "Ahmed"
-          },
-          {
-            "id": "dk_2",
-            "name": "Shiitake Mushrooms & Bok Choy",
-            "qty": "500g",
-            "claimedByMemberId": null,
-            "claimedByName": null
-          },
-          {
-            "id": "dk_3",
-            "name": "Smoked Tofu & Free-Range Eggs",
-            "qty": "6 pcs",
-            "claimedByMemberId": null,
-            "claimedByName": null
-          },
-          {
-            "id": "dk_4",
-            "name": "Scallions, Sesame & Chili Crisp",
-            "qty": "1 jar",
-            "claimedByMemberId": null,
-            "claimedByName": null
-          }
-        ]
-      },
       "scope": "city",
       "videoLink": null,
       "partnerPerkId": null,
       "aiWhyMatched": "",
-      "estimatedCost": "Free",
       "createdAt": "2026-12-11T10:00:00.000Z"
     },
     {
@@ -26674,47 +26364,10 @@
       "origin": "member_meetup",
       "createdByMemberId": "usr_01111",
       "finalizedPlan": "Meet at Cohabs Melrose 38 Common Area (Sun 3 Jan · 18:00) — confirm attendance in chat!",
-      "dinnerKit": {
-        "enabled": true,
-        "mode": "bring_items",
-        "recipeName": "Fresh Cacio e Pepe & Burrata Night",
-        "totalBoxEur": 28.5,
-        "items": [
-          {
-            "id": "dk_1",
-            "name": "Artisan Tonnarelli Pasta",
-            "qty": "800g",
-            "claimedByMemberId": "usr_01111",
-            "claimedByName": "Leon"
-          },
-          {
-            "id": "dk_2",
-            "name": "Pecorino Romano & Black Pepper",
-            "qty": "250g",
-            "claimedByMemberId": null,
-            "claimedByName": null
-          },
-          {
-            "id": "dk_3",
-            "name": "Burrata & Cherry Tomatoes",
-            "qty": "2 packs",
-            "claimedByMemberId": null,
-            "claimedByName": null
-          },
-          {
-            "id": "dk_4",
-            "name": "Sourdough Baguette & Olive Oil",
-            "qty": "2 loaves",
-            "claimedByMemberId": null,
-            "claimedByName": null
-          }
-        ]
-      },
       "scope": "city",
       "videoLink": null,
       "partnerPerkId": null,
       "aiWhyMatched": "",
-      "estimatedCost": "Free",
       "createdAt": "2026-12-11T10:00:00.000Z"
     },
     {
@@ -26734,47 +26387,10 @@
       "origin": "member_meetup",
       "createdByMemberId": "usr_01054",
       "finalizedPlan": "Meet at Cohabs Melrose 38 Common Area (Wed 16 Dec · 17:00) — confirm attendance in chat!",
-      "dinnerKit": {
-        "enabled": true,
-        "mode": "bring_items",
-        "recipeName": "Homemade Miso Ramen & Crispy Tofu Kit",
-        "totalBoxEur": 32,
-        "items": [
-          {
-            "id": "dk_1",
-            "name": "Fresh Ramen Noodles & Miso Paste",
-            "qty": "1 pack",
-            "claimedByMemberId": "usr_01054",
-            "claimedByName": "Bram"
-          },
-          {
-            "id": "dk_2",
-            "name": "Shiitake Mushrooms & Bok Choy",
-            "qty": "500g",
-            "claimedByMemberId": null,
-            "claimedByName": null
-          },
-          {
-            "id": "dk_3",
-            "name": "Smoked Tofu & Free-Range Eggs",
-            "qty": "6 pcs",
-            "claimedByMemberId": null,
-            "claimedByName": null
-          },
-          {
-            "id": "dk_4",
-            "name": "Scallions, Sesame & Chili Crisp",
-            "qty": "1 jar",
-            "claimedByMemberId": null,
-            "claimedByName": null
-          }
-        ]
-      },
       "scope": "city",
       "videoLink": null,
       "partnerPerkId": null,
       "aiWhyMatched": "",
-      "estimatedCost": "Free",
       "createdAt": "2026-12-11T10:00:00.000Z"
     },
     {
@@ -26794,12 +26410,10 @@
       "origin": "member_meetup",
       "createdByMemberId": "usr_01054",
       "finalizedPlan": "Meet at Cohabs Melrose 38 Common Area (Sun 3 Jan · 17:00) — confirm attendance in chat!",
-      "dinnerKit": null,
       "scope": "city",
       "videoLink": null,
       "partnerPerkId": null,
       "aiWhyMatched": "",
-      "estimatedCost": "Free",
       "createdAt": "2026-12-11T10:00:00.000Z"
     },
     {
@@ -26819,12 +26433,10 @@
       "origin": "member_meetup",
       "createdByMemberId": "usr_01156",
       "finalizedPlan": "Meet at Cohabs Bedford 267 Common Area (Sat 9 Jan · 18:00) — confirm attendance in chat!",
-      "dinnerKit": null,
       "scope": "city",
       "videoLink": null,
       "partnerPerkId": null,
       "aiWhyMatched": "",
-      "estimatedCost": "Free",
       "createdAt": "2026-12-11T10:00:00.000Z"
     },
     {
@@ -26844,47 +26456,10 @@
       "origin": "ambassador",
       "createdByMemberId": "usr_01152",
       "finalizedPlan": "Meet at Cohabs Crown Heights 907 Common Area (Thu 17 Dec · 16:00) — confirm attendance in chat!",
-      "dinnerKit": {
-        "enabled": true,
-        "mode": "bring_items",
-        "recipeName": "Homemade Miso Ramen & Crispy Tofu Kit",
-        "totalBoxEur": 32,
-        "items": [
-          {
-            "id": "dk_1",
-            "name": "Fresh Ramen Noodles & Miso Paste",
-            "qty": "1 pack",
-            "claimedByMemberId": "usr_01152",
-            "claimedByName": "Aiko"
-          },
-          {
-            "id": "dk_2",
-            "name": "Shiitake Mushrooms & Bok Choy",
-            "qty": "500g",
-            "claimedByMemberId": null,
-            "claimedByName": null
-          },
-          {
-            "id": "dk_3",
-            "name": "Smoked Tofu & Free-Range Eggs",
-            "qty": "6 pcs",
-            "claimedByMemberId": null,
-            "claimedByName": null
-          },
-          {
-            "id": "dk_4",
-            "name": "Scallions, Sesame & Chili Crisp",
-            "qty": "1 jar",
-            "claimedByMemberId": null,
-            "claimedByName": null
-          }
-        ]
-      },
       "scope": "city",
       "videoLink": null,
       "partnerPerkId": null,
       "aiWhyMatched": "",
-      "estimatedCost": "Free",
       "createdAt": "2026-12-11T10:00:00.000Z"
     },
     {
@@ -26904,47 +26479,10 @@
       "origin": "member_meetup",
       "createdByMemberId": "usr_01576",
       "finalizedPlan": "Meet at Cohabs Azca 8 Common Area (Fri 1 Jan · 16:00) — confirm attendance in chat!",
-      "dinnerKit": {
-        "enabled": true,
-        "mode": "bring_items",
-        "recipeName": "Homemade Miso Ramen & Crispy Tofu Kit",
-        "totalBoxEur": 32,
-        "items": [
-          {
-            "id": "dk_1",
-            "name": "Fresh Ramen Noodles & Miso Paste",
-            "qty": "1 pack",
-            "claimedByMemberId": "usr_01576",
-            "claimedByName": "Anouk"
-          },
-          {
-            "id": "dk_2",
-            "name": "Shiitake Mushrooms & Bok Choy",
-            "qty": "500g",
-            "claimedByMemberId": null,
-            "claimedByName": null
-          },
-          {
-            "id": "dk_3",
-            "name": "Smoked Tofu & Free-Range Eggs",
-            "qty": "6 pcs",
-            "claimedByMemberId": null,
-            "claimedByName": null
-          },
-          {
-            "id": "dk_4",
-            "name": "Scallions, Sesame & Chili Crisp",
-            "qty": "1 jar",
-            "claimedByMemberId": null,
-            "claimedByName": null
-          }
-        ]
-      },
       "scope": "city",
       "videoLink": null,
       "partnerPerkId": null,
       "aiWhyMatched": "",
-      "estimatedCost": "Free",
       "createdAt": "2026-12-11T10:00:00.000Z"
     },
     {
@@ -26964,12 +26502,10 @@
       "origin": "member_meetup",
       "createdByMemberId": "usr_01471",
       "finalizedPlan": "Meet at Cohabs Azca 8 Common Area (Sat 9 Jan · 19:00) — confirm attendance in chat!",
-      "dinnerKit": null,
       "scope": "city",
       "videoLink": null,
       "partnerPerkId": null,
       "aiWhyMatched": "",
-      "estimatedCost": "Free",
       "createdAt": "2026-12-11T10:00:00.000Z"
     },
     {
@@ -26989,12 +26525,10 @@
       "origin": "member_meetup",
       "createdByMemberId": "usr_01471",
       "finalizedPlan": "Meet at Cohabs Azca 8 Common Area (Fri 11 Dec · 18:00) — confirm attendance in chat!",
-      "dinnerKit": null,
       "scope": "city",
       "videoLink": null,
       "partnerPerkId": null,
       "aiWhyMatched": "",
-      "estimatedCost": "Free",
       "createdAt": "2026-12-11T10:00:00.000Z"
     },
     {
@@ -27014,12 +26548,10 @@
       "origin": "member_meetup",
       "createdByMemberId": "usr_01697",
       "finalizedPlan": "Meet at Cohabs Dateo 5 Common Area (Wed 30 Dec · 17:00) — confirm attendance in chat!",
-      "dinnerKit": null,
       "scope": "city",
       "videoLink": null,
       "partnerPerkId": null,
       "aiWhyMatched": "",
-      "estimatedCost": "Free",
       "createdAt": "2026-12-11T10:00:00.000Z"
     },
     {
@@ -27039,12 +26571,10 @@
       "origin": "member_meetup",
       "createdByMemberId": "usr_01687",
       "finalizedPlan": "Meet at Cohabs Dateo 5 Common Area (Mon 4 Jan · 17:00) — confirm attendance in chat!",
-      "dinnerKit": null,
       "scope": "city",
       "videoLink": null,
       "partnerPerkId": null,
       "aiWhyMatched": "",
-      "estimatedCost": "Free",
       "createdAt": "2026-12-11T10:00:00.000Z"
     },
     {
@@ -27064,12 +26594,10 @@
       "origin": "member_meetup",
       "createdByMemberId": "usr_01687",
       "finalizedPlan": "Meet at Cohabs Dateo 5 Common Area (Tue 5 Jan · 16:00) — confirm attendance in chat!",
-      "dinnerKit": null,
       "scope": "city",
       "videoLink": null,
       "partnerPerkId": null,
       "aiWhyMatched": "",
-      "estimatedCost": "Free",
       "createdAt": "2026-12-11T10:00:00.000Z"
     },
     {
@@ -27089,12 +26617,10 @@
       "origin": "member_meetup",
       "createdByMemberId": "usr_01690",
       "finalizedPlan": "Meet at Cohabs Dateo 5 Common Area (Mon 4 Jan · 16:00) — confirm attendance in chat!",
-      "dinnerKit": null,
       "scope": "city",
       "videoLink": null,
       "partnerPerkId": null,
       "aiWhyMatched": "",
-      "estimatedCost": "Free",
       "createdAt": "2026-12-11T10:00:00.000Z"
     },
     {
@@ -27114,12 +26640,10 @@
       "origin": "member_meetup",
       "createdByMemberId": "usr_01716",
       "finalizedPlan": "Meet at Cohabs Dateo 5 Common Area (Sun 10 Jan · 17:00) — confirm attendance in chat!",
-      "dinnerKit": null,
       "scope": "city",
       "videoLink": null,
       "partnerPerkId": null,
       "aiWhyMatched": "",
-      "estimatedCost": "Free",
       "createdAt": "2026-12-11T10:00:00.000Z"
     },
     {
@@ -27139,57 +26663,20 @@
       "origin": "member_meetup",
       "createdByMemberId": "usr_01716",
       "finalizedPlan": "Meet at Cohabs Dateo 5 Common Area (Thu 7 Jan · 16:00) — confirm attendance in chat!",
-      "dinnerKit": {
-        "enabled": true,
-        "mode": "bring_items",
-        "recipeName": "Homemade Miso Ramen & Crispy Tofu Kit",
-        "totalBoxEur": 32,
-        "items": [
-          {
-            "id": "dk_1",
-            "name": "Fresh Ramen Noodles & Miso Paste",
-            "qty": "1 pack",
-            "claimedByMemberId": "usr_01716",
-            "claimedByName": "Una"
-          },
-          {
-            "id": "dk_2",
-            "name": "Shiitake Mushrooms & Bok Choy",
-            "qty": "500g",
-            "claimedByMemberId": null,
-            "claimedByName": null
-          },
-          {
-            "id": "dk_3",
-            "name": "Smoked Tofu & Free-Range Eggs",
-            "qty": "6 pcs",
-            "claimedByMemberId": null,
-            "claimedByName": null
-          },
-          {
-            "id": "dk_4",
-            "name": "Scallions, Sesame & Chili Crisp",
-            "qty": "1 jar",
-            "claimedByMemberId": null,
-            "claimedByName": null
-          }
-        ]
-      },
       "scope": "city",
       "videoLink": null,
       "partnerPerkId": null,
       "aiWhyMatched": "",
-      "estimatedCost": "Free",
       "createdAt": "2026-12-11T10:00:00.000Z"
     },
     {
       "id": "mtp_ai_brussels_1",
       "city": "Brussels",
       "houseId": "flagey-10",
-      "title": "Flagey 10 Friday Ramen & Dinner Kit",
+      "title": "Flagey 10 Friday Ramen Night",
       "activityTag": "Cooking",
       "cohabsCategory": "Create",
-      "description": "In-house cozy dinner for opted-in Flagey 10 housemates — claim 1 ingredient or split a €8/person Cohabs Dinner Box.",
+      "description": "In-house cozy dinner for opted-in Flagey 10 housemates — cook together in the shared kitchen.",
       "timeSlot": "fri_eve",
       "scheduledLabel": "Fri 19:30 · 2h",
       "location": "Cohabs Flagey 10 Kitchen",
@@ -27199,47 +26686,10 @@
       "origin": "auto_match",
       "createdByMemberId": "usr_00234",
       "finalizedPlan": "",
-      "dinnerKit": {
-        "enabled": true,
-        "mode": "bring_items",
-        "recipeName": "Homemade Miso Ramen & Crispy Tofu Kit",
-        "totalBoxEur": 32,
-        "items": [
-          {
-            "id": "dk_1",
-            "name": "Fresh Ramen Noodles & Miso Paste",
-            "qty": "1 pack",
-            "claimedByMemberId": "usr_00234",
-            "claimedByName": "Wei"
-          },
-          {
-            "id": "dk_2",
-            "name": "Shiitake Mushrooms & Bok Choy",
-            "qty": "500g",
-            "claimedByMemberId": null,
-            "claimedByName": null
-          },
-          {
-            "id": "dk_3",
-            "name": "Smoked Tofu & Free-Range Eggs",
-            "qty": "6 pcs",
-            "claimedByMemberId": null,
-            "claimedByName": null
-          },
-          {
-            "id": "dk_4",
-            "name": "Scallions, Sesame & Chili Crisp",
-            "qty": "1 jar",
-            "claimedByMemberId": null,
-            "claimedByName": null
-          }
-        ]
-      },
       "scope": "city",
       "videoLink": null,
       "partnerPerkId": null,
       "aiWhyMatched": "",
-      "estimatedCost": "Free",
       "createdAt": "2026-12-11T18:00:00.000Z"
     },
     {
@@ -27259,12 +26709,10 @@
       "origin": "auto_match",
       "createdByMemberId": "usr_00225",
       "finalizedPlan": "",
-      "dinnerKit": null,
       "scope": "city",
       "videoLink": null,
       "partnerPerkId": null,
       "aiWhyMatched": "",
-      "estimatedCost": "Free",
       "createdAt": "2026-12-11T18:00:00.000Z"
     },
     {
@@ -27284,12 +26732,10 @@
       "origin": "coffee_roulette",
       "createdByMemberId": "usr_00225",
       "finalizedPlan": "",
-      "dinnerKit": null,
       "scope": "city",
       "videoLink": null,
       "partnerPerkId": null,
       "aiWhyMatched": "",
-      "estimatedCost": "Free",
       "createdAt": "2026-12-11T18:00:00.000Z"
     },
     {
@@ -27309,47 +26755,10 @@
       "origin": "auto_match",
       "createdByMemberId": "usr_00853",
       "finalizedPlan": "",
-      "dinnerKit": {
-        "enabled": true,
-        "mode": "bring_items",
-        "recipeName": "Fresh Cacio e Pepe & Burrata Night",
-        "totalBoxEur": 28.5,
-        "items": [
-          {
-            "id": "dk_1",
-            "name": "Artisan Tonnarelli Pasta",
-            "qty": "800g",
-            "claimedByMemberId": "usr_00853",
-            "claimedByName": "Alba"
-          },
-          {
-            "id": "dk_2",
-            "name": "Pecorino Romano & Black Pepper",
-            "qty": "250g",
-            "claimedByMemberId": null,
-            "claimedByName": null
-          },
-          {
-            "id": "dk_3",
-            "name": "Burrata & Cherry Tomatoes",
-            "qty": "2 packs",
-            "claimedByMemberId": null,
-            "claimedByName": null
-          },
-          {
-            "id": "dk_4",
-            "name": "Sourdough Baguette & Olive Oil",
-            "qty": "2 loaves",
-            "claimedByMemberId": null,
-            "claimedByName": null
-          }
-        ]
-      },
       "scope": "city",
       "videoLink": null,
       "partnerPerkId": null,
       "aiWhyMatched": "",
-      "estimatedCost": "Free",
       "createdAt": "2026-12-11T18:00:00.000Z"
     },
     {
@@ -27369,12 +26778,10 @@
       "origin": "auto_match",
       "createdByMemberId": "usr_00679",
       "finalizedPlan": "",
-      "dinnerKit": null,
       "scope": "city",
       "videoLink": null,
       "partnerPerkId": null,
       "aiWhyMatched": "",
-      "estimatedCost": "Free",
       "createdAt": "2026-12-11T18:00:00.000Z"
     },
     {
@@ -27394,12 +26801,10 @@
       "origin": "auto_match",
       "createdByMemberId": "usr_01070",
       "finalizedPlan": "",
-      "dinnerKit": null,
       "scope": "city",
       "videoLink": null,
       "partnerPerkId": null,
       "aiWhyMatched": "",
-      "estimatedCost": "Free",
       "createdAt": "2026-12-11T18:00:00.000Z"
     },
     {
@@ -27419,12 +26824,10 @@
       "origin": "auto_match",
       "createdByMemberId": "usr_01039",
       "finalizedPlan": "",
-      "dinnerKit": null,
       "scope": "city",
       "videoLink": null,
       "partnerPerkId": null,
       "aiWhyMatched": "",
-      "estimatedCost": "Free",
       "createdAt": "2026-12-11T18:00:00.000Z"
     },
     {
@@ -27444,12 +26847,10 @@
       "origin": "auto_match",
       "createdByMemberId": "usr_01315",
       "finalizedPlan": "",
-      "dinnerKit": null,
       "scope": "city",
       "videoLink": null,
       "partnerPerkId": null,
       "aiWhyMatched": "",
-      "estimatedCost": "Free",
       "createdAt": "2026-12-11T18:00:00.000Z"
     },
     {
@@ -27469,12 +26870,10 @@
       "origin": "auto_match",
       "createdByMemberId": "usr_01229",
       "finalizedPlan": "",
-      "dinnerKit": null,
       "scope": "city",
       "videoLink": null,
       "partnerPerkId": null,
       "aiWhyMatched": "",
-      "estimatedCost": "Free",
       "createdAt": "2026-12-11T18:00:00.000Z"
     },
     {
@@ -27494,47 +26893,10 @@
       "origin": "auto_match",
       "createdByMemberId": "usr_01513",
       "finalizedPlan": "",
-      "dinnerKit": {
-        "enabled": true,
-        "mode": "bring_items",
-        "recipeName": "Homemade Miso Ramen & Crispy Tofu Kit",
-        "totalBoxEur": 32,
-        "items": [
-          {
-            "id": "dk_1",
-            "name": "Fresh Ramen Noodles & Miso Paste",
-            "qty": "1 pack",
-            "claimedByMemberId": "usr_01513",
-            "claimedByName": "Tariq"
-          },
-          {
-            "id": "dk_2",
-            "name": "Shiitake Mushrooms & Bok Choy",
-            "qty": "500g",
-            "claimedByMemberId": null,
-            "claimedByName": null
-          },
-          {
-            "id": "dk_3",
-            "name": "Smoked Tofu & Free-Range Eggs",
-            "qty": "6 pcs",
-            "claimedByMemberId": null,
-            "claimedByName": null
-          },
-          {
-            "id": "dk_4",
-            "name": "Scallions, Sesame & Chili Crisp",
-            "qty": "1 jar",
-            "claimedByMemberId": null,
-            "claimedByName": null
-          }
-        ]
-      },
       "scope": "city",
       "videoLink": null,
       "partnerPerkId": null,
       "aiWhyMatched": "",
-      "estimatedCost": "Free",
       "createdAt": "2026-12-11T18:00:00.000Z"
     },
     {
@@ -27554,12 +26916,10 @@
       "origin": "auto_match",
       "createdByMemberId": "usr_01444",
       "finalizedPlan": "",
-      "dinnerKit": null,
       "scope": "city",
       "videoLink": null,
       "partnerPerkId": null,
       "aiWhyMatched": "",
-      "estimatedCost": "Free",
       "createdAt": "2026-12-11T18:00:00.000Z"
     },
     {
@@ -27579,12 +26939,10 @@
       "origin": "auto_match",
       "createdByMemberId": "usr_01611",
       "finalizedPlan": "",
-      "dinnerKit": null,
       "scope": "city",
       "videoLink": null,
       "partnerPerkId": null,
       "aiWhyMatched": "",
-      "estimatedCost": "Free",
       "createdAt": "2026-12-11T18:00:00.000Z"
     },
     {
@@ -27604,40 +26962,10 @@
       "origin": "auto_match",
       "createdByMemberId": "usr_01681",
       "finalizedPlan": "",
-      "dinnerKit": {
-        "enabled": true,
-        "mode": "cohabs_box",
-        "recipeName": "Sourdough & Roasted Tomato Soup Kit",
-        "totalBoxEur": 24,
-        "items": [
-          {
-            "id": "dk_1",
-            "name": "Organic Bread Flour & Starter",
-            "qty": "1.5kg",
-            "claimedByMemberId": "usr_01681",
-            "claimedByName": "Freya"
-          },
-          {
-            "id": "dk_2",
-            "name": "San Marzano Tomatoes & Garlic",
-            "qty": "3 tins",
-            "claimedByMemberId": null,
-            "claimedByName": null
-          },
-          {
-            "id": "dk_3",
-            "name": "Fresh Basil & Plant Cream",
-            "qty": "1 bunch",
-            "claimedByMemberId": null,
-            "claimedByName": null
-          }
-        ]
-      },
       "scope": "city",
       "videoLink": null,
       "partnerPerkId": null,
       "aiWhyMatched": "",
-      "estimatedCost": "Free",
       "createdAt": "2026-12-11T18:00:00.000Z"
     },
     {
@@ -27657,12 +26985,10 @@
       "origin": "coffee_roulette",
       "createdByMemberId": "usr_00225",
       "finalizedPlan": "",
-      "dinnerKit": null,
       "scope": "global_virtual",
       "videoLink": "https://meet.jit.si/cohabs-meetup-global-cowork",
       "partnerPerkId": null,
       "aiWhyMatched": "Matched across 6 countries on midday Tech & Coffee overlap.",
-      "estimatedCost": "Free",
       "createdAt": "2026-12-11T18:00:00.000Z"
     },
     {
@@ -27682,12 +27008,10 @@
       "origin": "coffee_roulette",
       "createdByMemberId": "usr_00148",
       "finalizedPlan": "",
-      "dinnerKit": null,
       "scope": "global_virtual",
       "videoLink": "https://meet.jit.si/cohabs-meetup-global-languages",
       "partnerPerkId": null,
       "aiWhyMatched": "Optimal 6–8 group size with Language Exchange & Travel fans worldwide.",
-      "estimatedCost": "Free",
       "createdAt": "2026-12-11T18:00:00.000Z"
     }
   ],
@@ -30779,7 +30103,7 @@
       "meetupId": "mtp_ai_brussels_1",
       "memberId": "usr_00234",
       "memberName": "Wei Van Damme",
-      "body": "Grabbed noodles & miso! Claim scallions or tofu in the Dinner Kit panel below.",
+      "body": "Grabbed noodles & miso! Meet in the kitchen at 19:30.",
       "createdAt": "2026-12-11T18:10:00.000Z"
     },
     {

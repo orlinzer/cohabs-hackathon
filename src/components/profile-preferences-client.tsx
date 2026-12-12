@@ -19,12 +19,13 @@ import {
 } from "@/lib/cohabs-app-data";
 import { COHABS_PERKS_CATALOG } from "@/lib/cohabs-perks";
 import { COHABS_MILESTONE_GROUPS } from "@/lib/cohabs-profile-catalog";
-import { isFoodOrDinnerMeetup } from "@/lib/matcher";
 import { deriveInitials } from "@/lib/remembered-accounts";
 import {
   EditProfileSubView,
+  FeedbackSubView,
   MilestoneStickerIcon,
   MilestonesSubView,
+  MyStaySubView,
   PaymentsSubView,
   SettingsViews,
 } from "./account-sub-views";
@@ -37,6 +38,8 @@ const VALID_VIEWS = new Set([
   "edit-details",
   "edit-hotspots",
   "milestones",
+  "feedback",
+  "my-stay",
   "payments",
   "settings",
   "settings-contact",
@@ -59,12 +62,8 @@ export function ProfilePreferencesClient() {
     house,
     currentUser,
     activeMember,
-    members,
-    matchedMeetups,
-    participants,
     setNotificationsOpen,
     updateProfile,
-    updateDinnerKit,
     showToast,
   } = useCommunity();
 
@@ -74,17 +73,6 @@ export function ProfilePreferencesClient() {
   );
   const houseShort = getShortHouseName(house.name);
   const initials = deriveInitials(currentUser.name);
-
-  const foodSplitEntries = useMemo(() => {
-    return matchedMeetups
-      .filter((entry) => isFoodOrDinnerMeetup(entry.meetup))
-      .filter(
-        (entry) =>
-          Boolean(entry.meetup.dinnerKit?.enabled) ||
-          entry.myStatus === "joined",
-      )
-      .slice(0, 6);
-  }, [matchedMeetups]);
 
   function navigateView(nextView: string) {
     if (nextView === "you") {
@@ -119,15 +107,32 @@ export function ProfilePreferencesClient() {
     return <MilestonesSubView onBack={() => navigateView("you")} />;
   }
 
+  if (view === "feedback") {
+    return (
+      <FeedbackSubView
+        onShowToast={showToast}
+        onBack={() => navigateView("you")}
+      />
+    );
+  }
+
+  if (view === "my-stay") {
+    return (
+      <MyStaySubView
+        house={house}
+        activeMember={activeMember}
+        onShowToast={showToast}
+        onBack={() => navigateView("you")}
+      />
+    );
+  }
+
   if (view === "payments") {
     return (
       <PaymentsSubView
         house={house}
-        foodSplitEntries={foodSplitEntries}
-        members={members}
-        participants={participants}
-        activeMemberId={activeMember.id}
-        onUpdateDinnerKit={updateDinnerKit}
+        activeMember={activeMember}
+        onShowToast={showToast}
         onBack={() => navigateView("you")}
       />
     );
@@ -232,9 +237,10 @@ export function ProfilePreferencesClient() {
 
       {/* Clean utility list matching img_15 / img_75 */}
       <div className="divide-y divide-[#E5DDD0] border-t border-[#E5DDD0]">
-        <Link
-          href="/feed"
-          className="flex items-center justify-between py-3.5 transition hover:bg-black/[0.02]"
+        <button
+          type="button"
+          onClick={() => navigateView("feedback")}
+          className="flex w-full items-center justify-between py-3.5 text-left transition hover:bg-black/[0.02]"
         >
           <span className="flex items-center gap-3 font-serif text-base text-[#141413]">
             <ClipboardList className="h-4 w-4" aria-hidden="true" />
@@ -246,18 +252,19 @@ export function ProfilePreferencesClient() {
             </span>
             <ChevronRight className="h-4 w-4 text-[#141413]" aria-hidden="true" />
           </span>
-        </Link>
+        </button>
 
-        <Link
-          href="/home"
-          className="flex items-center justify-between py-3.5 transition hover:bg-black/[0.02]"
+        <button
+          type="button"
+          onClick={() => navigateView("my-stay")}
+          className="flex w-full items-center justify-between py-3.5 text-left transition hover:bg-black/[0.02]"
         >
           <span className="flex items-center gap-3 font-serif text-base text-[#141413]">
             <KeyRound className="h-4 w-4" aria-hidden="true" />
             My stay
           </span>
           <ChevronRight className="h-4 w-4 text-[#141413]" aria-hidden="true" />
-        </Link>
+        </button>
 
         <button
           type="button"

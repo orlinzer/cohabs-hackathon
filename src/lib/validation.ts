@@ -34,3 +34,20 @@ export const updateRoleSchema = z.object({
 export const deleteUserSchema = z.object({
   userId: z.uuid("Invalid user ID."),
 });
+
+export const adminUserPatchSchema = z
+  .object({
+    userId: z.uuid().optional(),
+    role: z.enum(["member", "admin"]).optional(),
+    linkMemberId: z.string().min(1).optional(),
+    linkUserId: z.uuid().nullable().optional(),
+    assignHouseUserId: z.uuid().optional(),
+    houseId: z.string().trim().min(1).max(60).optional(),
+  })
+  .refine(
+    (data) =>
+      (data.userId !== undefined && data.role !== undefined) ||
+      data.linkMemberId !== undefined ||
+      (data.assignHouseUserId !== undefined && data.houseId !== undefined),
+    "Provide role update, house assignment, or member link fields.",
+  );

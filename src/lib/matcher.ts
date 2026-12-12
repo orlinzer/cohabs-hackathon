@@ -6,7 +6,6 @@ import type {
   CommunityHealthReport,
   CommunityHouse,
   CommunityMember,
-  DinnerKitConfig,
   HouseHealthMetric,
   HybridScoreBreakdown,
   MeetupMatchScore,
@@ -130,7 +129,7 @@ export function getSlotMeta(slot: AvailabilitySlot) {
 
 const CONCEPT_AXES: string[][] = [
   ["running", "run", "5k", "padel", "climbing", "bouldering", "yoga", "sport", "bike", "gym", "wellness"],
-  ["cooking", "sourdough", "baking", "dinner", "ramen", "pasta", "tacos", "butter", "food", "hellofresh"],
+  ["cooking", "sourdough", "baking", "dinner", "ramen", "pasta", "tacos", "butter", "food"],
   ["coffee", "espresso", "matcha", "cafe", "pastry", "pasteis", "brunch", "rolls"],
   ["board games", "board game strategy", "darts", "arcade", "quiz", "trivia", "game", "social"],
   ["photography", "film photography", "art", "pottery", "cinema", "theater", "improv", "concert", "music", "jazz"],
@@ -246,37 +245,6 @@ export function isMinuteInQuietHours(
     return currentMinuteOfDay >= start && currentMinuteOfDay < end;
   }
   return currentMinuteOfDay >= start || currentMinuteOfDay < end;
-}
-
-const FOOD_KEYWORDS = [
-  "cook",
-  "sourdough",
-  "baking",
-  "dinner",
-  "ramen",
-  "pasta",
-  "tacos",
-  "risotto",
-  "supper",
-  "brunch",
-  "feast",
-  "potluck",
-  "hellofresh",
-];
-
-/**
- * Only food / cooking / house dinner meetups should show or auto-attach Cohabs HelloFresh Dinner Kits.
- * Never attach food kits to 5K runs, sports, or global virtual meetups.
- */
-export function isFoodOrDinnerMeetup(
-  meetup: Pick<MeetupRecord, "title" | "activityTag" | "description" | "scope">,
-): boolean {
-  if (meetup.scope === "global_virtual") {
-    return false;
-  }
-  const haystack =
-    `${meetup.title} ${meetup.activityTag} ${meetup.description}`.toLowerCase();
-  return FOOD_KEYWORDS.some((kw) => haystack.includes(kw));
 }
 
 /**
@@ -538,8 +506,7 @@ export function scoreMemberToMeetup(
     }
   }
 
-  const perkFit =
-    meetup.partnerPerkId || meetup.dinnerKit?.enabled ? 0.92 : 0.45;
+  const perkFit = meetup.partnerPerkId ? 0.92 : 0.45;
   const novelty = isCrossHouse ? 0.9 : 0.65;
   const hybridBreakdown = computeHybridScore({
     interestSimilarity: Math.max(
@@ -880,22 +847,6 @@ export function generateProactiveMeetups(
         ? `Auto-matched ${selectedIds.length} residents across ${houseNamesCount} ${cluster.city} houses free on ${slotMeta.shortLabel} who share ${cluster.tag}.`
         : `Auto-matched ${selectedIds.length} housemates in ${hostHouse?.name ?? "your house"} free on ${slotMeta.shortLabel} for ${cluster.tag}.`;
 
-    const lowerTag = cluster.tag.toLowerCase();
-    const autoKit =
-      !isGlobalVirtual &&
-      isFoodOrDinnerMeetup({
-        title,
-        activityTag: cluster.tag,
-        description,
-        scope,
-      })
-        ? createDinnerKitFromPreset(
-            lowerTag.includes("sourdough") ? "sourdough" : "ramen",
-            clusterMembers[0].id,
-            clusterMembers[0].name,
-          )
-        : null;
-
     generated.push({
       meetup: {
         id,
@@ -916,11 +867,9 @@ export function generateProactiveMeetups(
         origin: isGlobalVirtual ? "coffee_roulette" : "auto_match",
         createdByMemberId: selectedIds[0],
         finalizedPlan: "",
-        dinnerKit: autoKit,
         scope,
         videoLink,
         aiWhyMatched: `Matched ${selectedIds.length} residents on ${slotMeta.shortLabel} & ${cluster.tag}.`,
-        estimatedCost: "Free",
       },
       participantIds: selectedIds,
     });
@@ -962,7 +911,6 @@ export function generateProactiveMeetups(
           origin: "auto_match",
           createdByMemberId: topBuddy.member.id,
           finalizedPlan: "",
-          dinnerKit: null,
         },
         participantIds: [topBuddy.member.id, focusMember.id],
       });
@@ -1235,160 +1183,6 @@ export function computeCommunityHealth(
     stayLengthLiftMonths,
     renewalRiskCount,
     houseMetrics,
-  };
-}
-
-export interface DinnerKitPreset {
-  key: string;
-  recipeName: string;
-  totalBoxEur: number;
-  items: { id: string; name: string; qty: string }[];
-}
-
-export const DINNER_KIT_PRESETS: DinnerKitPreset[] = [
-  {
-    key: "ramen",
-    recipeName: "Homemade Miso Ramen & Crispy Tofu Kit",
-    totalBoxEur: 32.0,
-    items: [
-      { id: "dk_1", name: "Fresh Ramen Noodles & Miso Paste", qty: "1 pack" },
-      { id: "dk_2", name: "Shiitake Mushrooms & Bok Choy", qty: "500g" },
-      { id: "dk_3", name: "Smoked Tofu & Free-Range Eggs", qty: "6 pcs" },
-      { id: "dk_4", name: "Scallions, Sesame & Chili Crisp", qty: "1 jar" },
-    ],
-  },
-  {
-    key: "pasta",
-    recipeName: "Fresh Cacio e Pepe & Burrata Night",
-    totalBoxEur: 28.5,
-    items: [
-      { id: "dk_1", name: "Artisan Tonnarelli Pasta", qty: "800g" },
-      { id: "dk_2", name: "Pecorino Romano & Black Pepper", qty: "250g" },
-      { id: "dk_3", name: "Burrata & Cherry Tomatoes", qty: "2 packs" },
-      { id: "dk_4", name: "Sourdough Baguette & Olive Oil", qty: "2 loaves" },
-    ],
-  },
-  {
-    key: "sourdough",
-    recipeName: "Sourdough & Roasted Tomato Soup Kit",
-    totalBoxEur: 24.0,
-    items: [
-      { id: "dk_1", name: "Organic Bread Flour & Starter", qty: "1.5kg" },
-      { id: "dk_2", name: "San Marzano Tomatoes & Garlic", qty: "3 tins" },
-      { id: "dk_3", name: "Fresh Basil & Plant Cream", qty: "1 bunch" },
-    ],
-  },
-  {
-    key: "tacos",
-    recipeName: "Brussels Veggie Tacos & Guac Fiesta",
-    totalBoxEur: 29.5,
-    items: [
-      { id: "dk_1", name: "Corn Tortillas & Black Beans", qty: "2 packs" },
-      { id: "dk_2", name: "Avocados, Lime & Cilantro", qty: "4 pcs" },
-      { id: "dk_3", name: "Smoky Chipotle Mushrooms & Peppers", qty: "600g" },
-      { id: "dk_4", name: "Feta / Plant Cheese & Salsa", qty: "1 jar" },
-    ],
-  },
-];
-
-export function createDinnerKitFromPreset(
-  presetKey: string,
-  hostMemberId?: string | null,
-  hostMemberName?: string | null,
-): DinnerKitConfig {
-  const preset =
-    DINNER_KIT_PRESETS.find((p) => p.key === presetKey) ?? DINNER_KIT_PRESETS[0];
-  const hostFirst = hostMemberName ? hostMemberName.split(" ")[0] : null;
-  return {
-    enabled: true,
-    mode: "bring_items",
-    recipeName: preset.recipeName,
-    totalBoxEur: preset.totalBoxEur,
-    items: preset.items.map((item, idx) => ({
-      id: item.id,
-      name: item.name,
-      qty: item.qty,
-      claimedByMemberId: idx === 0 && hostMemberId ? hostMemberId : null,
-      claimedByName: idx === 0 && hostFirst ? hostFirst : null,
-    })),
-  };
-}
-
-function distributeEvenCents(totalCents: number, count: number): number[] {
-  if (count <= 0) return [];
-  const base = Math.floor(totalCents / count);
-  const remainder = totalCents - base * count;
-  return Array.from({ length: count }, (_, idx) =>
-    idx < remainder ? base + 1 : base,
-  );
-}
-
-export interface DinnerKitLogisticsSummary {
-  headcount: number;
-  totalEur: number;
-  perPersonSharesEur: number[];
-  perPersonLabel: string;
-  claimedCount: number;
-  totalItems: number;
-  dietaryAlerts: string[];
-  whatsAppShoppingText: string;
-}
-
-export function computeDinnerKitLogistics(
-  kit: DinnerKitConfig,
-  joinedMembers: CommunityMember[],
-  meetupTitle?: string,
-): DinnerKitLogisticsSummary {
-  const headcount = Math.max(1, joinedMembers.length);
-  const totalCents = Math.round(kit.totalBoxEur * 100);
-  const centShares = distributeEvenCents(totalCents, headcount);
-  const perPersonSharesEur = centShares.map((c) => Number((c / 100).toFixed(2)));
-  const minShare = perPersonSharesEur[perPersonSharesEur.length - 1] ?? kit.totalBoxEur;
-  const maxShare = perPersonSharesEur[0] ?? kit.totalBoxEur;
-  const perPersonLabel =
-    minShare === maxShare
-      ? `€${minShare.toFixed(2)}/person`
-      : `€${minShare.toFixed(2)}–€${maxShare.toFixed(2)}/person`;
-
-  const veganCount = joinedMembers.filter((m) => m.dietary === "vegan").length;
-  const vegCount = joinedMembers.filter((m) => m.dietary === "vegetarian").length;
-  const pescCount = joinedMembers.filter((m) => m.dietary === "pescetarian").length;
-
-  const dietaryAlerts: string[] = [];
-  if (veganCount > 0) {
-    dietaryAlerts.push(`${veganCount} Vegan — plant-based protein & dairy swap included`);
-  }
-  if (vegCount > 0) {
-    dietaryAlerts.push(`${vegCount} Vegetarian — meat-free prep`);
-  }
-  if (pescCount > 0) {
-    dietaryAlerts.push(`${pescCount} Pescetarian`);
-  }
-
-  const claimedCount = kit.items.filter((i) => Boolean(i.claimedByMemberId)).length;
-  const lines = [
-    `🍽️ *Cohabs HelloFresh Kit: ${kit.recipeName}*`,
-    ...(meetupTitle ? [`✨ Event: ${meetupTitle}`] : []),
-    `👥 Crew: ${headcount} (${perPersonLabel} · Total €${kit.totalBoxEur.toFixed(2)})`,
-    ...(dietaryAlerts.length > 0 ? [`🥗 Dietary: ${dietaryAlerts.join(" · ")}`] : []),
-    kit.mode === "cohabs_box"
-      ? "📦 Mode: Shared Cohabs Dinner Box (delivered to kitchen)"
-      : "🛒 Mode: Split Ingredients (Who Brings What):",
-    ...kit.items.map(
-      (i) =>
-        `• ${i.name} (${i.qty}) — ${i.claimedByName ? `✅ ${i.claimedByName}` : "⬜ Open"}`,
-    ),
-  ];
-
-  return {
-    headcount,
-    totalEur: kit.totalBoxEur,
-    perPersonSharesEur,
-    perPersonLabel,
-    claimedCount,
-    totalItems: kit.items.length,
-    dietaryAlerts,
-    whatsAppShoppingText: lines.join("\n"),
   };
 }
 

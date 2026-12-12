@@ -4,7 +4,7 @@ import { LogOut, Trash2, UserCheck, X } from "lucide-react";
 import Link from "next/link";
 import { useActionState, useEffect, useRef, useState } from "react";
 import { loginAction, logoutAction } from "@/app/actions/auth";
-import type { AuthUserSummary } from "@/lib/pantry-types";
+import type { AuthUserSummary } from "@/lib/community-types";
 import {
   forgetAccountOnDevice,
   forgetAllAccountsOnDevice,

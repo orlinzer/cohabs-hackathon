@@ -10,24 +10,34 @@ import {
 
 describe("version helper and /api/version payload", () => {
   it("normalizes whitespace and optional leading v prefix cleanly", () => {
-    assert.equal(parseVersionText(" 0.15.0\n"), "0.15.0");
-    assert.equal(parseVersionText("v0.15.0"), "0.15.0");
+    assert.equal(parseVersionText(" 0.16.0\n"), "0.16.0");
+    assert.equal(parseVersionText("v0.16.0"), "0.16.0");
     assert.equal(parseVersionText("V1.2.3-rc.1"), "1.2.3-rc.1");
     assert.equal(parseVersionText("   "), "0.0.0");
   });
 
   it("reads VERSION.txt in sync with package.json", () => {
+    const expectedVersion = readFileSync(
+      path.join(process.cwd(), "VERSION.txt"),
+      "utf8",
+    ).trim();
     const resolved = readAppVersion(process.cwd());
     const pkg = JSON.parse(
       readFileSync(path.join(process.cwd(), "package.json"), "utf8"),
     ) as { version: string };
 
+    assert.match(expectedVersion, /^\d+\.\d+\.\d+/);
     assert.equal(resolved.source, "VERSION.txt");
-    assert.equal(resolved.version, "0.15.0");
+    assert.equal(resolved.version, expectedVersion);
     assert.equal(resolved.version, pkg.version);
   });
 
   it("builds structured /api/version payload with non-secret AI status and optional commit SHA", () => {
+    const expectedVersion = readFileSync(
+      path.join(process.cwd(), "VERSION.txt"),
+      "utf8",
+    ).trim();
+
     const withShaAndKey = buildVersionPayload({
       rootDir: process.cwd(),
       env: {
@@ -38,8 +48,8 @@ describe("version helper and /api/version payload", () => {
     });
     assert.deepEqual(withShaAndKey, {
       name: "cohabs-hackathon",
-      version: "0.15.0",
-      tag: "v0.15.0",
+      version: expectedVersion,
+      tag: `v${expectedVersion}`,
       source: "VERSION.txt",
       commitSha: "abc1234",
       environment: "production",

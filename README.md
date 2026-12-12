@@ -56,7 +56,7 @@ Run `./run.sh help` to list all commands:
 ## Documentation Hub
 
 Start at [`docs/README.md`](./docs/README.md) for:
-- [Usage & Getting Started](./docs/usage/README.md)
+- [Usage & Getting Started](./docs/usage/README.md), [Live Demo & QA Playbook](./docs/usage/live-demo-and-test-flow.md), & [Short Pitch Video User Flow](./docs/usage/video-demo-user-flow.md)
 - [11-Step SDLC & Verification Workflow](./docs/workflow/sdlc.md) & [Git Branching Workflow](./docs/workflow/git-branching.md)
 - [Planning & Plan Verification](./docs/plans/README.md)
 - [Requirements Analysis (`STK`, `FR`, `NFR`, `ARC`, `TEC`)](./docs/requirements/README.md)

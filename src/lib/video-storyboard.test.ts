@@ -5,8 +5,11 @@ import test from "node:test";
 import {
   buildGeminiTtsPrompt,
   calibrateSceneDurations,
+  computeDiagramCueSchedule,
   computeSceneTiming,
+  extractMockDataCounts,
   parsePcmMimeRate,
+  resolveStoryboardTemplates,
   validateVideoStoryboard,
 } from "./video-storyboard.ts";
 
@@ -105,4 +108,70 @@ test("parsePcmMimeRate and buildGeminiTtsPrompt behave safely", () => {
   const prompt = buildGeminiTtsPrompt("Hello Cohabs resident!");
   assert.match(prompt, /Hello Cohabs resident!/);
   assert.throws(() => buildGeminiTtsPrompt("   "), /empty/);
+});
+
+test("extractMockDataCounts and resolveStoryboardTemplates resolve verified mock house/city counts and Tali's review updates", () => {
+  const seedRaw = JSON.parse(
+    fs.readFileSync(
+      path.resolve(process.cwd(), "data/SEED_COMMUNITY.json"),
+      "utf8",
+    ),
+  );
+  const counts = extractMockDataCounts(seedRaw);
+  assert.equal(counts.houseCount, 24);
+  assert.equal(counts.cityCount, 6);
+  assert.equal(counts.clubCount, 24);
+
+  const rawStoryboard = validateVideoStoryboard(
+    JSON.parse(
+      fs.readFileSync(
+        path.resolve(process.cwd(), "data/VIDEO_STORYBOARD.json"),
+        "utf8",
+      ),
+    ),
+  );
+  const resolved = resolveStoryboardTemplates(rawStoryboard, counts);
+
+  assert.ok(resolved.scenes[0].featurePills.includes("Auto House Registration"));
+  assert.match(resolved.scenes[1].captionSubline, /free time slots/i);
+  assert.ok(!resolved.scenes[2].featurePills.includes("One-Tap Door Unlock"));
+  assert.ok(!resolved.scenes[2].featurePills.includes("House Telemetry & Tickets"));
+  assert.match(
+    resolved.scenes[2].voiceover,
+    /alongside the current Cohabs Feed, Home information, Chat, and Community pages\./,
+  );
+  assert.match(
+    resolved.scenes[3].voiceover,
+    /One tap opens the Alfred Planner where you can add your current mood, choose if you want to meet your housemates/,
+  );
+  assert.match(
+    resolved.scenes[5].captionSubline,
+    /24 houses across 6 cities/,
+  );
+  for (const scene of resolved.scenes) {
+    assert.doesNotMatch(scene.captionSubline, /\{\{/);
+    assert.doesNotMatch(scene.voiceover, /\{\{/);
+  }
+});
+
+test("computeDiagramCueSchedule returns 7 progressive ordered stages spanning totalDurationSec", () => {
+  const cues = computeDiagramCueSchedule(21.69, 22.49);
+  assert.equal(cues.length, 7);
+  assert.deepEqual(
+    cues.map((c) => c.activeStage),
+    [1, 2, 3, 3, 3, 3, 4],
+  );
+  assert.deepEqual(
+    cues.map((c) => c.activeWeightIndex),
+    [null, null, 0, 1, 2, 3, null],
+  );
+
+  for (let i = 1; i < cues.length; i += 1) {
+    assert.ok(cues[i].startSec > cues[i - 1].startSec);
+  }
+  const sumDuration = cues.reduce((acc, c) => acc + c.durationSec, 0);
+  assert.ok(
+    Math.abs(sumDuration - 22.49) < 0.02,
+    `Expected ~22.49s, got ${sumDuration}`,
+  );
 });

@@ -1,6 +1,9 @@
 import path from "node:path";
 import { chromium } from "playwright-core";
-import { validateVideoStoryboard } from "../src/lib/video-storyboard.ts";
+import {
+  computeDiagramCueSchedule,
+  validateVideoStoryboard,
+} from "../src/lib/video-storyboard.ts";
 import {
   ROOT_DIR,
   WORK_DIR,
@@ -14,6 +17,14 @@ export const DOCS_DIAGRAM_PNG = path.join(
   "docs/usage/alfred-matchmaking-diagram.png",
 );
 export const VIDEO_DIAGRAM_PNG = path.join(WORK_DIR, "diagrams/scene-05.png");
+export const DIAGRAM_STEP_FRAMES = computeDiagramCueSchedule(21.69, 22.49).map(
+  (cue) => ({
+    id: cue.id,
+    activeStage: cue.activeStage,
+    activeWeightIndex: cue.activeWeightIndex,
+    filePath: path.join(WORK_DIR, `diagrams/scene-05-${cue.id}.png`),
+  }),
+);
 
 function escapeHtml(value) {
   return String(value)
@@ -23,11 +34,39 @@ function escapeHtml(value) {
     .replaceAll('"', "&quot;");
 }
 
-function buildFlowMarkup() {
+function stageClass(stageNum, activeStage) {
+  if (activeStage == null) return "";
+  if (stageNum === activeStage) return " stage-active";
+  if (stageNum < activeStage) return " stage-done";
+  return " stage-hidden";
+}
+
+function arrowClass(targetStageNum, activeStage) {
+  if (activeStage == null) return "";
+  if (targetStageNum === activeStage) return " arrow-active";
+  if (targetStageNum < activeStage) return " arrow-done";
+  return " stage-hidden";
+}
+
+function stageBadgeText(stageNum, defaultLabel, activeStage) {
+  if (activeStage == null) return defaultLabel;
+  if (stageNum === activeStage) return `● ACTIVE · STAGE 0${stageNum}`;
+  if (stageNum < activeStage) return `✓ ${defaultLabel}`;
+  return defaultLabel;
+}
+
+function weightRowClass(idx, activeStage, activeWeightIndex) {
+  if (activeStage == null || activeWeightIndex == null) return "weight-row";
+  if (idx === activeWeightIndex) return "weight-row weight-active";
+  if (idx < activeWeightIndex) return "weight-row weight-done";
+  return "weight-row weight-upcoming";
+}
+
+function buildFlowMarkup({ activeStage = null, activeWeightIndex = null } = {}) {
   return `
   <div class="flow-grid">
-    <div class="node">
-      <div class="node-num">STAGE 01 · RESIDENT &amp; HOUSE SIGNALS</div>
+    <div class="node${stageClass(1, activeStage)}">
+      <div class="node-num">${stageBadgeText(1, "STAGE 01 · RESIDENT & HOUSE SIGNALS", activeStage)}</div>
       <div class="node-title">Real Context Inputs</div>
       <ul class="node-list">
         <li><strong>Interests &amp; Want to Try</strong><span>Hobbies + beginner-friendly skills</span></li>
@@ -37,10 +76,10 @@ function buildFlowMarkup() {
       </ul>
     </div>
 
-    <div class="arrow">→</div>
+    <div class="arrow${arrowClass(2, activeStage)}">→</div>
 
-    <div class="node">
-      <div class="node-num">STAGE 02 · RESPECTFUL FILTERS</div>
+    <div class="node${stageClass(2, activeStage)}">
+      <div class="node-num">${stageBadgeText(2, "STAGE 02 · RESPECTFUL FILTERS", activeStage)}</div>
       <div class="node-title">Safety &amp; Anti-Fatigue</div>
       <ul class="node-list">
         <li><strong>Quiet Hours</strong><span>Strict 22:00–09:00 push silence</span></li>
@@ -50,35 +89,35 @@ function buildFlowMarkup() {
       </ul>
     </div>
 
-    <div class="arrow">→</div>
+    <div class="arrow${arrowClass(3, activeStage)}">→</div>
 
-    <div class="node node-highlight">
-      <div class="node-num">STAGE 03 · TRANSPARENT SCORING</div>
+    <div class="node node-highlight${stageClass(3, activeStage)}">
+      <div class="node-num">${stageBadgeText(3, "STAGE 03 · TRANSPARENT SCORING", activeStage)}</div>
       <div class="node-title">40 / 30 / 20 / 10 Fit Score</div>
       <div class="weights">
-        <div class="weight-row">
+        <div class="${weightRowClass(0, activeStage, activeWeightIndex)}">
           <div class="weight-top"><span>Shared Interests &amp; Vibe</span><strong>40%</strong></div>
           <div class="bar"><div class="fill fill-ink" style="width:88%"></div></div>
         </div>
-        <div class="weight-row">
+        <div class="${weightRowClass(1, activeStage, activeWeightIndex)}">
           <div class="weight-top"><span>Free Time Overlap</span><strong>30%</strong></div>
           <div class="bar"><div class="fill fill-sage" style="width:72%"></div></div>
         </div>
-        <div class="weight-row">
+        <div class="${weightRowClass(2, activeStage, activeWeightIndex)}">
           <div class="weight-top"><span>Nearby Perks &amp; Venue Fit</span><strong>20%</strong></div>
           <div class="bar"><div class="fill fill-blue" style="width:52%"></div></div>
         </div>
-        <div class="weight-row">
+        <div class="${weightRowClass(3, activeStage, activeWeightIndex)}">
           <div class="weight-top"><span>Cross-House Variety</span><strong>10%</strong></div>
           <div class="bar"><div class="fill fill-terracotta" style="width:30%"></div></div>
         </div>
       </div>
     </div>
 
-    <div class="arrow">→</div>
+    <div class="arrow${arrowClass(4, activeStage)}">→</div>
 
-    <div class="node node-mint">
-      <div class="node-num">STAGE 04 · ZERO-HOST OUTPUT</div>
+    <div class="node node-mint${stageClass(4, activeStage)}">
+      <div class="node-num">${stageBadgeText(4, "STAGE 04 · ZERO-HOST OUTPUT", activeStage)}</div>
       <div class="node-title">Ready-to-Join Group</div>
       <ul class="node-list">
         <li><strong>Micro-Group Quorum</strong><span>3–8 compatible neighbors invited</span></li>
@@ -103,6 +142,52 @@ function sharedCss() {
     grid-template-columns: 1fr 34px 1fr 34px 1.12fr 34px 1fr;
     align-items: stretch;
     gap: 8px;
+    padding: 18px 14px;
+  }
+  .stage-hidden {
+    opacity: 0;
+    visibility: hidden;
+  }
+  .stage-done {
+    opacity: 0.72;
+    transform: scale(0.95);
+    filter: saturate(0.85);
+  }
+  .stage-active {
+    position: relative;
+    z-index: 10;
+    transform: scale(1.07);
+    border: 3.5px solid #141413 !important;
+    background: #FFFFFF !important;
+    box-shadow: 0 12px 0 #141413, 0 0 0 8px rgba(189, 209, 255, 0.85) !important;
+  }
+  .stage-active .node-num {
+    background: #141413 !important;
+    color: #C2E5CE !important;
+  }
+  .stage-done .node-num {
+    background: #C2E5CE !important;
+    color: #141413 !important;
+  }
+  .arrow-done { opacity: 0.48; }
+  .arrow-active { color: #1A65F1; transform: scale(1.22); }
+  .weight-row {
+    padding: 4px 8px;
+    border-radius: 12px;
+    border: 2px solid transparent;
+  }
+  .weight-active {
+    background: #D9DFEA;
+    border: 2px solid #141413;
+    padding: 8px 10px;
+    transform: scale(1.04);
+    box-shadow: 0 4px 0 #141413;
+  }
+  .weight-done {
+    opacity: 0.88;
+  }
+  .weight-upcoming {
+    opacity: 0.25;
   }
   .arrow {
     display: flex;
@@ -290,7 +375,12 @@ function buildDocsDiagramHtml() {
 </html>`;
 }
 
-function buildVideoDiagramSlideHtml(storyboard, scene, index) {
+function buildVideoDiagramSlideHtml(
+  storyboard,
+  scene,
+  index,
+  cue = { activeStage: null, activeWeightIndex: null },
+) {
   const total = storyboard.scenes.length;
   const pct = Math.round(((index + 1) / total) * 100);
   return `<!DOCTYPE html>
@@ -303,7 +393,7 @@ function buildVideoDiagramSlideHtml(storyboard, scene, index) {
   .canvas {
     width: 1920px;
     height: 1080px;
-    padding: 56px 84px;
+    padding: 48px 84px;
     display: flex;
     flex-direction: column;
     justify-content: space-between;
@@ -397,7 +487,7 @@ function buildVideoDiagramSlideHtml(storyboard, scene, index) {
       </div>
     </div>
 
-    ${buildFlowMarkup()}
+    ${buildFlowMarkup(cue)}
 
     <div class="caption-card">
       <div class="caption-label">Alfred · Cohabs Meetups</div>
@@ -440,15 +530,24 @@ export async function renderMatchmakingDiagrams() {
     });
     await videoPage.setContent(buildVideoDiagramSlideHtml(storyboard, scene, diagramIndex));
     await videoPage.screenshot({ path: VIDEO_DIAGRAM_PNG });
+
+    const stepFramePaths = [];
+    for (const stepSpec of DIAGRAM_STEP_FRAMES) {
+      await videoPage.setContent(
+        buildVideoDiagramSlideHtml(storyboard, scene, diagramIndex, stepSpec),
+      );
+      await videoPage.screenshot({ path: stepSpec.filePath });
+      stepFramePaths.push(stepSpec.filePath);
+    }
     await videoPage.close();
+    return {
+      docsDiagramPath: DOCS_DIAGRAM_PNG,
+      videoDiagramPath: VIDEO_DIAGRAM_PNG,
+      stepFramePaths,
+    };
   } finally {
     await browser.close();
   }
-
-  return {
-    docsDiagramPath: DOCS_DIAGRAM_PNG,
-    videoDiagramPath: VIDEO_DIAGRAM_PNG,
-  };
 }
 
 if (import.meta.url === `file://${process.argv[1]}`) {

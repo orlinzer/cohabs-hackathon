@@ -2,6 +2,7 @@ import fs from "node:fs";
 import path from "node:path";
 import { chromium } from "playwright-core";
 import {
+  computeDiagramCueSchedule,
   computeSceneTiming,
   validateVideoStoryboard,
 } from "../src/lib/video-storyboard.ts";
@@ -159,6 +160,13 @@ function buildOverlayHtml(storyboard, scene, index) {
   }
 
   // Standard Mobile stage overlay (left 690px kept clear for Titanium Phone Bezel)
+  const isLongCaption = scene.voiceover.length > 260;
+  const headlineSize = isLongCaption ? 58 : 64;
+  const sublineSize = isLongCaption ? 27 : 29;
+  const captionPad = isLongCaption ? "20px 30px" : "26px 34px";
+  const captionFontSize = isLongCaption ? 22 : 27;
+  const captionLineHeight = isLongCaption ? 1.32 : 1.38;
+
   return `<!DOCTYPE html>
 <html>
 <head>
@@ -204,17 +212,17 @@ function buildOverlayHtml(storyboard, scene, index) {
     font-size: 20px; font-weight: 800; letter-spacing: 0.06em; color: #141413;
   }
   .headline {
-    font-size: 64px; line-height: 1.08; font-weight: 800;
+    font-size: ${headlineSize}px; line-height: 1.08; font-weight: 800;
     letter-spacing: -0.025em; color: #141413;
   }
   .subline {
-    font-size: 29px; line-height: 1.4; font-weight: 600;
+    font-size: ${sublineSize}px; line-height: 1.4; font-weight: 600;
     color: #3D3A35; max-width: 1040px;
   }
   .pills { display: flex; flex-wrap: wrap; gap: 14px; margin-top: 4px; }
   .caption-card {
     background: #141413; color: #F8F1E7;
-    border-radius: 24px; padding: 26px 34px;
+    border-radius: 24px; padding: ${captionPad};
     border: 2px solid #141413; box-shadow: 0 10px 0 #BDD1FF;
   }
   .caption-label {
@@ -222,7 +230,7 @@ function buildOverlayHtml(storyboard, scene, index) {
     text-transform: uppercase; color: #C2E5CE; margin-bottom: 10px;
   }
   .caption-text {
-    font-size: 27px; line-height: 1.38; font-weight: 700; color: #FFFFFF;
+    font-size: ${captionFontSize}px; line-height: ${captionLineHeight}; font-weight: 700; color: #FFFFFF;
   }
 </style>
 </head>
@@ -330,6 +338,92 @@ export async function composePitchVideo({ outPath = DEFAULT_OUT_MP4 } = {}) {
     const targetSec = Number(aud.durationSec);
 
     if (scene.kind === "diagram") {
+      const speechSec = Number(aud.speechDurationSec || targetSec);
+      const cues = computeDiagramCueSchedule(speechSec, targetSec);
+      const stepFrameInputs = cues.map((cue) => ({
+        cue,
+        filePath: path.join(WORK_DIR, `diagrams/scene-05-${cue.id}.png`),
+      }));
+      const allStepsPresent = stepFrameInputs.every((item) =>
+        fs.existsSync(item.filePath),
+      );
+
+      if (allStepsPresent && cues.length > 1) {
+        const fadeSec = Number(
+          Math.min(0.2, ...cues.map((c) => c.durationSec * 0.4)).toFixed(3),
+        );
+        console.log(
+          `  [${i + 1}/${storyboard.scenes.length}] Compositing animated ${cues.length}-step diagram ${scene.id} (audio=${targetSec.toFixed(2)}s)...`,
+        );
+
+        const ffArgs = ["-y"];
+        for (let k = 0; k < stepFrameInputs.length; k += 1) {
+          const item = stepFrameInputs[k];
+          const inputDur =
+            k < stepFrameInputs.length - 1
+              ? item.cue.durationSec + fadeSec
+              : item.cue.durationSec;
+          ffArgs.push(
+            "-loop",
+            "1",
+            "-t",
+            inputDur.toFixed(3),
+            "-i",
+            item.filePath,
+          );
+        }
+        ffArgs.push("-i", aud.wavPath);
+        const audioInputIdx = stepFrameInputs.length;
+
+        const filterParts = [];
+        for (let k = 0; k < stepFrameInputs.length; k += 1) {
+          filterParts.push(
+            `[${k}:v]fps=${storyboard.fps},scale=${storyboard.width}:${storyboard.height},format=yuv420p[s${k}]`,
+          );
+        }
+        let prevLabel = "s0";
+        for (let k = 1; k < stepFrameInputs.length; k += 1) {
+          const outLabel = k === stepFrameInputs.length - 1 ? "vout" : `xf${k}`;
+          filterParts.push(
+            `[${prevLabel}][s${k}]xfade=transition=fade:duration=${fadeSec.toFixed(3)}:offset=${stepFrameInputs[k].cue.startSec.toFixed(3)}[${outLabel}]`,
+          );
+          prevLabel = outLabel;
+        }
+
+        ffArgs.push(
+          "-filter_complex",
+          filterParts.join(";"),
+          "-map",
+          "[vout]",
+          "-map",
+          `${audioInputIdx}:a`,
+          "-t",
+          targetSec.toFixed(3),
+          "-c:v",
+          "libx264",
+          "-preset",
+          "medium",
+          "-crf",
+          "18",
+          "-pix_fmt",
+          "yuv420p",
+          "-r",
+          String(storyboard.fps),
+          "-c:a",
+          "aac",
+          "-b:a",
+          "192k",
+          "-ar",
+          "48000",
+          "-ac",
+          "2",
+          segPath,
+        );
+        await execFileAsync("ffmpeg", ffArgs);
+        segmentPaths.push(segPath);
+        continue;
+      }
+
       const diagramPng = rec?.diagramPath || VIDEO_DIAGRAM_PNG;
       console.log(
         `  [${i + 1}/${storyboard.scenes.length}] Rendering diagram ${scene.id} (audio=${targetSec.toFixed(2)}s)...`,

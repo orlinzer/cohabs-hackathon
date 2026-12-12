@@ -139,11 +139,20 @@ export async function generateAllNarration({
     const existing = JSON.parse(fs.readFileSync(durationsPath, "utf8"));
     for (const scene of storyboard.scenes) {
       const wavPath = path.join(AUDIO_DIR, `${scene.id}.wav`);
-      if (!fs.existsSync(wavPath) || !existing[scene.id]) {
+      const metaPath = path.join(AUDIO_DIR, `${scene.id}.meta.json`);
+      if (!fs.existsSync(wavPath) || !fs.existsSync(metaPath) || !existing[scene.id]) {
         throw new Error(`--skip-tts requested, but missing cached audio for ${scene.id}`);
       }
+      const prompt = buildGeminiTtsPrompt(scene.voiceover);
+      const expectedKey = hashCacheKey({ model, voice, prompt });
+      const meta = JSON.parse(fs.readFileSync(metaPath, "utf8"));
+      if (meta.cacheKey !== expectedKey) {
+        throw new Error(
+          `--skip-tts refused: cached audio for ${scene.id} is stale for the current voiceover script. Re-run without --skip-tts to regenerate exact-match Gemini TTS.`,
+        );
+      }
     }
-    console.log("Using cached Gemini TTS narration tracks.");
+    console.log("Using verified-fresh cached Gemini TTS narration tracks.");
     return existing;
   }
 

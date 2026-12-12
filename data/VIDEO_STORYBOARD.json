@@ -20,7 +20,7 @@
       "captionSubline": "New residents sign up once and automatically join their Cohabs house community.",
       "featurePills": [
         "Real Credentialed Auth",
-        "Auto House Assignment",
+        "Auto House Registration",
         "Instant Move-In Welcome"
       ],
       "voiceover": "When Maya moves into Cohabs, she wants to meet neighbors without the awkward work of organizing events from scratch. She creates her account in seconds and is automatically connected to her Brussels house.",
@@ -33,10 +33,10 @@
       "route": "/onboarding",
       "badge": "02 · ALFRED ONBOARDING",
       "captionHeadline": "Alfred Forms Her First Meetup",
-      "captionSubline": "Four quick taps capture hobbies, new skills to try, and free evening hours.",
+      "captionSubline": "Four quick taps capture hobbies, new skills to try, and free time slots.",
       "featurePills": [
         "Interests & Want to Try",
-        "Exact Free Time Windows",
+        "Free Time Slots",
         "Curated by Alfred"
       ],
       "voiceover": "In four quick steps, Maya picks what she enjoys, things she wants to learn like padel or sourdough baking, and when she is free — and Alfred, our community assistant, forms her first small-group meetup.",
@@ -52,10 +52,10 @@
       "captionSubline": "Availability, interests, perks, events, and house resources all flow together.",
       "featurePills": [
         "Native 5-Tab App",
-        "One-Tap Door Unlock",
-        "House Telemetry & Tickets"
+        "Feed, Home, Chat & Community",
+        "Perks & Events Built In"
       ],
-      "voiceover": "Meetups lives natively inside the Cohabs app, seamlessly using your availability, interests, Cohabs perks, events, and community resources to create effortless event ideas for you alongside Feed, Home door unlock, occupancy, and housemate birthdays.",
+      "voiceover": "Meetups lives natively inside the Cohabs app, seamlessly using your availability, interests, Cohabs perks, events, and community resources to create effortless event ideas for you alongside the current Cohabs Feed, Home information, Chat, and Community pages.",
       "tailPadSec": 0.7
     },
     {
@@ -71,7 +71,7 @@
         "40 / 30 / 20 / 10 Score",
         "Smart Pass Memory"
       ],
-      "voiceover": "Free unexpectedly this weekend? One tap opens the Alfred Planner across any day, exact hours, group size, and house, city, or Global Virtual hangouts — always explaining why each small group fits you.",
+      "voiceover": "Free unexpectedly this weekend? One tap opens the Alfred Planner where you can add your current mood, choose if you want to meet your housemates, other Cohabs members within your city, or meet virtually with Cohabs members from around the world, select the time that fits you, the group size, and more. Always explaining why each small group fits you.",
       "tailPadSec": 0.7
     },
     {
@@ -97,7 +97,7 @@
       "route": "/explore",
       "badge": "06 · CLUBS & 22 PERKS",
       "captionHeadline": "Free Time Into Social Events",
-      "captionSubline": "Alfred turns clubs, 24 houses across 6 cities, and 22 real perks into ready plans.",
+      "captionSubline": "Alfred turns clubs, {{HOUSE_COUNT}} houses across {{CITY_COUNT}} cities, and 22 real perks into ready plans.",
       "featurePills": [
         "City Clubs & Houses",
         "22 Real Partner Perks",

@@ -239,6 +239,14 @@ async function touchType(page, locator, text, { delay = 28 } = {}) {
   await locator.first().pressSequentially(text, { delay });
 }
 
+async function waitUntilCue(actionStartMs, cueSec) {
+  const targetMs = Math.max(0, Math.round(cueSec * 1000));
+  const elapsedMs = Date.now() - actionStartMs;
+  if (targetMs > elapsedMs) {
+    await wait(targetMs - elapsedMs);
+  }
+}
+
 async function paceRemaining(actionStartMs, readyOffsetSec, targetDurationSec) {
   const recordedElapsedSec = (Date.now() - actionStartMs) / 1000;
   const remainingSec = targetDurationSec - recordedElapsedSec;
@@ -351,6 +359,8 @@ export async function recordDemoScenes({ baseUrlOverride } = {}) {
     : {};
 
   const targetFor = (sceneId) => Number(durations?.[sceneId]?.durationSec || 16);
+  const speechFor = (sceneId) =>
+    Number(durations?.[sceneId]?.speechDurationSec || Math.max(8, targetFor(sceneId) - 0.7));
 
   const uniqueTag = Math.floor(Date.now() / 1000).toString(36);
   const demoEmail = `maya.video.${uniqueTag}@example.com`;
@@ -384,25 +394,25 @@ export async function recordDemoScenes({ baseUrlOverride } = {}) {
 
   try {
     // ---------------------------------------------------------
-    // SCENE 1: /signup -> auto redirect /onboarding
+    // SCENE 1: /signup -> auto redirect /onboarding (cue-synced)
     // ---------------------------------------------------------
     {
       const sceneId = "scene-01";
+      const s = speechFor(sceneId);
       const { page, readyOffsetSec, actionStartMs } = await openScenePage(
         mobileContext,
         baseUrl,
         "/signup",
       );
-      await wait(1100);
-      await touchType(page, page.locator("#name"), demoName, { delay: 38 });
-      await wait(450);
-      await touchType(page, page.locator("#email"), demoEmail, { delay: 26 });
-      await wait(450);
-      await touchType(page, page.locator("#password"), demoPass, { delay: 26 });
-      await wait(650);
+      await waitUntilCue(actionStartMs, s * 0.08);
+      await touchType(page, page.locator("#name"), demoName, { delay: 34 });
+      await waitUntilCue(actionStartMs, s * 0.28);
+      await touchType(page, page.locator("#email"), demoEmail, { delay: 24 });
+      await waitUntilCue(actionStartMs, s * 0.48);
+      await touchType(page, page.locator("#password"), demoPass, { delay: 24 });
+      await waitUntilCue(actionStartMs, s * 0.65);
       await touchClick(page, page.getByRole("button", { name: /Create account/i }));
       await page.waitForURL(/\/onboarding/, { timeout: 20000 }).catch(() => {});
-      await wait(1400);
       await paceRemaining(actionStartMs, readyOffsetSec, targetFor(sceneId));
       const saved = await closeAndSaveScene(page, sceneId);
       manifest.scenes[sceneId] = { ...saved, kind: "mobile", readyOffsetSec };
@@ -410,33 +420,34 @@ export async function recordDemoScenes({ baseUrlOverride } = {}) {
     }
 
     // ---------------------------------------------------------
-    // SCENE 2: /onboarding (4-step wizard + Alfred Picks)
+    // SCENE 2: /onboarding (4-step wizard + Alfred Picks, cue-synced)
     // ---------------------------------------------------------
     {
       const sceneId = "scene-02";
+      const s = speechFor(sceneId);
       const { page, readyOffsetSec, actionStartMs } = await openScenePage(
         mobileContext,
         baseUrl,
         "/onboarding",
       );
-      await wait(1000);
+      await waitUntilCue(actionStartMs, s * 0.06);
       await touchClick(page, page.getByRole("button", { name: /Board games/i }));
-      await wait(550);
+      await waitUntilCue(actionStartMs, s * 0.24);
       await touchClick(
         page,
         page.getByRole("button", { name: /Next: Something New to Try/i }),
       );
-      await wait(1000);
+      await waitUntilCue(actionStartMs, s * 0.34);
 
       await touchClick(page, page.getByRole("button", { name: /Pottery|Padel/i }));
-      await wait(550);
+      await waitUntilCue(actionStartMs, s * 0.48);
       await touchClick(page, page.getByRole("button", { name: /Next: Preferences/i }));
-      await wait(1000);
+      await waitUntilCue(actionStartMs, s * 0.56);
 
       await touchClick(page, page.getByRole("button", { name: /Sunday Morning/i }));
-      await wait(450);
+      await waitUntilCue(actionStartMs, s * 0.64);
       await touchClick(page, page.getByRole("button", { name: /Up to €15/i }));
-      await wait(450);
+      await waitUntilCue(actionStartMs, s * 0.71);
       await touchClick(page, page.getByRole("button", { name: /Find My Meetups/i }));
       await page
         .getByText(/Alfred's First Meetup Picks/i)
@@ -447,11 +458,10 @@ export async function recordDemoScenes({ baseUrlOverride } = {}) {
         .first()
         .waitFor({ state: "visible", timeout: 12000 })
         .catch(() => {});
-      await wait(700);
+      await waitUntilCue(actionStartMs, s * 0.86);
       await touchClick(page, page.getByRole("button", { name: /I'm in!/i }), {
         timeout: 1200,
       });
-      await wait(1200);
 
       await paceRemaining(actionStartMs, readyOffsetSec, targetFor(sceneId));
       const saved = await closeAndSaveScene(page, sceneId);
@@ -460,27 +470,38 @@ export async function recordDemoScenes({ baseUrlOverride } = {}) {
     }
 
     // ---------------------------------------------------------
-    // SCENE 3: /feed -> /home (Native Cohabs Shell)
+    // SCENE 3: /feed -> /home -> /meetups (Chat) -> /matches (Community)
+    // Synced to "...alongside the current Cohabs Feed, Home information, Chat, and Community pages."
     // ---------------------------------------------------------
     {
       const sceneId = "scene-03";
+      const s = speechFor(sceneId);
       const { page, readyOffsetSec, actionStartMs } = await openScenePage(
         mobileContext,
         baseUrl,
         "/feed",
       );
-      await wait(1000);
-      await touchClick(page, page.getByRole("button", { name: /Unlock door/i }));
-      await wait(950);
-      await touchScroll(page, 520, 1250);
-      await wait(1000);
-      await touchClick(page, page.locator('a[href="/home"]'));
+      await waitUntilCue(actionStartMs, s * 0.14);
+      await touchScroll(page, 380, 1200);
+      await waitUntilCue(actionStartMs, s * 0.36);
+      await touchScroll(page, 760, 1100);
+      await waitUntilCue(actionStartMs, s * 0.61);
+
+      // "...Feed, Home information,..."
+      await touchClick(page, page.locator('nav a[href="/home"]'));
       await page.waitForURL(/\/home/, { timeout: 10000 }).catch(() => {});
-      await wait(1050);
-      await touchScroll(page, 440, 1200);
-      await wait(950);
-      await touchScroll(page, 880, 1200);
-      await wait(900);
+      await waitUntilCue(actionStartMs, s * 0.69);
+      await touchScroll(page, 280, 900);
+      await waitUntilCue(actionStartMs, s * 0.78);
+
+      // "...Chat,..."
+      await touchClick(page, page.locator('nav a[href="/meetups"]'));
+      await page.waitForURL(/\/meetups/, { timeout: 10000 }).catch(() => {});
+      await waitUntilCue(actionStartMs, s * 0.88);
+
+      // "...and Community pages."
+      await touchClick(page, page.locator('nav a[href="/matches"]'));
+      await page.waitForURL(/\/matches/, { timeout: 10000 }).catch(() => {});
 
       await paceRemaining(actionStartMs, readyOffsetSec, targetFor(sceneId));
       const saved = await closeAndSaveScene(page, sceneId);
@@ -489,52 +510,49 @@ export async function recordDemoScenes({ baseUrlOverride } = {}) {
     }
 
     // ---------------------------------------------------------
-    // SCENE 4: /matches (Alfred Planner + 40/30/20/10 Fit Score)
+    // SCENE 4: /matches (Alfred Planner mood/scope/time/size + 40/30/20/10 Fit Score)
     // ---------------------------------------------------------
     {
       const sceneId = "scene-04";
+      const s = speechFor(sceneId);
       const { page, readyOffsetSec, actionStartMs } = await openScenePage(
         mobileContext,
         baseUrl,
         "/matches",
       );
-      await wait(1000);
+      await waitUntilCue(actionStartMs, s * 0.08);
       await touchClick(page, page.getByRole("button", { name: /^Plan a Meetup$/i }));
-      await wait(800);
       const modal = page.getByRole("dialog", { name: /Plan a meetup with Alfred/i });
       const moodInput = modal.locator("#alfred-mood-input");
-      if (await moodInput.isVisible().catch(() => false)) {
-        await touchType(page, moodInput, "Homemade pasta dinner & board games", { delay: 22 });
-        await wait(300);
+      if (await moodInput.waitFor({ state: "visible", timeout: 4000 }).then(() => true).catch(() => false)) {
+        await waitUntilCue(actionStartMs, s * 0.16);
+        await touchType(page, moodInput, "Homemade pasta dinner & board games", { delay: 20 });
+
+        // "...choose if you want to meet your housemates, other Cohabs members within your city, or meet virtually..."
+        await waitUntilCue(actionStartMs, s * 0.30);
+        await touchClick(page, modal.getByRole("button", { name: /My House/i }));
+        await waitUntilCue(actionStartMs, s * 0.42);
         await touchClick(page, modal.getByRole("button", { name: /All Brussels/i }));
-        await wait(200);
+        await waitUntilCue(actionStartMs, s * 0.53);
         await touchClick(page, modal.getByRole("button", { name: /^Virtual$/i }));
-        await wait(200);
+
+        // "...select the time that fits you, the group size, and more."
+        await waitUntilCue(actionStartMs, s * 0.63);
+        await touchClick(page, modal.getByRole("button", { name: /^Sat$/i }));
+        await waitUntilCue(actionStartMs, s * 0.70);
         await touchClick(page, modal.getByRole("button", { name: /6–8/i }));
-        await wait(200);
+        await waitUntilCue(actionStartMs, s * 0.75);
         await touchClick(page, modal.getByRole("button", { name: /Up to €15/i }));
-        await wait(300);
+        await waitUntilCue(actionStartMs, s * 0.79);
         await touchClick(page, modal.getByRole("button", { name: /Find Matching Meetups/i }));
         await modal.waitFor({ state: "detached", timeout: 15000 }).catch(() => {});
-        await wait(1000);
       }
-      await touchScroll(page, 420, 1100);
-      await wait(600);
+      // "...Always explaining why each small group fits you."
+      await waitUntilCue(actionStartMs, s * 0.84);
+      await touchScroll(page, 420, 750);
       await touchClick(page, page.getByRole("button", { name: /How Alfred calculated/i }).first(), {
-        timeout: 1500,
+        timeout: 1800,
       });
-      await wait(1300);
-      const dinnerJoinBtn = page
-        .locator("div.flex.flex-col")
-        .filter({ hasText: /Ramen|Pasta|Dinner|Cooking|Taco|Food|Brunch/i })
-        .getByRole("button", { name: /^I'm In$/i })
-        .first();
-      if (!(await touchClick(page, dinnerJoinBtn, { timeout: 1800 }))) {
-        await touchClick(page, page.getByRole("button", { name: /^I'm In$/i }).first(), {
-          timeout: 1800,
-        });
-      }
-      await wait(850);
 
       await paceRemaining(actionStartMs, readyOffsetSec, targetFor(sceneId));
       const saved = await closeAndSaveScene(page, sceneId);
@@ -554,34 +572,31 @@ export async function recordDemoScenes({ baseUrlOverride } = {}) {
     console.log(`  [5/9] scene-05 uses Matchmaking Algorithm diagram`);
 
     // ---------------------------------------------------------
-    // SCENE 6: /explore?tab=clubs -> Houses -> /perks -> Tero Padel
+    // SCENE 6: /explore?tab=clubs -> Houses -> /perks -> Tero Padel (cue-synced)
     // ---------------------------------------------------------
     {
       const sceneId = "scene-06";
+      const s = speechFor(sceneId);
       const { page, readyOffsetSec, actionStartMs } = await openScenePage(
         mobileContext,
         baseUrl,
         "/explore?tab=clubs",
       );
-      await wait(1000);
-      await touchScroll(page, 380, 1100);
-      await wait(650);
-      await touchScroll(page, 0, 600);
+      await waitUntilCue(actionStartMs, s * 0.28);
+      await touchScroll(page, 380, 1000);
+      await waitUntilCue(actionStartMs, s * 0.56);
+      await touchScroll(page, 0, 500);
       await touchClick(page, page.getByRole("button", { name: /^Houses$/i }));
-      await wait(1200);
+      await waitUntilCue(actionStartMs, s * 0.71);
       await page.goto(`${baseUrl}/perks`, { waitUntil: "domcontentloaded", timeout: 20000 });
-      await wait(1000);
-      await touchScroll(page, 400, 1000);
-      await wait(600);
+      await waitUntilCue(actionStartMs, s * 0.80);
       const teroLink = page.locator('a[href*="tero-padel"], a:has-text("Tero Padel")').first();
       if (!(await touchClick(page, teroLink, { timeout: 3000 }))) {
         await page.goto(`${baseUrl}/perks?perk=tero-padel`, { waitUntil: "domcontentloaded" });
       }
-      await wait(950);
-      await touchScroll(page, 340, 950);
-      await wait(950);
+      await waitUntilCue(actionStartMs, s * 0.90);
+      await touchScroll(page, 340, 800);
       await touchClick(page, page.getByRole("button", { name: /Code:/i }), { timeout: 800 });
-      await wait(900);
 
       await paceRemaining(actionStartMs, readyOffsetSec, targetFor(sceneId));
       const saved = await closeAndSaveScene(page, sceneId);
@@ -590,34 +605,39 @@ export async function recordDemoScenes({ baseUrlOverride } = {}) {
     }
 
     // ---------------------------------------------------------
-    // SCENE 7: /meetups (Lock-In, Finalize Plan & Live Chat)
+    // SCENE 7: /meetups (Lock-In, Finalize Plan, Chat & Calendar/WhatsApp)
     // ---------------------------------------------------------
     {
       const sceneId = "scene-07";
+      const s = speechFor(sceneId);
       const { page, readyOffsetSec, actionStartMs } = await openScenePage(
         mobileContext,
         baseUrl,
         "/meetups",
       );
-      await wait(900);
+      await waitUntilCue(actionStartMs, s * 0.05);
       await touchClick(page, page.getByRole("button", { name: /^Meetups$/ }), {
         timeout: 2200,
       });
-      await wait(700);
+      await waitUntilCue(actionStartMs, s * 0.20);
       await touchClick(page, page.getByRole("button", { name: /Confirm Showing Up/i }), {
         timeout: 2200,
       });
-      await wait(900);
 
-      await touchScroll(page, 420, 900);
-      await wait(700);
+      await waitUntilCue(actionStartMs, s * 0.36);
+      await touchScroll(page, 420, 800);
 
       const chatInput = page.locator('input[placeholder*="Coordinate time"], input[placeholder*="plan"]');
       if (await chatInput.first().isVisible().catch(() => false)) {
-        await touchType(page, chatInput, "Count me in — bringing dessert!", { delay: 25 });
-        await wait(350);
+        await touchType(page, chatInput, "Count me in — bringing dessert!", { delay: 24 });
+        await wait(250);
         await chatInput.first().press("Enter");
-        await wait(1100);
+      }
+
+      await waitUntilCue(actionStartMs, s * 0.72);
+      const calBtn = page.getByRole("button", { name: /Add to Calendar/i }).first();
+      if (await calBtn.isVisible().catch(() => false)) {
+        await calBtn.scrollIntoViewIfNeeded();
       }
 
       await paceRemaining(actionStartMs, readyOffsetSec, targetFor(sceneId));
@@ -631,46 +651,44 @@ export async function recordDemoScenes({ baseUrlOverride } = {}) {
     // ---------------------------------------------------------
     {
       const sceneId = "scene-08";
+      const s = speechFor(sceneId);
       const { page, readyOffsetSec, actionStartMs } = await openScenePage(
         mobileContext,
         baseUrl,
         "/account",
       );
-      await wait(950);
-      await touchScroll(page, 260, 800);
-      await wait(450);
+      await waitUntilCue(actionStartMs, s * 0.06);
+      await touchScroll(page, 260, 650);
       await touchClick(page, page.getByRole("button", { name: /^Settings$/i }), {
         timeout: 2500,
       });
-      await wait(900);
-      await touchScroll(page, 340, 850);
-      await wait(450);
+      await waitUntilCue(actionStartMs, s * 0.20);
+      await touchScroll(page, 340, 700);
       await touchClick(
         page,
         page.getByRole("button", { name: /Alfred notifications & quiet hours/i }),
         { timeout: 2500 },
       );
-      await wait(950);
 
+      await waitUntilCue(actionStartMs, s * 0.56);
       await touchClick(
         page,
         page.getByRole("button", { name: /Preview Summary \/ Test Push/i }),
         { timeout: 2500 },
       );
-      await wait(900);
+      await waitUntilCue(actionStartMs, s * 0.68);
       const notifDialog = page.getByRole("dialog", { name: /Alfred Push & Summary Center/i });
       await touchClick(
         page,
         notifDialog.getByRole("button", { name: /Send Test Alfred Push/i }),
         { timeout: 2200 },
       );
-      await wait(1100);
+      await waitUntilCue(actionStartMs, s * 0.82);
       await touchClick(
         page,
         notifDialog.getByRole("button", { name: /Daily \/ Weekly Summary/i }),
         { timeout: 2200 },
       );
-      await wait(1300);
 
       await paceRemaining(actionStartMs, readyOffsetSec, targetFor(sceneId));
       const saved = await closeAndSaveScene(page, sceneId);
@@ -737,26 +755,25 @@ export async function recordDemoScenes({ baseUrlOverride } = {}) {
 
       const readyOffsetSec = Math.max(0, (Date.now() - createdMs - 250) / 1000);
       const actionStartMs = Date.now();
+      const s = speechFor(adminScene.id);
 
-      await wait(900);
+      await waitUntilCue(actionStartMs, s * 0.14);
       await touchClick(page, page.getByRole("button", { name: /Explain Average stay/i }), {
         timeout: 2000,
       });
-      await wait(1100);
+      await waitUntilCue(actionStartMs, s * 0.50);
       await touchClick(page, page.getByRole("button", { name: /^Brussels$/i }), {
         timeout: 2500,
       });
-      await wait(1300);
-      await touchScroll(page, 380, 1200, 1120);
-      await wait(1100);
-      await touchScroll(page, 760, 1200, 1120);
-      await wait(1000);
+      await waitUntilCue(actionStartMs, s * 0.62);
+      await touchScroll(page, 380, 900, 1120);
+      await waitUntilCue(actionStartMs, s * 0.78);
+      await touchScroll(page, 760, 850, 1120);
       await touchClick(
         page,
         page.getByRole("button", { name: /Auto-Match Meetup/i }),
         { timeout: 2500 },
       );
-      await wait(1500);
 
       await paceRemaining(actionStartMs, readyOffsetSec, targetFor(adminScene.id));
       const saved = await closeAndSaveScene(page, adminScene.id);

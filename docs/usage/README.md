@@ -1,6 +1,8 @@
 # Usage & Getting Started — Cohabs Pantry
 
-> **Live Demo & End-to-End Test Guide:** See the step-by-step [Live User Demo & End-to-End Test Playbook](./live-demo-and-test-flow.md) for a 6-minute Hackathon presentation script, full QA verification checklist, and jury rubric mapping.
+> **Live Demo, Video & QA Guides:**
+> - [Live User Demo & End-to-End Test Playbook](./live-demo-and-test-flow.md) — 6-minute stage walkthrough, full QA checklist, and jury rubric mapping
+> - [Short Pitch Video User Flow](./video-demo-user-flow.md) — Shot-by-shot ~98–110s screen-recording storyboard for new residents (excludes `/pitch`)
 
 ## 1. Quickstart (Docker Compose)
 

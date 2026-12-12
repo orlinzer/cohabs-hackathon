@@ -1,6 +1,6 @@
 # Live User Demo & End-to-End Test Playbook — Cohabs Meetups
 
-This playbook provides a repeatable **6-minute Hackathon live stage script** AND a **full end-to-end QA checklist** covering every feature shipped through `v0.16.0` inside the native Cohabs resident app shell.
+This playbook provides a repeatable **6-minute Hackathon live stage script** AND a **full end-to-end QA checklist** covering every feature shipped through `v0.16.0` inside the native Cohabs resident app shell. *(Looking to record a standalone short pitch video without `/pitch`? Use the shot-by-shot [Short Pitch Video User Flow](./video-demo-user-flow.md).)*
 
 - **Production URL:** https://cohabs-hackathon-2dp2h.ondigitalocean.app
 - **Local URL:** http://localhost:3000 (via `./run.sh start` or `npm run dev`)

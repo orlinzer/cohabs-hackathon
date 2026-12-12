@@ -13,7 +13,8 @@ Before writing code, editing docs, or committing changes in `cohabs-hackathon`:
    - **Never commit, push, or merge directly onto `main` or `dev`.**
 2. **Verify before opening a Pull Request:**
    - Run `./run.sh validate-sh` and `./run.sh test` (and `npm run test:integration` for DB changes).
-3. **PR-Only Integration into `dev` (Do NOT Merge Yourself):**
+3. **Bump Version & Open PR to `dev` (Do NOT Merge Yourself):**
+   - Bump the semantic version first with `./run.sh version-update <X.Y.Z>` (syncing `VERSION.txt`, `package.json`, and `package-lock.json`).
    - Push only your `feature/*` or `bugfix/*` branch (`git push -u origin <branch>`).
    - **Open a Pull Request targeting `dev`** (`gh pr create --base dev --head <branch>`) and send the PR URL to the repository owner.
    - **AI agents are strictly forbidden from merging PRs or running `git merge` into `dev` or `main` — only the human repository owner merges PRs.**

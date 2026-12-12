@@ -14,6 +14,6 @@ Modeled on `linzer-examples-ffapp`, execute these steps in exact order on every 
 8. Update the implementation to satisfy the updated Requirements and Design.
 9. Update/add tests for the new/fixed requirements and run `./run.sh validate-sh` + `./run.sh test`.
 10. Verify the implementation fulfills all new requirements without contradicting any old requirements; log observed checks in [docs/design/implementation-verification.md](./docs/design/implementation-verification.md).
-11. Push only the `feature/*` or `bugfix/*` branch and **open a Pull Request targeting `dev`** (`gh pr create --base dev --head <branch>`). **AI agents MUST NOT merge PRs or push directly to `dev` or `main` — only the human repository owner merges.** Open a `dev -> main` PR only when deployment is needed.
+11. **Bump semantic version before opening PR to `dev`:** Run `./run.sh version-update <X.Y.Z>` (syncing `VERSION.txt`, `package.json`, and `package-lock.json`), commit, push only the `feature/*` or `bugfix/*` branch, and **open a Pull Request targeting `dev`** (`gh pr create --base dev --head <branch>`). **AI agents MUST NOT merge PRs or push directly to `dev` or `main` — only the human repository owner merges.** Open a `dev -> main` PR (`./run.sh pr-dev-to-main`) only when deployment is needed.
 
 See [AGENTS.md](./AGENTS.md) for all Next.js 16, DigitalOcean Dev DB, owner RBAC, and verification invariants.

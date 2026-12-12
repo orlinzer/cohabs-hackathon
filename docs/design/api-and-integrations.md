@@ -7,6 +7,7 @@ With `DEMO_MODE=false` (default), all `/api/community/*` read/write endpoints re
 | Method & Path | Access | Description |
 | --- | --- | --- |
 | `GET /api/health` | Public | Runs `SELECT 1` against Postgres (`200` connected / `503` disconnected) |
+| `GET /api/version` | Public (`Cache-Control: no-store`) | Returns deployed version payload `{ name, version, tag, source, commitSha, environment }` (`src/lib/version.ts`) |
 | `GET /api/community?houseId=...` | Authenticated (`401` if anon) | Auto-seeds Brussels community houses/members/sparks if empty, auto-links `house_members.user_id`, and returns `{ house, houses, members, sparks, participants, messages, demoMode, currentUser, currentMemberId, health }` |
 | `POST /api/community/match` | Authenticated | Runs `generateProactiveSparks` for the active city/house or a target resident and persists new non-duplicate Sparks |
 | `POST /api/community/sparks` | Authenticated | Creates a custom or 2-person buddy Spark and automatically joins the creator |
@@ -52,3 +53,5 @@ With `DEMO_MODE=false` (default), all `/api/community/*` read/write endpoints re
   - `NotificationCenterModal` exercises `checkMemberSuggestionBudget()` + browser `Notification` API + WhatsApp/clipboard Daily/Weekly Summary export cleanly via `PATCH /api/community/members/[id]`.
 - **`v0.12.0` Admin User Removal (`cohab-hackathon-ui`):**
   - `DELETE /api/admin/users?userId=<uuid>` (also accepting `{ userId }` JSON body fallback) invokes `deleteUserAccount(...)` inside a Postgres transaction: returns `401`/`403` when unauthorized, `400` on invalid UUID or policy violation (owner email `INITIAL_ADMIN_EMAIL`, self-removal, or last admin), `404` when missing, and `200 { ok: true, deletedUser, removedMemberIds }` after deleting synthetic `cm-<uuid8>-*` / `m-<uuid8>` `house_members` rows, unlinking seeded `house_members` rows (`user_id = NULL`), and deleting the `users` row (cascading `sessions`).
+- **`v0.14.0` Deployed Version Check Endpoint:**
+  - `GET /api/version` (public, `await connection()`, `Cache-Control: no-store`) returns `{ name: "cohabs-hackathon", version, tag: "v" + version, source: "VERSION.txt" | "package.json" | "unknown", commitSha, environment }` so operators can verify the active deployed release cleanly.

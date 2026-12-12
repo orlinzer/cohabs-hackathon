@@ -39,3 +39,7 @@ With `DEMO_MODE=false` (default), all `/api/community/*` read/write endpoints re
 
 - Queries `https://prices.openfoodfacts.org/api/v1/prices` filtered to Belgian supermarket locations (`Delhaize` `1408`/`1411`, `Carrefour Market` `2334`, `Colruyt` `3822`/`5881`/`1545`) in `EUR`, falling back to `src/offline-fixture.ts` if offline.
 - Upserts normalized products into `products` on `external_code` and logs each execution in `scrape_runs`.
+- **`v0.9.0` Community APIs & Gemini Server Integration (`cohab-hackathon-ui`):**
+  - `GET / POST / DELETE /api/community/availabilities` manages 3-mode flexible resident availability records (`specific_date`, `recurring_weekday`, `calendar_sync`).
+  - `POST /api/community/match` runs `src/lib/gemini-matcher.ts` (`import "server-only"`; reads `GEMINI_API_KEY` server-side via `@google/genai`): Stage 1 filter (incl. same-slot RSVP conflict check & budget enforcement) -> Stage 2 `gemini-embedding-2` cosine similarity (`0.40 * interest + 0.30 * availability + 0.20 * perk_fit + 0.10 * novelty`) -> Stage 3 `gemini-4-hydrogen` / `gemini-3.5-flash-lite` structured JSON proposal synthesis with automatic deterministic fallback when offline or rate-limited.
+  - `@hackathon/ui` registry components configured via `cohab-hackathon-ui/components.json` referencing `${HACKATHON_TOKEN}` (zero secrets committed).

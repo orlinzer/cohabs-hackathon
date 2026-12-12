@@ -1,20 +1,20 @@
-# Requirements Implementation Status (`v0.14.0`) — Cohabs Meetups
+# Requirements Implementation Status (`v0.17.0`) — Cohabs Meetups
 
-This document tracks per-requirement implementation status across all **77 implementation requirements** (`49 FR`, `12 NFR`, `8 ARC`, `8 TEC`) mapped to **16 stakeholder needs** (`STK-001`–`STK-016`) at **`v0.14.0`** (Deployed Version Endpoint & Mandatory Pre-PR Version Bump Rule).
+This document tracks per-requirement implementation status across all **78 implementation requirements** (`49 FR`, `12 NFR`, `8 ARC`, `9 TEC`) mapped to **16 stakeholder needs** (`STK-001`–`STK-016`) at **`v0.17.0`** (Automated Narrated Pitch Video Pipeline).
 
 It mirrors the `Status` column inside [functional-requirements.md](./functional-requirements.md), [non-functional-requirements.md](./non-functional-requirements.md), and [architectural-technical-requirements.md](./architectural-technical-requirements.md), backed by verified code artifacts, unit & Postgres 17 integration suites, and build verification.
 
 ---
 
-## Executive Scorecard (`v0.14.0`)
+## Executive Scorecard (`v0.17.0`)
 
-| Requirement Category         | Total | `Implemented (v0.1.0–v0.14.0)` | `Partial` | `Planned` | Spec Source                                                                                                                               |
+| Requirement Category         | Total | `Implemented (v0.1.0–v0.17.0)` | `Partial` | `Planned` | Spec Source                                                                                                                               |
 | ---------------------------- | ----: | -----------------------------: | --------: | --------: | ----------------------------------------------------------------------------------------------------------------------------------------- |
 | **Functional (`FR-*`)**      |    49 |                             49 |         0 |         0 | [functional-requirements.md](./functional-requirements.md)                                                                                |
 | **Non-Functional (`NFR-*`)** |    12 |                             12 |         0 |         0 | [non-functional-requirements.md](./non-functional-requirements.md)                                                                        |
 | **Architectural (`ARC-*`)**  |     8 |                              8 |         0 |         0 | [architectural-technical-requirements.md](./architectural-technical-requirements.md#2-architectural-requirements-arc-001--arc-007)        |
-| **Technical (`TEC-*`)**      |     8 |                              8 |         0 |         0 | [architectural-technical-requirements.md](./architectural-technical-requirements.md#3-technical--operational-requirements-tec-001--tec-008) |
-| **Total**                    | **77** |                        **77** |     **0** |     **0** | **All 3 Requirement Suites (100% Complete; 0 Open `v0.1.0`–`v0.14.0` Items)**                                                             |
+| **Technical (`TEC-*`)**      |     9 |                              9 |         0 |         0 | [architectural-technical-requirements.md](./architectural-technical-requirements.md#3-technical--operational-requirements-tec-001--tec-008) |
+| **Total**                    | **78** |                        **78** |     **0** |     **0** | **All 3 Requirement Suites (100% Complete; 0 Open `v0.1.0`–`v0.17.0` Items)**                                                             |
 
 ### Delivery Milestones Breakdown
 
@@ -35,6 +35,7 @@ It mirrors the `Status` column inside [functional-requirements.md](./functional-
 | **Single-Repo Consolidation** | `v0.13.0` | `Verified Complete` | Consolidated UI submodule into root (`app-scripts/`, unified CI/CD, `76` cumulative Implemented; `0` open items) |
 | **Version Endpoint & Bump Rule** | `v0.14.0` | `Verified Complete` | `1` newly `Implemented (v0.14.0)` (`77` cumulative Implemented; `0` open items) |
 | **Live Gemini API Deploy Wiring** | `v0.15.0` | `Verified Complete` | Hardened `FR-MATCH-002` + `FR-OPS-002` (`gemini-config.ts`, `ai` status in `/api/version`, DO/GH secret wiring; `77` cumulative Implemented) |
+| **Automated Pitch Video Pipeline** | `v0.17.0` | `Verified Complete` | Added `TEC-009` (`./run.sh generate-video`, `data/VIDEO_STORYBOARD.json`, Gemini TTS + Playwright + `ffmpeg` 16:9 compositor; `78` cumulative Implemented) |
 
 ---
 
@@ -113,6 +114,7 @@ Every requirement below satisfies its acceptance criteria cleanly and is verifie
 | **FR-OPS-002**   | `FR`     | `Implemented (v0.15.0)` | `src/lib/{version,gemini-config}.ts`, `src/app/api/version/route.ts`, `scripts/version-update.sh`, `Dockerfile`, `VERSION.txt`, `package.json`, `docs/workflow/{sdlc,git-branching}.md` | Verified `GET /api/version` (`HTTP 200`, `Cache-Control: no-store`, non-secret `ai` block), `version.test.ts`, `gemini-config.test.ts`, `./run.sh version-update 0.15.0`, and `next build` |
 | **ARC-008**      | `ARC`    | `Implemented (v0.4.0)` | `cohab-hackathon-ui/drizzle/0003_community_matching.sql`, `src/db/schema.ts`, `src/lib/community-store.ts`, `data/SEED_COMMUNITY.json` | `npm run db:migrate` applied `0000`–`0003` cleanly in Postgres 17; `integration.test.ts` (`3/3`) & scraper `verify` (`4/4`) pass |
 | **TEC-008**      | `TEC`    | `Implemented (v0.2.0)` | `README.md`, `AGENTS.md`, `CLAUDE.md`, `.github/copilot-instructions.md`, `.agents/rules/*`, submodule `AGENTS.md`, `docs/{plans,requirements,design,adr,workflow,usage}/*` | Complete ISO/IEC/IEEE 29148 plan, requirements, design, SDLC/git-branching, ADR & verification logs (`55` IDs, `0` broken links) |
+| **TEC-009**      | `TEC`    | `Implemented (v0.17.0)` | `data/VIDEO_STORYBOARD.json`, `src/lib/video-storyboard{.test,}.ts`, `scripts/generate-video.sh`, `app-scripts/*video*.mjs`, `app-scripts/assets/*` | Verified `./run.sh generate-video` -> `out/cohabs-meetups-pitch-demo.mp4` (`89.45s`, `1920x1080` `h264`/`aac`), `video-storyboard.test.ts`, and extracted frame inspection (`0` `/pitch` scenes) |
 
 ---
 

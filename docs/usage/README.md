@@ -51,6 +51,7 @@ Run `./run.sh help` at any time:
 ./run.sh migrate       # Run Drizzle migrations (app-scripts/migrate.mjs) against DATABASE_URL
 ./run.sh test          # Verify typegen, tsc, eslint, unit tests, and build in cohabs-hackathon
 ./run.sh validate-sh   # Validate POSIX shell syntax across run.sh and scripts/*.sh
+./run.sh generate-video # Build 16:9 narrated MP4 pitch video (Playwright + Gemini TTS + ffmpeg -> out/)
 ./run.sh version       # Print VERSION.txt
 ./run.sh version-update <X.Y.Z>  # Bump & sync VERSION.txt, package.json, package-lock.json (required pre-PR to dev)
 ```

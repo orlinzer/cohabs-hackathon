@@ -1,0 +1,118 @@
+{
+  "title": "Cohabs Meetups",
+  "subtitle": "Powered by Alfred & Google Gemini",
+  "aspect": "16:9",
+  "width": 1920,
+  "height": 1080,
+  "fps": 30,
+  "defaultVoice": "Kore",
+  "ttsModel": "gemini-2.5-flash-preview-tts",
+  "canvasHex": "#F8F1E7",
+  "scenes": [
+    {
+      "id": "scene-01",
+      "stepNumber": 1,
+      "route": "/signup",
+      "badge": "01 · MOVE-IN SIGNUP",
+      "captionHeadline": "Zero-Friction House Onboarding",
+      "captionSubline": "New residents sign up once and get matched with their Brussels Cohabs house automatically.",
+      "featurePills": [
+        "Real Credentialed Auth",
+        "Auto House Assignment",
+        "Instant Onboarding"
+      ],
+      "voiceover": "When Maya moves into Cohabs, she creates an account in seconds and is automatically connected to her Brussels house — ready to meet neighbors without organizing events from scratch.",
+      "tailPadSec": 0.6
+    },
+    {
+      "id": "scene-02",
+      "stepNumber": 2,
+      "route": "/onboarding",
+      "badge": "02 · AI ONBOARDING WIZARD",
+      "captionHeadline": "Interests to Live Gemini Meetups",
+      "captionSubline": "Four quick steps pair hobbies, skills to learn, and free hours via Google Gemini.",
+      "featurePills": [
+        "Interests & Want to Try",
+        "Exact Time Windows",
+        "Live Gemini 2.5 Flash"
+      ],
+      "voiceover": "In four quick taps, Maya selects her interests, things she wants to try like Padel, and her evening free hours — and Alfred uses Google Gemini to form her very first small-group meetup.",
+      "tailPadSec": 0.6
+    },
+    {
+      "id": "scene-03",
+      "stepNumber": 3,
+      "route": "/feed",
+      "badge": "03 · NATIVE COHABS SHELL",
+      "captionHeadline": "Built Right Inside the Cohabs App",
+      "captionSubline": "Meetups lives alongside Feed, Home smart door unlock, occupancy, tickets, and housemate birthdays.",
+      "featurePills": [
+        "5-Tab Native Navigation",
+        "One-Tap Door Unlock",
+        "Real House Telemetry"
+      ],
+      "voiceover": "Meetups feels completely native inside the five-tab Cohabs app — sitting seamlessly beside House Feed, one-tap Door Unlock, live room occupancy, maintenance tickets, and housemate birthdays.",
+      "tailPadSec": 0.6
+    },
+    {
+      "id": "scene-04",
+      "stepNumber": 4,
+      "route": "/matches",
+      "badge": "04 · ALFRED PLANNER & FIT SCORE",
+      "captionHeadline": "Transparent 40 / 30 / 20 / 10 Matching",
+      "captionSubline": "Pick any day, exact hours, house, city, or Global Virtual hangout with explainable match math.",
+      "featurePills": [
+        "House · City · Virtual",
+        "Explainable Fit Score",
+        "Smart Pass & Join"
+      ],
+      "voiceover": "Free unexpectedly? One tap opens the Alfred Meetup Planner across any day, exact hours, and house, city, or Global Virtual hangouts — complete with a transparent match score breakdown.",
+      "tailPadSec": 0.6
+    },
+    {
+      "id": "scene-05",
+      "stepNumber": 5,
+      "route": "/explore",
+      "badge": "05 · CLUBS & 22 PARTNER PERKS",
+      "captionHeadline": "Turn Partner Perks Into Social Plans",
+      "captionSubline": "Explore real Brussels clubs, 24 houses across 6 cities, and 22 exclusive member discounts.",
+      "featurePills": [
+        "Real Club Directories",
+        "6 Cities · 24 Houses",
+        "22 Cohabs Perks"
+      ],
+      "voiceover": "Instead of replacing Cohabs Clubs and Perks, Alfred connects twenty-four houses and transforms twenty-two real partner discounts like Tero Padel into ready-to-join social outings.",
+      "tailPadSec": 0.6
+    },
+    {
+      "id": "scene-06",
+      "stepNumber": 6,
+      "route": "/meetups",
+      "badge": "06 · LOCK-IN & DINNER BOX SPLITS",
+      "captionHeadline": "Show Up Confirmed & Split to the Cent",
+      "captionSubline": "Residents lock attendance, finalize plans in group chat, and split HelloFresh dinner kits.",
+      "featurePills": [
+        "Anti-No-Show Lock-In",
+        "Finalized Group Plan",
+        "HelloFresh Box Split"
+      ],
+      "voiceover": "No more flaky group chats: Maya locks in her spot, shares notes inside live meetup chat, and for dinner nights switches cleanly between bringing items or splitting a Cohabs HelloFresh box down to the exact cent.",
+      "tailPadSec": 0.6
+    },
+    {
+      "id": "scene-07",
+      "stepNumber": 7,
+      "route": "/account",
+      "badge": "07 · RESPECTFUL NOTIFICATIONS",
+      "captionHeadline": "Quiet Hours, Weekly Caps & Digest",
+      "captionSubline": "Guardrails ensure Alfred only nudges when wanted — with live Push and Weekly Summary previews.",
+      "featurePills": [
+        "Quiet Hours Guardrail",
+        "Weekly Push Cap",
+        "Daily / Weekly Summary"
+      ],
+      "voiceover": "And nobody ever gets spammed — Quiet Hours, weekly push limits, one-tap Snooze, and Daily or Weekly Summaries keep every Alfred nudge helpful, calm, and completely under resident control.",
+      "tailPadSec": 0.8
+    }
+  ]
+}

@@ -39,6 +39,7 @@ Run `./run.sh help` to list all commands:
 - `./run.sh migrate` — Apply Drizzle SQL migrations via `app-scripts/migrate.mjs`
 - `./run.sh test` — Run `next typegen`, `tsc --noEmit`, `eslint`, unit tests, and `next build`
 - `./run.sh validate-sh` — Validate POSIX shell syntax across `run.sh` and `scripts/*.sh`
+- `./run.sh generate-video` — Generate the 16:9 narrated pitch `.mp4` (Playwright + Gemini TTS + `ffmpeg` -> `out/`)
 - `./run.sh pr-dev-to-main` — Open a `dev -> main` release PR (triggers `deploy.yml` on merge)
 - `./run.sh version` / `./run.sh version-update <ver>` — Print or sync semantic version (`VERSION.txt`, `package.json`, `package-lock.json`; required before opening any PR to `dev`)
 

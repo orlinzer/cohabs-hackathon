@@ -15,6 +15,7 @@ import {
   isSyntheticUserMemberId,
 } from "./admin-user-policy";
 import { hashPassword, verifyPassword } from "./password";
+import { assignRandomDemoHouseToNewUser } from "./community-store";
 import { deriveInitials } from "./remembered-accounts";
 import { createSession, deleteSession } from "./session";
 import {
@@ -116,6 +117,14 @@ export async function registerUser(input: unknown): Promise<AuthServiceResult> {
 
     await deleteSession();
     await createSession(createdUser.id);
+    try {
+      await assignRandomDemoHouseToNewUser(createdUser);
+    } catch (assignError) {
+      console.error(
+        "Deferred random house assignment during signup:",
+        assignError,
+      );
+    }
     return { ok: true, user: createdUser };
   } catch (error) {
     if (

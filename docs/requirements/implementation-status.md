@@ -41,6 +41,7 @@ This document tracks per-requirement implementation status across all **78 requi
 | **Native Cohabs Chat Tabs & Thread Overlay** | `v0.22.0` | `Verified Complete` | Faithful `All`/`Tickets`/`Members`/`Clubs`/`Events` Chat inbox tabs, empty states (`Need something fixed?`, `Say hi!`), native thread overlay (`CohabsThreadOverlay`), while keeping `Meetups` tab & messages intact (`61/61` active Implemented) |
 | **Tali & Adriaan 2nd Review + Budget Filter & Admin Polish** | `v0.23.0` | `Verified Complete` | Migration `0008` (`budget_pref`, `group_size_prefs`, `estimated_cost_eur`), lowest-group-budget matcher filter + card costs, sign-in `/feed` fix, city-scoped perks (`Paname Kebab` -> Paris), real non-99% scores, unified Matches + `Plan a Meetup` Want-to-Try/Diet/Budget, focused `/meetups?tab=meetups&focus=<id>`, Onboarding polish, & simplified 4-KPI `/admin` (`61/61` active Implemented) |
 | **Pitch Video v2.3 (`v0.23.0` UI Sync)** | `v0.23.1` | `Verified Complete` | Updated `app-scripts/record-demo-video.mjs` (`Next: Preferences`, `Plan a Meetup` Budget modal, `tero-padel`, 4-KPI `/admin`) and regenerated `out/cohabs-meetups-pitch-demo.mp4` (`TEC-009`, `61/61` active Implemented) |
+| **Single Sign-Up QR & Signup Random House** | `v0.24.0` | `Verified Complete` | Unified `/pitch` to one universal `/signup` QR code + high-res PNG (`cohabs-signup-qr.png`) and wired `assignRandomDemoHouseToNewUser()` (`flagey-10` / `jourdan-20`) at user creation (`61/61` active Implemented) |
 
 ---
 

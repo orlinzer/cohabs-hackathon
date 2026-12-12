@@ -5,7 +5,7 @@ description: Mandatory 11-step cumulative SDLC workflow (branch from dev -> Plan
 
 # Mandatory SDLC & PR-Only Verification Workflow (Always On)
 
-Before implementing **anything** in `cohabs-hackathon`, `cohab-hackathon-ui`, or `cohab-hackathon-scriper`, execute these steps in exact order (modeled on `linzer-examples-ffapp`, full guide in [docs/workflow/sdlc.md](../../docs/workflow/sdlc.md)):
+Before implementing **anything** in `cohabs-hackathon` or `cohab-hackathon-ui`, execute these steps in exact order (modeled on `linzer-examples-ffapp`, full guide in [docs/workflow/sdlc.md](../../docs/workflow/sdlc.md)):
 
 1. **Branch from `dev`:** Checkout `dev`, pull latest `origin/dev`, and create `feature/<short-name>` or `bugfix/<short-name>` first. Never implement directly on `main` or `dev`.
 2. **Check Plan Conflicts:** Inspect `docs/plans/README.md` against the user prompt for conflicts with goals, scope, milestones, or constraints (fix or ask clarifying questions if needed).

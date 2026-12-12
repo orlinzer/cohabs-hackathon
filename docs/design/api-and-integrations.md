@@ -30,7 +30,7 @@ With `DEMO_MODE=false` (default), all `/api/community/*` read/write endpoints re
 | `POST /api/auth/login` | Public | Verifies scrypt hash and sets HTTP-only `cohabs_session` cookie |
 | `POST /api/auth/logout` | Public | Revokes session in DB and clears cookie |
 | `GET /api/me` | Authenticated | Returns current user (`401` if unauthenticated) |
-| `GET/PATCH /api/admin/users` | Admin only (`403` for members) | List users, grant/revoke `admin` (owner protected), link `house_members.user_id` |
+| `GET/PATCH/DELETE /api/admin/users` | Admin only (`403` for members) | List users, grant/revoke `admin` (owner protected), assign user house, link `house_members.user_id`, or remove non-owner users (`DELETE ?userId=<uuid>` or JSON `{ userId }`, returning `{ ok: true, deletedUser, removedMemberIds }`) |
 | `GET/POST /api/admin/houses` | Admin only | List or create Cohabs houses |
 | `GET/PATCH/DELETE /api/admin/products` | Admin only | Inspect catalog + `scrape_runs`, edit prices, delete non-seed items |
 | `GET /api/admin/orders` | Admin only | Audit all confirmed `batch_orders` |
@@ -50,3 +50,5 @@ With `DEMO_MODE=false` (default), all `/api/community/*` read/write endpoints re
   - Replaced all `/api/community/sparks/*` endpoints cleanly with `/api/community/meetups`, `/api/community/meetups/[id]/respond`, `/api/community/meetups/[id]/messages`, `/api/community/meetups/[id]/finalize`, and `/api/community/meetups/[id]/dinner-kit`; removed unused `/api/community/kudos` & `/api/community/availabilities`; updated `/api/admin/community` (`?meetupId=` and `meetups` overview payload).
   - Updated `gemini-matcher.ts` default models (`text-embedding-004` / `gemini-2.5-flash` configurable via `GEMINI_EMBEDDING_MODEL` & `GEMINI_PROPOSAL_MODEL`) when `GEMINI_API_KEY` is provided (Cohabs MCP only exposes hackathon event metadata and provides no AI inference tools).
   - `NotificationCenterModal` exercises `checkMemberSuggestionBudget()` + browser `Notification` API + WhatsApp/clipboard Daily/Weekly Summary export cleanly via `PATCH /api/community/members/[id]`.
+- **`v0.12.0` Admin User Removal (`cohab-hackathon-ui`):**
+  - `DELETE /api/admin/users?userId=<uuid>` (also accepting `{ userId }` JSON body fallback) invokes `deleteUserAccount(...)` inside a Postgres transaction: returns `401`/`403` when unauthorized, `400` on invalid UUID or policy violation (owner email `INITIAL_ADMIN_EMAIL`, self-removal, or last admin), `404` when missing, and `200 { ok: true, deletedUser, removedMemberIds }` after deleting synthetic `cm-<uuid8>-*` / `m-<uuid8>` `house_members` rows, unlinking seeded `house_members` rows (`user_id = NULL`), and deleting the `users` row (cascading `sessions`).

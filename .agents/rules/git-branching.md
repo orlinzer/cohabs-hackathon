@@ -5,7 +5,7 @@ description: Mandatory PR-only Git branching workflow (AI agents NEVER merge int
 
 # Mandatory PR-Only Git Branching Workflow
 
-Before writing code, editing docs, or committing changes in `cohabs-hackathon`, `cohab-hackathon-ui`, or `cohab-hackathon-scriper`:
+Before writing code, editing docs, or committing changes in `cohabs-hackathon` or `cohab-hackathon-ui`:
 
 1. **Always branch from `dev`:**
    - New features -> `feature/<short-kebab-name>`

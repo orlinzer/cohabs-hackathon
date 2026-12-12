@@ -1,17 +1,33 @@
 # Cohabs Meetups — Powered by Alfred
 
-> **Proactive micro-group social matching inside the native Cohabs resident app.**  
-> Instead of waiting for someone to invent, organize, and promote an event, **Alfred** turns residents' free time, shared interests, house clubs, and **22 real Cohabs partner perks** into effortless 3–8 person social meetups — reducing member loneliness, lifting lease renewal retention, and cutting Community Manager coordination load.
+Proactive micro-group social matching inside the native Cohabs resident app.
+Instead of waiting for someone to invent, organize, and promote an event, Alfred turns residents' free time, shared interests, house clubs, and real Cohabs partner perks into effortless small social meetups — reducing member loneliness, lifting lease renewal retention, and cutting Community Manager coordination load.
 
 [![Next.js 16](https://img.shields.io/badge/Next.js-16.5-141413?style=flat-square)](./package.json)
 [![TypeScript Strict](https://img.shields.io/badge/TypeScript-Strict-2E4A3E?style=flat-square)](./tsconfig.json)
 [![PostgreSQL 17](https://img.shields.io/badge/PostgreSQL-17_+_Drizzle-3A4E6C?style=flat-square)](./drizzle)
 [![Google Gemini](https://img.shields.io/badge/AI-Google_Gemini_2.5_%2B_Embeddings-BDD1FF?style=flat-square&labelColor=141413)](./src/lib/gemini-matcher.ts)
-[![Version v0.22.1](https://img.shields.io/badge/Release-v0.22.1-C2E5CE?style=flat-square&labelColor=141413)](./VERSION.txt)
+[![Version v0.25.1](https://img.shields.io/badge/Release-v0.25.1-C2E5CE?style=flat-square&labelColor=141413)](./VERSION.txt)
 
 - **Live Production App:** https://cohabs-hackathon-2dp2h.ondigitalocean.app
 - **Live Pitch QR View:** [`/pitch`](https://cohabs-hackathon-2dp2h.ondigitalocean.app/pitch)
 - **Live Release & AI Readiness Check:** [`/api/version`](https://cohabs-hackathon-2dp2h.ondigitalocean.app/api/version) · [`/api/health`](https://cohabs-hackathon-2dp2h.ondigitalocean.app/api/health)
+
+---
+
+## Pitch Demo Video & Live Sign-Up QR
+
+### 2:40 Narrated Walkthrough Video
+
+[![Watch the Cohabs Meetups Pitch Video](./docs/usage/cohabs-meetups-pitch-demo-poster.png)](./docs/usage/cohabs-meetups-pitch-demo.mp4)
+
+▶ **[Watch / Download the Pitch Demo Video (`cohabs-meetups-pitch-demo.mp4`)](./docs/usage/cohabs-meetups-pitch-demo.mp4)** · [Shot-by-Shot Storyboard](./docs/usage/video-demo-user-flow.md)
+
+### Scan to Try Live — Single Sign-Up QR Code
+
+<img src="./docs/usage/cohabs-signup-qr.png" alt="Scan to sign up for Cohabs Meetups" width="220" />
+
+Scan the QR code (or open [`/signup`](https://cohabs-hackathon-2dp2h.ondigitalocean.app/signup)) to create your own account — new residents are randomly assigned to **Cohabs Flagey 10** or **Cohabs Jourdan 20** upon signup.
 
 ---
 
@@ -21,9 +37,9 @@
 | --- | --- |
 | **Business & Member Impact** | **Business value:** Self-sustaining resident-led social loops cut Community Manager event workload, track **lease stay-length lift** & **renewal risk (`<= 60d`)** from `leases.csv` in [`/admin`](./src/app/admin/page.tsx), rescue isolated residents in 1 click, and drive organic redemption across **22 local partner perks** at zero added subsidy.<br>**Member experience:** Eliminates the blank-page organizer problem with 1-tap **"Plan a meetup"** matching, flexible 3-way scope (`My House Only`, `All {City}`, `Global Virtual`), anti-no-show **Confirm Showing Up** (`locked_in`) + `.ics` / WhatsApp tools, and respectful **Pause/Snooze**, **Weekly Push Cap (`1–5/wk`)**, & **Quiet Hours** (`22:00–09:00`). |
 | **Innovation & Creativity** | Proactive **3-stage hybrid AI matcher** (`gemini-embedding-001` + `0.40/0.30/0.20/0.10` scoring + `gemini-2.5-flash` structured JSON proposals) turns residents' free hours and passive **Cohabs Perks** into pre-planned 3–8 person groups with Starter Plans right inside chat — enhancing rather than replacing existing Cohabs Clubs. |
-| **Execution & Demonstration** | Live cloud deployment on DigitalOcean App Platform (`Next.js 16` + `PostgreSQL 17` + `Drizzle ORM`), pixel-faithful 5-tab native Cohabs app shell (`@hackathon/ui`, split top/scrolled Ask Alfred bar, native Alfred chat, Cohabs Notifications, authentic Chat tabs + Meetups tab), credentialed auth + owner-only `/admin` RBAC, `44/44` unit tests + `4/4` Postgres tests, & automated CI/CD. |
+| **Execution & Demonstration** | Live cloud deployment on DigitalOcean App Platform (`Next.js 16` + `PostgreSQL 17` + `Drizzle ORM`), pixel-faithful 5-tab native Cohabs app shell (`@hackathon/ui`, split top/scrolled Ask Alfred bar, native Alfred chat, Cohabs Notifications, authentic Chat tabs + Meetups tab), credentialed auth + owner-only `/admin` RBAC, `51/51` unit tests + `4/4` Postgres tests, & automated CI/CD. |
 | **Feasibility & Scalability** | Drop-in architecture seeded across Cohabs' full footprint (`6` cities · `24` houses · `532` residents), ultra-low AI cost (`<= 2` Gemini calls per match run, `0` tokens for browsing/ranking, deterministic fallback when unconfigured), strict TypeScript + Zod validation, & zero payment/fintech compliance overhead. |
-| **Pitch & Storytelling** | Instant live audience trial via [`/pitch`](./src/app/pitch/page.tsx) scannable QR code, guided 4-step `/onboarding` for first-time testers, reproducible `2:30` narrated pitch video pipeline (`./run.sh generate-video`), & visual architecture diagram ([`alfred-matchmaking-diagram.png`](./docs/usage/alfred-matchmaking-diagram.png)). |
+| **Pitch & Storytelling** | Instant live audience trial via [`/pitch`](./src/app/pitch/page.tsx) scannable QR code ([`cohabs-signup-qr.png`](./docs/usage/cohabs-signup-qr.png)), guided 4-step `/onboarding` for first-time testers, published `2:40` narrated pitch video ([`cohabs-meetups-pitch-demo.mp4`](./docs/usage/cohabs-meetups-pitch-demo.mp4)), & visual architecture diagram ([`alfred-matchmaking-diagram.png`](./docs/usage/alfred-matchmaking-diagram.png)). |
 
 > **Scope Guardrail:** Payment sharing and bill splitting are explicitly out of scope; **Payments** under `You` (`/account?view=payments`) is a clean read-only Cohabs rent-status screen.
 
@@ -79,7 +95,7 @@ Single unified Next.js 16 + PostgreSQL 17 repository ([`ADR-005`](./docs/adr/ADR
 | --- | --- |
 | [`src/`](./src) | App Router routes, protected proxy (`src/proxy.ts`), `@hackathon/ui` + bespoke components, pure matching & catalog logic (`src/lib/`), Drizzle ORM schema (`src/db/`). |
 | [`data/`](./data) | Enriched multi-city dataset (`SEED_COMMUNITY.json`: 6 cities, 24 houses, 532 residents, clubs, tickets, rooms, leases) & storyboard config (`VIDEO_STORYBOARD.json`). |
-| [`drizzle/`](./drizzle) | Advisory-locked SQL migrations (`0000`–`0007`) safe for both local Postgres 17 and DigitalOcean Managed Dev DB (`public` schema). |
+| [`drizzle/`](./drizzle) | Advisory-locked SQL migrations (`0000`–`0008`) safe for both local Postgres 17 and DigitalOcean Managed Dev DB (`public` schema). |
 | [`app-scripts/`](./app-scripts) | Node scripts: DB migrator (`migrate.mjs`), dataset builder (`build-seed-from-mock.mjs`), and automated 16:9 pitch video generator (`*video*.mjs`). |
 | [`scripts/`](./scripts) + [`run.sh`](./run.sh) | Unified POSIX CLI runner (`start`, `stop`, `build`, `migrate`, `test`, `validate-sh`, `generate-video`, `version-update`, `pr-dev-to-main`). |
 | [`.do/app.yaml`](./.do/app.yaml) + [`.github/workflows/`](./.github/workflows) | Automated PR validation (`ci.yml`) and DigitalOcean App Platform deployment on `main` (`deploy.yml`). |
@@ -108,7 +124,7 @@ npm run dev
 
 ### Verification & Utility CLI (`./run.sh help`)
 
-- `./run.sh test` — Runs `next typegen`, `tsc --noEmit`, `eslint`, `44` Node unit tests (`src/lib/*.test.ts`), and production `next build` (`33` routes).
+- `./run.sh test` — Runs `next typegen`, `tsc --noEmit`, `eslint`, `51` Node unit tests (`src/lib/*.test.ts`), and production `next build` (`33` routes).
 - `npm run test:integration` — Runs `4` PostgreSQL 17 integration tests against Drizzle migrations (`src/lib/integration.test.ts`).
 - `./run.sh validate-sh` — Validates strict POSIX `sh -n` syntax across `run.sh` and `scripts/*.sh`.
 - `./run.sh generate-video` — Reusable Playwright + Gemini TTS + `ffmpeg` pipeline producing a 2:30 16:9 narrated pitch `.mp4` (`--local` runs against disposable local Docker Postgres + `next start`).

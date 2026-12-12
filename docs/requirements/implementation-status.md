@@ -43,6 +43,7 @@ This document tracks per-requirement implementation status across all **78 requi
 | **Pitch Video v2.3 (`v0.23.0` UI Sync)** | `v0.23.1` | `Verified Complete` | Updated `app-scripts/record-demo-video.mjs` (`Next: Preferences`, `Plan a Meetup` Budget modal, `tero-padel`, 4-KPI `/admin`) and regenerated `out/cohabs-meetups-pitch-demo.mp4` (`TEC-009`, `61/61` active Implemented) |
 | **Single Sign-Up QR & Signup Random House** | `v0.24.0` | `Verified Complete` | Unified `/pitch` to one universal `/signup` QR code + high-res PNG (`cohabs-signup-qr.png`) and wired `assignRandomDemoHouseToNewUser()` (`flagey-10` / `jourdan-20`) at user creation (`61/61` active Implemented) |
 | **Tali's Video Review Sync & Animated Slide 05** | `v0.25.0` | `Verified Complete` | Applied Tali's Slide 01–07 voiceover & slide edits, dynamic `24 houses` / `6 cities` extraction (`extractMockDataCounts` from `SEED_COMMUNITY.json`), progressive 7-cue animated Slide 05 diagram, strict `--skip-tts` hash validation, and cue-synced mobile/desktop video recording (`TEC-009`, `61/61` active Implemented) |
+| **README Video, Poster & Single Sign-Up QR Publish** | `v0.25.1` | `Verified Complete` | Published `docs/usage/cohabs-meetups-pitch-demo.mp4` + `cohabs-meetups-pitch-demo-poster.png` and updated root `README.md` with exact opening paragraph, live QR code, and video embed (`TEC-008`, `TEC-009`, `61/61` active Implemented) |
 
 ---
 

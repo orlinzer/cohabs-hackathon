@@ -42,4 +42,8 @@ With `DEMO_MODE=false` (default), all `/api/community/*` read/write endpoints re
 - **`v0.9.0` Community APIs & Gemini Server Integration (`cohab-hackathon-ui`):**
   - `GET / POST / DELETE /api/community/availabilities` manages 3-mode flexible resident availability records (`specific_date`, `recurring_weekday`, `calendar_sync`).
   - `POST /api/community/match` runs `src/lib/gemini-matcher.ts` (`import "server-only"`; reads `GEMINI_API_KEY` server-side via `@google/genai`): Stage 1 filter (incl. same-slot RSVP conflict check & budget enforcement) -> Stage 2 `gemini-embedding-2` cosine similarity (`0.40 * interest + 0.30 * availability + 0.20 * perk_fit + 0.10 * novelty`) -> Stage 3 `gemini-4-hydrogen` / `gemini-3.5-flash-lite` structured JSON proposal synthesis with automatic deterministic fallback when offline or rate-limited.
+- **`v0.10.0` Admin House Assignment, Onboarding & Persistence Fixes (`cohab-hackathon-ui`):**
+  - `signupAction` redirects newly registered users to `/onboarding` (unless an explicit `/join/[code]` target is set); `ensureLinkedCommunityMember` assigns new demo accounts randomly to `flagey-10` or `jourdan-20`, and `getCommunitySnapshot` locks non-admin users to their assigned house.
+  - `PATCH /api/admin/users` adds `{ assignHouseUserId, houseId }` via `assignUserHouse(...)` so Admins can reassign any member's Cohabs house directly from `/admin -> Users`.
+  - `POST /api/community/sparks/[id]/respond` returns `{ spark, participant, snapshot }` so `CommunityProvider` reconciles state atomically with a `mutationEpochRef` race guard against 12s background polls.
   - `@hackathon/ui` registry components configured via `cohab-hackathon-ui/components.json` referencing `${HACKATHON_TOKEN}` (zero secrets committed).

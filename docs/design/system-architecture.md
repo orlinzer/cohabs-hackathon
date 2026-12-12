@@ -49,6 +49,7 @@ cohabs-hackathon (Unified Single Repository)
 - The server resolves `currentMemberId` automatically via `house_members.user_id` (`ensureLinkedCommunityMember`) so signed-in actions always map cleanly to the authenticated user's resident profile (provisioning default interests/availability on first login so new signups see immediate matches).
 - `cohabs_remembered_accounts_v1` in `localStorage` (`src/lib/remembered-accounts.ts`) persists **only** `{ email, name, initials, lastSignedInAt }` (never passwords or session tokens) on the current device even after Sign Out, rendering one-tap email prefill + inline **Forget** / **Forget all** buttons directly on `/login`.
 - Per-device `cohabs_active_house_id` lives in `localStorage` while offline snapshot fallback uses `cohabs_community_state_v1`.
+- **Clean `/account` (`You` Tab) & Settings Navigation (`v0.19.0`):** `src/app/(community)/account/page.tsx` renders `<Suspense><ProfilePreferencesClient /></Suspense>` without trailing auth clutter below `Log out`. All profile editing (`?view=edit-profile`, `?view=edit-details`, `?view=edit-hotspots`), milestones (`?view=milestones`), payments & dinner splits (`?view=payments`), and Settings (`?view=settings`, grouping `Account settings`, `Preferences`, **`Meetups & Alfred`**, and `Legal` into clean sub-screens `?view=settings-*`) are URL-backed via `useSearchParams()` inside `<Suspense>` and draw structured language/interest/hotspot/milestone catalogs from pure `src/lib/cohabs-profile-catalog.ts`.
 
 ---
 

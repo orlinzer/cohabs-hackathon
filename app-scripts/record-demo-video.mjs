@@ -589,7 +589,11 @@ export async function recordDemoScenes({ baseUrlOverride } = {}) {
         baseUrl,
         "/meetups",
       );
-      await wait(1000);
+      await wait(900);
+      await touchClick(page, page.getByRole("button", { name: /^Meetups$/ }), {
+        timeout: 2200,
+      });
+      await wait(700);
       await touchClick(page, page.getByRole("button", { name: /Confirm Showing Up/i }), {
         timeout: 2200,
       });

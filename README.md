@@ -8,13 +8,12 @@ Mobile-first shared house staples, weekly batch replenishment cart, cent-exact E
 
 ## Repository Structure (Submodules)
 
-Modeled on `linzer-examples-ffapp`, this parent repository orchestrates two independent git submodules plus shared documentation and POSIX automation scripts:
+Modeled on `linzer-examples-ffapp`, this parent repository orchestrates the `cohab-hackathon-ui` git submodule alongside shared documentation and POSIX automation scripts:
 
 | Component | Path | GitHub Repo | Purpose |
 | --- | --- | --- | --- |
 | **UI & API Submodule** | [`./cohab-hackathon-ui`](./cohab-hackathon-ui) | `orlinzer/cohab-hackathon-ui` | Next.js 16 App Router UI, API routes, Drizzle/Postgres migrations, product images, DigitalOcean CI/CD |
-| **Scraper Submodule** | [`./cohab-hackathon-scriper`](./cohab-hackathon-scriper) | `orlinzer/cohab-hackathon-scriper` | On-demand local Belgian supermarket scraper (`Delhaize`, `Colruyt`, `Carrefour Market`) |
-| **Operations CLI** | [`./run.sh`](./run.sh) + [`./scripts`](./scripts) | Parent | Unified POSIX wrapper (`./run.sh start`, `scrape`, `test`, `migrate`, etc.) |
+| **Operations CLI** | [`./run.sh`](./run.sh) + [`./scripts`](./scripts) | Parent | Unified POSIX wrapper (`./run.sh start`, `test`, `migrate`, etc.) |
 | **Documentation** | [`./docs`](./docs/README.md) | Parent | PRD, Data Model, System Design, ADRs, Usage & Scripts Convention |
 
 ---
@@ -36,21 +35,12 @@ cd cohabs-hackathon
 
 Open [http://localhost:3000](http://localhost:3000) (redirects to `/pantry`).
 
-### 3. Run the On-Demand Supermarket Scraper
-
-```sh
-./run.sh scrape -- --store delhaize --limit 8
-```
-
-Refresh `/catalog` or `/admin` → **Catalog** to see freshly scraped Belgian supermarket items and `scrape_runs` audit logs.
-
-### 4. Available `./run.sh` Commands
+### 3. Available `./run.sh` Commands
 
 Run `./run.sh help` to list all commands:
 - `./run.sh start` / `./run.sh stop` / `./run.sh restart` / `./run.sh build`
 - `./run.sh migrate` — Apply Drizzle SQL migrations
-- `./run.sh scrape [args...]` — Run on-demand supermarket scraper
-- `./run.sh test` — Verify typecheck, lint, unit tests, and build in both submodules
+- `./run.sh test` — Verify typecheck, lint, unit tests, and build in `cohab-hackathon-ui`
 - `./run.sh validate-sh` — Validate POSIX shell syntax across `run.sh` and `scripts/*.sh`
 - `./run.sh version` / `./run.sh version-update <ver>`
 

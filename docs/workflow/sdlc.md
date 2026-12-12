@@ -1,6 +1,6 @@
 # Software Development Lifecycle (SDLC) Workflow — Cohabs Pantry
 
-This document defines the **mandatory Software Development Lifecycle (SDLC) & Change-Control Workflow** for **Cohabs Pantry (`cohabs-hackathon`)** and its submodules (`cohab-hackathon-ui`, `cohab-hackathon-scriper`), modeled on `~/Projects/linzer/linzer-examples/linzer-examples-ffapp`.
+This document defines the **mandatory Software Development Lifecycle (SDLC) & Change-Control Workflow** for **Cohabs (`cohabs-hackathon`)** and its submodule (`cohab-hackathon-ui`), modeled on `~/Projects/linzer/linzer-examples/linzer-examples-ffapp`.
 
 Every **human engineer** and **AI coding agent** MUST execute these steps in strict cumulative order before implementing, testing, or merging any feature or bugfix.
 
@@ -60,7 +60,7 @@ Every SDLC layer has a dedicated verification document that MUST be updated to r
 | **1. Planning** | [`docs/plans/README.md`](../plans/README.md) | [docs/plans/plan-verification.md](../plans/plan-verification.md) | `0` goal/scope/constraint conflicts; clear milestone impact logged. |
 | **2. Requirements** | [`docs/requirements/README.md`](../requirements/README.md) | [docs/requirements/requirements-verification.md](../requirements/requirements-verification.md) | `0` duplicate IDs, `0` conflicts with `STK`/`FR`/`NFR`/`ARC`/`TEC`/Plan, `100%` traceability. |
 | **3. Design** | [`docs/design/README.md`](../design/README.md), [`docs/adr/`](../adr/README.md) | [docs/design/design-verification.md](../design/design-verification.md) | `100%` requirement coverage across Design & ADRs; `0` contradictions with Requirements or Plan. |
-| **4–5. Implementation & Tests** | `cohab-hackathon-ui/`, `cohab-hackathon-scriper/`, `./run.sh` | [docs/design/implementation-verification.md](../design/implementation-verification.md) | All tests/builds pass (`./run.sh validate-sh`, `./run.sh test`), `0` broken links, `0` contradictions with existing requirements. |
+| **4–5. Implementation & Tests** | `cohab-hackathon-ui/`, `./run.sh` | [docs/design/implementation-verification.md](../design/implementation-verification.md) | All tests/builds pass (`./run.sh validate-sh`, `./run.sh test`), `0` broken links, `0` contradictions with existing requirements. |
 
 ---
 

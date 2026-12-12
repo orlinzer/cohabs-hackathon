@@ -2,6 +2,11 @@ import { execFile } from "node:child_process";
 import fs from "node:fs";
 import path from "node:path";
 import { promisify } from "node:util";
+import {
+  extractMockDataCounts,
+  resolveStoryboardTemplates,
+  validateVideoStoryboard,
+} from "../src/lib/video-storyboard.ts";
 
 export const execFileAsync = promisify(execFile);
 
@@ -11,6 +16,10 @@ export const ROOT_DIR = path.resolve(
 );
 
 export const STORYBOARD_PATH = path.join(ROOT_DIR, "data/VIDEO_STORYBOARD.json");
+export const SEED_COMMUNITY_PATH = path.join(
+  ROOT_DIR,
+  "data/SEED_COMMUNITY.json",
+);
 export const ASSETS_DIR = path.join(ROOT_DIR, "app-scripts/assets");
 export const PHONE_FRAME_SVG = path.join(ASSETS_DIR, "phone-frame.svg");
 export const PHONE_FRAME_PNG = path.join(ASSETS_DIR, "phone-frame.png");
@@ -78,7 +87,10 @@ export function resolveChromeExecutable() {
 
 export function loadStoryboardSync() {
   const raw = JSON.parse(fs.readFileSync(STORYBOARD_PATH, "utf8"));
-  return raw;
+  const validated = validateVideoStoryboard(raw);
+  const seedRaw = JSON.parse(fs.readFileSync(SEED_COMMUNITY_PATH, "utf8"));
+  const counts = extractMockDataCounts(seedRaw);
+  return resolveStoryboardTemplates(validated, counts);
 }
 
 export async function probeMedia(filePath) {

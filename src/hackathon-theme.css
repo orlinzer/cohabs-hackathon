@@ -1,0 +1,463 @@
+/*
+ * Cohabs Hackathon theme for @hackathon/ui (Tailwind CSS 4). In your main CSS file:
+ *
+ *   @import "tailwindcss";
+ *   @import "tw-animate-css";
+ *   @import "./hackathon-theme.css";
+ *
+ * Fonts (add to your <head>): Satoshi from Fontshare, Geist Mono from Google Fonts.
+ *   <link rel="stylesheet" href="https://api.fontshare.com/v2/css?f[]=satoshi@300,400,500,700,900&display=swap">
+ *   <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Geist+Mono:wght@100..900&display=swap">
+ *
+ * Light theme only, square corners. For the hackathon only.
+ */
+/*
+ * @hackathon/ui: design tokens
+ *
+ * Structure comes from internet-ui (ui.ter.net.in); the skin comes from the Cohabs website tokens
+ * (@mono/ui-website theme.css, 2026 Figma Handover): warm neutrals, six brand colours, square corners.
+ * Light theme only. There is no .dark block on purpose.
+ *
+ * Deviations from the website tokens, all for WCAG AA contrast:
+ *   --muted-foreground  #96908a -> #6f6a63   (4.9:1 on white; the website value is 3.2:1)
+ *   --destructive       #eb6343 -> #c4452a   (white text 5.0:1; #eb6343 stays as brand-red)
+ *   --success           #11ab68 -> #0b7d4b   (white text 5.4:1; #11ab68 stays as brand-green)
+ */
+:root {
+  color-scheme: light;
+
+  /* Calm Cohabs palette — warm cream, soft periwinkle blue, sage green (no harsh bright yellow) */
+  --brand-yellow: #bdd1ff;
+  --brand-light-blue: #bfd5ff;
+  --brand-red: #eb6343;
+  --brand-green: #11ab68;
+  --brand-amber: #d2a04e;
+  --brand-purple: #9e8bea;
+  --cream: #faf0e6;
+  --paper: #fcf6f0;
+  --line: #e5ded8;
+
+  --background: #ffffff;
+  --foreground: #000000;
+
+  --card: #ffffff;
+  --card-foreground: var(--foreground);
+  --popover: #ffffff;
+  --popover-foreground: var(--foreground);
+
+  --primary: #000000;
+  --primary-foreground: #ffffff;
+
+  --secondary: var(--cream);
+  --secondary-foreground: var(--foreground);
+
+  --muted: var(--cream);
+  --muted-foreground: #6f6a63;
+
+  /* Hover and selected rows: soft sage tint with dark ink. */
+  --accent: #dceee1;
+  --accent-foreground: #141413;
+
+  --destructive: #c4452a;
+  --destructive-foreground: #ffffff;
+
+  --success: #0b7d4b;
+  --success-foreground: #ffffff;
+  --success-muted: #e3f5ec;
+
+  --warning: #8a5b00;
+  --warning-foreground: #ffffff;
+  --warning-muted: #fbf1dc;
+
+  --info: #2a52c9;
+  --info-foreground: #ffffff;
+  --info-muted: #e6eeff;
+
+  --border: var(--line);
+  --input: #000000;
+  --ring: #000000;
+  --shadow-color: rgb(0 0 0 / 0.16);
+  --edge-highlight: transparent;
+
+  --syntax-keyword: #2a52c9;
+  --syntax-name: #7a4fd0;
+  --syntax-literal: #0b7d4b;
+
+  /* Square, always. */
+  --control-radius: 0;
+  --surface-radius: 0;
+  --radius: 0;
+  --elevation-raised: none;
+  --elevation-popup: 0 12px 32px -12px rgb(0 0 0 / 0.28);
+  --elevation-modal: 0 24px 64px -20px rgb(0 0 0 / 0.4);
+  --overlay: rgb(0 0 0 / 0.35);
+
+  --font-sans: "Satoshi", ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+  --font-mono: "Geist Mono", ui-monospace, "SF Mono", Menlo, Consolas, monospace;
+}
+
+@theme inline {
+  --color-background: var(--background);
+  --color-foreground: var(--foreground);
+  --color-card: var(--card);
+  --color-card-foreground: var(--card-foreground);
+  --color-popover: var(--popover);
+  --color-popover-foreground: var(--popover-foreground);
+  --color-primary: var(--primary);
+  --color-primary-foreground: var(--primary-foreground);
+  --color-secondary: var(--secondary);
+  --color-secondary-foreground: var(--secondary-foreground);
+  --color-muted: var(--muted);
+  --color-muted-foreground: var(--muted-foreground);
+  --color-accent: var(--accent);
+  --color-accent-foreground: var(--accent-foreground);
+  --color-destructive: var(--destructive);
+  --color-destructive-foreground: var(--destructive-foreground);
+  --color-success: var(--success);
+  --color-success-foreground: var(--success-foreground);
+  --color-success-muted: var(--success-muted);
+  --color-warning: var(--warning);
+  --color-warning-foreground: var(--warning-foreground);
+  --color-warning-muted: var(--warning-muted);
+  --color-info: var(--info);
+  --color-info-foreground: var(--info-foreground);
+  --color-info-muted: var(--info-muted);
+  --color-border: var(--border);
+  --color-input: var(--input);
+  --color-ring: var(--ring);
+  --color-syntax-keyword: var(--syntax-keyword);
+  --color-syntax-name: var(--syntax-name);
+  --color-syntax-literal: var(--syntax-literal);
+
+  --font-sans: var(--font-sans);
+  --font-mono: var(--font-mono);
+  --font-heading: var(--font-mono);
+
+  --color-brand-yellow: var(--brand-yellow);
+  --color-brand-light-blue: var(--brand-light-blue);
+  --color-brand-red: var(--brand-red);
+  --color-brand-green: var(--brand-green);
+  --color-brand-amber: var(--brand-amber);
+  --color-brand-purple: var(--brand-purple);
+  --color-cream: var(--cream);
+  --color-paper: var(--paper);
+  --color-line: var(--line);
+
+  --radius-control: var(--control-radius);
+  --radius-surface: var(--surface-radius);
+  --radius-sm: 0;
+  --radius-md: var(--control-radius);
+  --radius-lg: var(--surface-radius);
+  --radius-xl: 0;
+  --shadow-raised: var(--elevation-raised);
+  --shadow-popup: var(--elevation-popup);
+  --shadow-modal: var(--elevation-modal);
+  --color-overlay: var(--overlay);
+
+  /* Motion: smooth settles, no overshoot. Mirrors src/lib/motion.tsx. */
+  --ease-smooth: cubic-bezier(0.16, 1, 0.3, 1);
+  --ease-glide: cubic-bezier(0.32, 0.72, 0, 1);
+}
+
+@layer base {
+  * {
+    border-color: var(--color-border);
+  }
+  html {
+    scrollbar-color: var(--color-input) transparent;
+  }
+  ::selection {
+    background-color: var(--color-brand-yellow);
+    color: #000;
+  }
+  body {
+    margin: 0;
+    accent-color: var(--color-primary);
+    background-color: var(--color-background);
+    color: var(--color-foreground);
+    caret-color: var(--color-primary);
+    font-family: var(--font-sans);
+    font-size: 1rem;
+    line-height: 1.5;
+    -webkit-font-smoothing: antialiased;
+    text-rendering: optimizeLegibility;
+  }
+  /* Headings speak in mono, uppercase. Body copy stays Satoshi. */
+  h1,
+  h2,
+  h3,
+  h4 {
+    font-family: var(--font-heading);
+    text-transform: uppercase;
+    letter-spacing: -0.02em;
+    line-height: 1.15;
+    font-weight: 700;
+  }
+  :focus-visible {
+    scroll-margin: 1rem;
+  }
+  input,
+  textarea,
+  select {
+    font: inherit;
+  }
+}
+
+@layer components {
+  .display-title {
+    font-family: var(--font-heading);
+    text-transform: uppercase;
+    font-weight: 700;
+    letter-spacing: -0.04em;
+    line-height: 0.95;
+    text-wrap: balance;
+  }
+}
+
+/* Structural seams take precedence over the child control radius utilities. */
+.ui-input-group > :not(:last-child) {
+  border-start-end-radius: 0;
+  border-end-end-radius: 0;
+}
+.ui-input-group > :not(:first-child) {
+  border-start-start-radius: 0;
+  border-end-start-radius: 0;
+}
+.ui-input-group > :not(:first-child) {
+  margin-inline-start: -1px;
+}
+.ui-input-group > :focus-within {
+  position: relative;
+  z-index: 1;
+}
+
+@media (pointer: coarse) {
+  .ui-control {
+    min-height: 2.75rem;
+    min-width: 2.75rem;
+  }
+}
+
+@keyframes skeleton-shimmer {
+  from {
+    background-position: 110% 0;
+  }
+  to {
+    background-position: -110% 0;
+  }
+}
+
+@keyframes badge-pulse {
+  from {
+    box-shadow: 0 0 0 0 color-mix(in oklab, var(--badge) 55%, transparent);
+  }
+  to {
+    box-shadow: 0 0 0 5px transparent;
+  }
+}
+
+@keyframes otp-pop {
+  from {
+    scale: 0.88;
+  }
+}
+
+@keyframes progress-indeterminate {
+  0% {
+    transform: translateX(-100%);
+  }
+  100% {
+    transform: translateX(300%);
+  }
+}
+
+
+/* Hackathon-specific motion. All of it is zeroed by the reduced-motion rule below. */
+@media (prefers-reduced-motion: no-preference) {
+  .split-flap-face {
+    transform-box: fill-box;
+    transform-origin: center;
+    animation: split-flap-settle var(--flap-duration) cubic-bezier(0.2, 0.75, 0.24, 1) both;
+  }
+  /* A blind test tile flips when its letter shows. */
+  .flap-tile {
+    transform-origin: center;
+    animation: split-flap-settle 420ms cubic-bezier(0.2, 0.75, 0.24, 1) both;
+  }
+  /* The equaliser while the blind test music plays. */
+  .eq-bar {
+    animation: eq-bounce 0.9s ease-in-out infinite alternate;
+  }
+}
+
+@keyframes eq-bounce {
+  from { transform: scaleY(0.15); }
+  to { transform: scaleY(1); }
+}
+
+@keyframes split-flap-settle {
+  from { transform: scaleY(0.07); opacity: 0.25; }
+  65% { transform: scaleY(1.08); }
+  to { transform: scaleY(1); opacity: 1; }
+}
+
+@keyframes wordmark-reveal {
+  from {
+    clip-path: inset(0 100% 0 0);
+  }
+  to {
+    clip-path: inset(0 0 0 0);
+  }
+}
+
+@keyframes announcement-shake {
+  0%,
+  100% {
+    translate: 0 0;
+  }
+  20% {
+    translate: -10px 0;
+  }
+  40% {
+    translate: 10px 0;
+  }
+  60% {
+    translate: -6px 0;
+  }
+  80% {
+    translate: 6px 0;
+  }
+}
+
+@keyframes announcement-bar {
+  from {
+    transform: scaleX(1);
+  }
+  to {
+    transform: scaleX(0);
+  }
+}
+
+@keyframes confetti-fall {
+  from {
+    translate: 0 -40px;
+    rotate: 0deg;
+    opacity: 1;
+  }
+  to {
+    translate: var(--drift, 0) 260px;
+    rotate: 540deg;
+    opacity: 0;
+  }
+}
+
+/*
+ * HoloCard (src/hackathon/holo-card.tsx). The script writes --holo-* on .holo-card-tilt in an animation frame:
+ * --holo-rx/--holo-ry the rotation, --holo-hx/--holo-hy the light position, --holo-a the intensity (0 at rest).
+ * The card is light, so the rainbow multiplies (pastel tints on white, black stays black) and the glare screens.
+ */
+.holo-card {
+  perspective: 1000px;
+}
+.holo-card-tilt {
+  --holo-rx: 0deg;
+  --holo-ry: 0deg;
+  --holo-hx: 50%;
+  --holo-hy: 50%;
+  --holo-a: 0;
+  position: relative;
+  isolation: isolate;
+  overflow: hidden;
+  transform: rotateX(var(--holo-rx)) rotateY(var(--holo-ry)) scale(calc(1 + var(--holo-a) * 0.02));
+  box-shadow: 0 calc(8px + var(--holo-a) * 22px) calc(24px + var(--holo-a) * 32px) -20px rgb(0 0 0 / 0.35);
+  will-change: transform;
+}
+.holo-card-sheen,
+.holo-card-glare {
+  position: absolute;
+  inset: 0;
+  z-index: 1;
+  pointer-events: none;
+}
+.holo-card-sheen {
+  background-image: repeating-linear-gradient(
+    115deg,
+    #dceee1 0%,
+    #bfd5ff 7%,
+    #c9bdf4 14%,
+    #a8e9c9 21%,
+    #f8c9a4 28%,
+    #dceee1 35%
+  );
+  background-size: 320% 320%;
+  background-position: var(--holo-hx) var(--holo-hy);
+  mix-blend-mode: multiply;
+  opacity: calc(0.16 + var(--holo-a) * 0.42);
+}
+.holo-card-glare {
+  background: radial-gradient(
+    farthest-corner circle at var(--holo-hx) var(--holo-hy),
+    rgb(255 255 255 / 0.6) 0%,
+    rgb(255 255 255 / 0.25) 18%,
+    transparent 48%
+  );
+  mix-blend-mode: screen;
+  opacity: calc(var(--holo-a) * 0.75);
+}
+@media (prefers-reduced-motion: reduce) {
+  .holo-card-tilt {
+    transform: none;
+    will-change: auto;
+  }
+}
+
+/*
+ * The holographic shine on a small surface (the sidebar's "My card"): the card's pastel rainbow drifting sideways and a
+ * glint sweeping across now and then. The gradient repeats every 200px, so the drift loops without a jump. Under
+ * reduced motion the global rule below stops both, leaving a still rainbow. Pastel only, so black text stays readable.
+ */
+.holo-shine {
+  position: relative;
+  overflow: hidden;
+  isolation: isolate;
+  background-image: repeating-linear-gradient(90deg, #dceee1 0, #bfd5ff 40px, #c9bdf4 80px, #a8e9c9 120px, #f8c9a4 160px, #dceee1 200px);
+  background-size: 200px 100%;
+  animation: holo-shine-drift 6s linear infinite;
+  color: var(--color-foreground);
+}
+.holo-shine::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  pointer-events: none;
+  background: linear-gradient(105deg, transparent 35%, rgb(255 255 255 / 0.85) 50%, transparent 65%);
+  transform: translateX(-120%);
+  animation: holo-shine-glint 4s ease-in-out infinite;
+}
+@keyframes holo-shine-drift {
+  to {
+    background-position: 200px 0;
+  }
+}
+@keyframes holo-shine-glint {
+  0%,
+  55% {
+    transform: translateX(-120%);
+  }
+  85%,
+  100% {
+    transform: translateX(120%);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.001ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.001ms !important;
+    scroll-behavior: auto !important;
+  }
+}

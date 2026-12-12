@@ -1,0 +1,109 @@
+@import "tailwindcss";
+@import "tw-animate-css";
+@import "../hackathon-theme.css";
+
+:root {
+  --cohabs-cream: #f8f1e7;
+  --cohabs-ink: #141413;
+  --cohabs-blue: #bdd1ff;
+  --cohabs-mint: #c2e5ce;
+  --cohabs-mint-soft: #dceee1;
+  --cohabs-pill: #d9dfea;
+  --cohabs-peach: #f7c8ba;
+  --cohabs-lavender: #dcd8f4;
+  --cohabs-coral: #e46747;
+  --terracotta: #e46747;
+  --olive: #3d5a45;
+}
+
+@theme inline {
+  --font-serif: var(--font-newsreader), Georgia, Cambria, "Times New Roman", serif;
+}
+
+body {
+  background: var(--cohabs-cream);
+  color: var(--cohabs-ink);
+  font-family: var(--font-sans);
+}
+
+.font-serif {
+  font-family: var(--font-serif);
+  text-transform: none;
+  letter-spacing: -0.015em;
+}
+
+.cohabs-cta-pill {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.5rem;
+  border-radius: 9999px;
+  border: 1.5px solid #141413;
+  background-color: #bdd1ff;
+  color: #141413;
+  font-family: var(--font-serif);
+  font-weight: 500;
+  box-shadow: 0 3px 0 #141413;
+  transition: transform 0.12s ease, box-shadow 0.12s ease, background-color 0.15s ease;
+}
+
+.cohabs-cta-pill:hover {
+  background-color: #aec7ff;
+}
+
+.cohabs-cta-pill:active {
+  transform: translateY(2px);
+  box-shadow: 0 1px 0 #141413;
+}
+
+.cohabs-cta-pill:disabled {
+  opacity: 0.6;
+  cursor: not-allowed;
+}
+
+.cohabs-outline-pill {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.375rem;
+  border-radius: 9999px;
+  border: 1px solid #141413;
+  background-color: transparent;
+  color: #141413;
+  font-family: var(--font-serif);
+  font-weight: 500;
+  transition: background-color 0.15s ease;
+}
+
+.cohabs-outline-pill:hover {
+  background-color: rgba(20, 20, 19, 0.05);
+}
+
+.cohabs-filter-pill {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.375rem;
+  border-radius: 9999px;
+  border: 1px solid #ddd5c9;
+  background-color: transparent;
+  color: #141413;
+  font-family: var(--font-serif);
+  font-weight: 400;
+  white-space: nowrap;
+  transition: background-color 0.15s ease, border-color 0.15s ease;
+}
+
+.cohabs-filter-pill-active {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.375rem;
+  border-radius: 9999px;
+  border: 1px solid transparent;
+  background-color: #d9dfea;
+  color: #141413;
+  font-family: var(--font-serif);
+  font-weight: 600;
+  white-space: nowrap;
+}

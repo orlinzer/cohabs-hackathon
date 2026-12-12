@@ -17,11 +17,17 @@ import { useCommunity } from "@/components/community-provider";
 import {
   COHABS_PERKS_CATALOG,
   getPerkById,
+  getPerkEstimatedCostEur,
+  getPerksForCity,
   PERK_FILTER_GROUPS,
   recommendPerksForMember,
   type CohabsPerkRecord,
   type PerkFilterGroup,
 } from "@/lib/cohabs-perks";
+import {
+  formatEstimatedCostLabel,
+  formatScheduledWithDate,
+} from "@/lib/matcher";
 
 function PerksPageContent() {
   const router = useRouter();
@@ -39,6 +45,11 @@ function PerksPageContent() {
   const [copiedCode, setCopiedCode] = useState<string | null>(null);
   const [launchingId, setLaunchingId] = useState<string | null>(null);
 
+  const cityPerks = useMemo(
+    () => getPerksForCity(house.city),
+    [house.city],
+  );
+
   const selectedPerk = useMemo(
     () => (selectedPerkId ? getPerkById(selectedPerkId) : undefined),
     [selectedPerkId],
@@ -49,9 +60,9 @@ function PerksPageContent() {
       recommendPerksForMember(
         activeMember,
         house.city,
-        COHABS_PERKS_CATALOG.length,
+        cityPerks.length || COHABS_PERKS_CATALOG.length,
       ),
-    [activeMember, house.city],
+    [activeMember, cityPerks.length, house.city],
   );
 
   const recMap = useMemo(
@@ -64,7 +75,7 @@ function PerksPageContent() {
     const base =
       activeGroup === "For You"
         ? recommendations.map((r) => r.perk)
-        : COHABS_PERKS_CATALOG.filter((p) =>
+        : cityPerks.filter((p) =>
             activeGroup === "All" ? true : p.filterGroup === activeGroup,
           );
 
@@ -76,7 +87,7 @@ function PerksPageContent() {
         .toLowerCase()
         .includes(q),
     );
-  }, [activeGroup, query, recommendations]);
+  }, [activeGroup, cityPerks, query, recommendations]);
 
   async function handleCopyPromo(code: string) {
     try {
@@ -99,15 +110,21 @@ function PerksPageContent() {
         cohabsCategory: tpl.cohabsCategory,
         description: `${tpl.description} · Cohabs Perk: ${perk.offerHeadline}${perk.promoCode ? ` (Code: ${perk.promoCode})` : ""}`,
         timeSlot: tpl.timeSlot,
-        scheduledLabel: tpl.scheduledLabel,
+        scheduledLabel: formatScheduledWithDate(tpl.scheduledLabel, tpl.timeSlot),
         location: tpl.location,
         houseId: house.id,
         minParticipants: tpl.minParticipants,
         maxParticipants: tpl.maxParticipants,
         origin: "member_meetup",
+        partnerPerkId: perk.id,
+        estimatedCostEur: getPerkEstimatedCostEur(perk),
       });
-      if (created) {
-        router.push("/meetups");
+      if (created?.id) {
+        router.push(
+          `/meetups?tab=meetups&focus=${encodeURIComponent(created.id)}`,
+        );
+      } else {
+        router.push("/meetups?tab=meetups");
       }
     } finally {
       setLaunchingId(null);
@@ -191,10 +208,14 @@ function PerksPageContent() {
                 {selectedPerk.suggestedMeetup.title}
               </h2>
               <p className="mt-1 text-xs text-[#354039]">
-                {selectedPerk.suggestedMeetup.scheduledLabel} ·{" "}
-                {selectedPerk.suggestedMeetup.location} ·{" "}
+                {formatScheduledWithDate(
+                  selectedPerk.suggestedMeetup.scheduledLabel,
+                  selectedPerk.suggestedMeetup.timeSlot,
+                )}{" "}
+                · {selectedPerk.suggestedMeetup.location} ·{" "}
                 {selectedPerk.suggestedMeetup.minParticipants}–
-                {selectedPerk.suggestedMeetup.maxParticipants} residents
+                {selectedPerk.suggestedMeetup.maxParticipants} residents ·{" "}
+                {formatEstimatedCostLabel(getPerkEstimatedCostEur(selectedPerk))}
               </p>
             </div>
           </div>
@@ -214,15 +235,15 @@ function PerksPageContent() {
           </button>
         </section>
 
-        <a
-          href={selectedPerk.websiteUrl}
-          target="_blank"
-          rel="noopener noreferrer"
-          className="cohabs-cta-pill h-12 w-full px-5 text-base"
+        <button
+          type="button"
+          disabled
+          title="Partner links are disabled in the hackathon demo"
+          className="cohabs-outline-pill h-12 w-full cursor-not-allowed px-5 text-sm opacity-60"
         >
-          <span>Visit website</span>
+          <span>Visit website (disabled in demo)</span>
           <ExternalLink className="h-4 w-4" aria-hidden="true" />
-        </a>
+        </button>
       </div>
     );
   }
@@ -258,7 +279,7 @@ function PerksPageContent() {
           type="search"
           value={query}
           onChange={(e) => setQuery(e.target.value)}
-          placeholder="Search 22 partners (Animo, Padel, Tanto, BUDDY...)"
+          placeholder={`Search ${cityPerks.length} partners (Animo, Padel, Tanto, BUDDY...)`}
           className="h-10 w-full rounded-full border border-[#DDD5C9] bg-white px-4 text-xs text-[#141413] focus:border-[#141413] focus:outline-none"
         />
       ) : null}
@@ -276,7 +297,7 @@ function PerksPageContent() {
             }`}
           >
             {group === "All"
-              ? `All (${COHABS_PERKS_CATALOG.length})`
+              ? `All (${cityPerks.length})`
               : group === "For You"
                 ? "For You ✨"
                 : group}

@@ -6,21 +6,19 @@ import {
   Building2,
   Check,
   Copy,
+  Info,
   Plus,
   RefreshCw,
   RotateCcw,
-  Shield,
   Sparkles,
   Trash2,
   Users,
 } from "lucide-react";
-import Link from "next/link";
 import { useMemo, useState, type FormEvent } from "react";
 import { Logo } from "@/components/hackathon/logo";
 import { Alert } from "@/components/ui/alert";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
-import { Card } from "@/components/ui/card";
 import { Progress } from "@/components/ui/progress";
 import type {
   CommunityHealthReport,
@@ -72,6 +70,7 @@ export function AdminConsoleClient({
     useState<MeetupParticipantRecord[]>(initialParticipants);
   const [cityFilter, setCityFilter] = useState<string>("all");
   const [showAllIsolated, setShowAllIsolated] = useState(false);
+  const [openKpiInfo, setOpenKpiInfo] = useState<string | null>(null);
   const [linkHouseId, setLinkHouseId] = useState<string>(
     initialHouses.find((h) => h.id === "flagey-10")?.id ??
       initialHouses[0]?.id ??
@@ -142,6 +141,14 @@ export function AdminConsoleClient({
     participants,
     meetups,
   ]);
+
+  const scopedMeetupsCount = useMemo(
+    () =>
+      cityFilter === "all"
+        ? meetups.length
+        : meetups.filter((m) => m.city === cityFilter).length,
+    [cityFilter, meetups],
+  );
 
   function showNotice(msg: string) {
     setErrorMessage(null);
@@ -443,42 +450,14 @@ export function AdminConsoleClient({
       {/* Header */}
       <div className="flex flex-wrap items-center justify-between gap-3 rounded-sm border border-[#E5DDD0] bg-white p-5">
         <div>
-          <div className="flex flex-wrap items-center gap-3">
-            <Logo variant="compact" tone="black" className="h-7 w-auto" />
-            <Badge tone="success">
-              <Shield className="h-3 w-3" aria-hidden="true" />
-              Admin Console · RBAC Protected
-            </Badge>
-          </div>
+          <Logo variant="compact" tone="black" className="h-7 w-auto" />
           <h1 className="mt-2 font-serif text-2xl font-normal tracking-tight text-[#141413]">
             Cohabs Community &amp; Ops Radar
           </h1>
           <p className="mt-0.5 text-xs text-[#6B655D]">
-            Owner: <span className="font-mono">{ownerEmail}</span> · Monitor
-            house engagement, rescue isolated residents, and track lease
-            retention lift.
+            Monitor house engagement, rescue isolated residents, and support
+            Community Manager outreach.
           </p>
-        </div>
-
-        <div className="flex flex-wrap items-center gap-2">
-          <Link
-            href="/pitch"
-            className="cohabs-outline-pill inline-flex h-9 items-center justify-center bg-[#FAF8F5] px-3.5 text-xs"
-          >
-            Live QR Pitch
-          </Link>
-          <Link
-            href="/matches"
-            className="cohabs-cta-pill inline-flex h-9 items-center justify-center px-4 text-xs"
-          >
-            Open Meetups
-          </Link>
-          <Link
-            href="/dashboard"
-            className="cohabs-outline-pill inline-flex h-9 items-center justify-center bg-white px-3.5 text-xs"
-          >
-            Dashboard
-          </Link>
         </div>
       </div>
 
@@ -560,157 +539,80 @@ export function AdminConsoleClient({
             ))}
           </div>
 
-          {/* Business Value KPIs */}
-          <div className="grid grid-cols-2 gap-3 sm:grid-cols-4">
-            <div className="rounded-2xl border border-[#E7E2DA] bg-white p-4 shadow-xs">
-              <p className="text-[11px] font-medium text-[#57534E]">
-                Resident Engagement
-              </p>
-              <p className="mt-1 text-2xl font-bold text-[#3D5A45]">
-                {filteredHealth.overallEngagementPct}%
-              </p>
-              <p className="mt-0.5 text-[11px] text-[#57534E]">
-                {filteredHealth.engagedMembers}/{filteredHealth.homeMembers}{" "}
-                active{cityFilter === "all" ? "" : ` in ${cityFilter}`}
-              </p>
-            </div>
-
-            <div className="rounded-2xl border border-[#E7E2DA] bg-white p-4 shadow-xs">
-              <p className="text-[11px] font-medium text-[#57534E]">
-                Cross-House Links
-              </p>
-              <p className="mt-1 text-2xl font-bold text-[#C85A32]">
-                {filteredHealth.crossHousePct}%
-              </p>
-              <p className="mt-0.5 text-[11px] text-[#57534E]">
-                {filteredHealth.crossHouseLinksCount} inter-house joins
-              </p>
-            </div>
-
-            <div className="rounded-2xl border border-[#E7E2DA] bg-white p-4 shadow-xs">
-              <p className="text-[11px] font-medium text-[#57534E]">
-                CM Hours Saved
-              </p>
-              <p className="mt-1 text-2xl font-bold text-[#1C1917]">
-                {filteredHealth.cmHoursSaved}h
-              </p>
-              <p className="mt-0.5 text-[11px] text-[#57534E]">
-                {filteredHealth.autoMatchedMeetupsCount} auto-matched Meetups
-              </p>
-            </div>
-
-            <div className="rounded-2xl border border-[#E7E2DA] bg-white p-4 shadow-xs">
-              <p className="text-[11px] font-medium text-[#57534E]">
-                Retention Protected
-              </p>
-              <p className="mt-1 text-2xl font-bold text-[#3D5A45]">
-                €{filteredHealth.estimatedRetentionEur.toLocaleString("en-US")}
-              </p>
-              <p className="mt-0.5 text-[11px] text-[#57534E]">
-                Est. monthly renewal value
-              </p>
-            </div>
-          </div>
-
-          {/* Meetup vs. Static Ben Clubs Differentiation Strip (Theo / Inigo / Artur) */}
-          <div className="grid grid-cols-2 gap-3 rounded-2xl border border-[#3D5A45]/25 bg-white p-4 shadow-xs sm:grid-cols-4">
-            <div>
-              <p className="text-[11px] font-semibold uppercase tracking-wide text-[#3D5A45]">
-                Weekend Opt-Ins
-              </p>
-              <p className="mt-1 text-xl font-bold text-[#1C1917]">
-                {filteredHealth.optedInWeekendCount}
-              </p>
-              <p className="text-[11px] text-[#57534E]">
-                Active committers vs passive profiles
-              </p>
-            </div>
-            <div>
-              <p className="text-[11px] font-semibold uppercase tracking-wide text-[#3D5A45]">
-                Attendance Lock-In
-              </p>
-              <p className="mt-1 text-xl font-bold text-[#3D5A45]">
-                {filteredHealth.lockedInRatePct}%
-              </p>
-              <p className="text-[11px] text-[#57534E]">
-                {filteredHealth.lockedInCount} confirmed showing up
-              </p>
-            </div>
-            <div>
-              <p className="text-[11px] font-semibold uppercase tracking-wide text-[#C85A32]">
-                House-First Cozy
-              </p>
-              <p className="mt-1 text-xl font-bold text-[#1C1917]">
-                {filteredHealth.inHouseOnlyCount}
-              </p>
-              <p className="text-[11px] text-[#57534E]">
-                Preferring own-house plans
-              </p>
-            </div>
-            <div>
-              <p className="text-[11px] font-semibold uppercase tracking-wide text-[#C85A32]">
-                Zero-Host Meetups
-              </p>
-              <p className="mt-1 text-xl font-bold text-[#1C1917]">
-                {filteredHealth.autoMatchedMeetupsCount}
-              </p>
-              <p className="text-[11px] text-[#57534E]">
-                {filteredHealth.confirmedMeetupsCount} reached quorum
-              </p>
-            </div>
-          </div>
-
-          {/* Stay Length & Retention Impact (from leases.csv) */}
-          <Card corners="diagonal" className="bg-white">
-            <div className="flex flex-wrap items-center justify-between gap-2">
-              <div>
-                <Badge tone="success">Retention Impact · leases.csv</Badge>
-                <h2 className="mt-1.5 text-sm font-semibold text-[#1C1917]">
-                  Stay Length &amp; Lease Renewal Correlation
-                </h2>
-              </div>
-              <div className="flex flex-wrap items-center gap-2">
-                <Badge tone="info">
-                  +{(filteredHealth.stayLengthLiftMonths ?? 0).toFixed(1)} mo lift
-                </Badge>
-                <Badge
-                  tone={
-                    (filteredHealth.renewalRiskCount ?? 0) > 0
-                      ? "warning"
-                      : "success"
-                  }
+          {/* Grounded Business & Community KPIs */}
+          <div className="grid grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-4">
+            {[
+              {
+                id: "avg-stay",
+                label: "Average stay",
+                value: `${(filteredHealth.avgStayMonths ?? 0).toFixed(1)} mo`,
+                valueClass: "text-[#1C1917]",
+                sub: `Across ${filteredHealth.homeMembers} active residents`,
+                info: "Calculated from resident move-in and move-out dates across active houses in this city scope.",
+              },
+              {
+                id: "active-30d",
+                label: "Active residents (30d)",
+                value: `${filteredHealth.activeLast30DaysPct ?? 0}%`,
+                valueClass: "text-[#3D5A45]",
+                sub: `${filteredHealth.engagedMembers}/${filteredHealth.homeMembers} active${cityFilter === "all" ? "" : ` in ${cityFilter}`}`,
+                info: "Share of residents who joined a meetup, posted in chat, or updated their availability in the last 30 days.",
+              },
+              {
+                id: "meetups-created",
+                label: "Meetups created",
+                value: `${scopedMeetupsCount}`,
+                valueClass: "text-[#1C1917]",
+                sub: `${filteredHealth.confirmedMeetupsCount} reached quorum`,
+                info: "Total active resident and Alfred-proposed meetups in the selected city scope.",
+              },
+              {
+                id: "leases-60d",
+                label: "Leases ending within 60 days",
+                value: `${filteredHealth.renewalRiskCount ?? 0}`,
+                valueClass: "text-[#C85A32]",
+                sub: "Prioritized in Community Manager watchlist",
+                info: "Residents whose lease ends within 60 days and have 0 joined meetups are surfaced first below.",
+              },
+            ].map((kpi) => {
+              const infoOpen = openKpiInfo === kpi.id;
+              return (
+                <div
+                  key={kpi.id}
+                  className="rounded-2xl border border-[#E7E2DA] bg-white p-4 shadow-xs"
                 >
-                  {filteredHealth.renewalRiskCount ?? 0} leases &le; 60d
-                </Badge>
-              </div>
-            </div>
-            <div className="grid grid-cols-3 gap-3 text-xs">
-              <div className="rounded-sm border border-[#E7E2DA] bg-[#FAF8F5] p-3">
-                <p className="text-[11px] text-[#57534E]">
-                  Meetup Engaged Avg Stay
-                </p>
-                <p className="mt-0.5 text-xl font-bold text-[#3D5A45]">
-                  {(filteredHealth.meetupUsersAvgStayMonths ?? 0).toFixed(1)} mo
-                </p>
-              </div>
-              <div className="rounded-sm border border-[#E7E2DA] bg-[#FAF8F5] p-3">
-                <p className="text-[11px] text-[#57534E]">
-                  Non-Participant Avg Stay
-                </p>
-                <p className="mt-0.5 text-xl font-bold text-[#1C1917]">
-                  {(filteredHealth.nonUsersAvgStayMonths ?? 0).toFixed(1)} mo
-                </p>
-              </div>
-              <div className="rounded-sm border border-[#E7E2DA] bg-[#FAF8F5] p-3">
-                <p className="text-[11px] text-[#57534E]">
-                  Renewal Risk (&le; 60d)
-                </p>
-                <p className="mt-0.5 text-xl font-bold text-[#C85A32]">
-                  {filteredHealth.renewalRiskCount ?? 0} residents
-                </p>
-              </div>
-            </div>
-          </Card>
+                  <div className="flex items-start justify-between gap-2">
+                    <p className="text-[11px] font-medium text-[#57534E]">
+                      {kpi.label}
+                    </p>
+                    <button
+                      type="button"
+                      aria-label={`Explain ${kpi.label}`}
+                      onClick={() =>
+                        setOpenKpiInfo((prev) =>
+                          prev === kpi.id ? null : kpi.id,
+                        )
+                      }
+                      className="rounded-full p-0.5 text-[#6B655D] hover:bg-black/5 hover:text-[#141413]"
+                    >
+                      <Info className="h-3.5 w-3.5" aria-hidden="true" />
+                    </button>
+                  </div>
+                  <p className={`mt-1 text-2xl font-bold ${kpi.valueClass}`}>
+                    {kpi.value}
+                  </p>
+                  <p className="mt-0.5 text-[11px] text-[#57534E]">
+                    {kpi.sub}
+                  </p>
+                  {infoOpen ? (
+                    <p className="mt-2 rounded-lg bg-[#FAF8F5] px-2.5 py-1.5 text-[11px] text-[#354039]">
+                      {kpi.info}
+                    </p>
+                  ) : null}
+                </div>
+              );
+            })}
+          </div>
 
           {/* City-Wide Matchmaker Action */}
           <Alert tone="info" className="bg-white">
@@ -744,10 +646,30 @@ export function AdminConsoleClient({
 
           {/* Per-House Health Bars */}
           <section className="rounded-2xl border border-[#E7E2DA] bg-white p-4 shadow-xs">
-            <h2 className="text-sm font-semibold text-[#1C1917]">
-              House Engagement Pulse ({filteredHealth.houseMetrics.length}{" "}
-              houses)
-            </h2>
+            <div className="flex items-center justify-between gap-2">
+              <h2 className="text-sm font-semibold text-[#1C1917]">
+                House Engagement Pulse ({filteredHealth.houseMetrics.length}{" "}
+                houses)
+              </h2>
+              <button
+                type="button"
+                aria-label="Explain House Engagement Pulse"
+                onClick={() =>
+                  setOpenKpiInfo((prev) =>
+                    prev === "house-pulse" ? null : "house-pulse",
+                  )
+                }
+                className="rounded-full p-1 text-[#6B655D] hover:bg-black/5 hover:text-[#141413]"
+              >
+                <Info className="h-3.5 w-3.5" aria-hidden="true" />
+              </button>
+            </div>
+            {openKpiInfo === "house-pulse" ? (
+              <p className="mt-2 rounded-lg bg-[#FAF8F5] px-3 py-1.5 text-[11px] text-[#354039]">
+                Compares active meetup participation against real house resident
+                counts (for example Flagey 10 = 15, Jourdan 20 = 17).
+              </p>
+            ) : null}
             <div className="mt-3 flex flex-col gap-3">
               {filteredHealth.houseMetrics.map((metric) => (
                 <div key={metric.houseId} className="flex flex-col gap-1">

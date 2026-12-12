@@ -16,6 +16,15 @@ export type AvailabilitySlot =
 
 export type GroupSizePref = "buddy" | "small" | "group" | "any";
 
+export type BudgetPref = "free" | "up_to_15" | "15_plus" | "any";
+
+export const BUDGET_OPTIONS: { id: BudgetPref; label: string }[] = [
+  { id: "free", label: "Free" },
+  { id: "up_to_15", label: "Up to €15" },
+  { id: "15_plus", label: "€15+" },
+  { id: "any", label: "Any" },
+];
+
 export type MeetupStatus = "suggested" | "confirmed" | "completed" | "cancelled";
 
 export type MeetupOrigin =
@@ -94,61 +103,61 @@ export const AVAILABILITY_SLOTS: AvailabilitySlotMeta[] = [
     id: "weekday_morn",
     label: "Weekday Mornings (07:30)",
     shortLabel: "Weekday Mornings",
-    defaultScheduleLabel: "Wed 07:30",
+    defaultScheduleLabel: "Wed 16 Dec · 07:30",
   },
   {
     id: "lunch_break",
     label: "Weekday Lunch Break (12:30)",
     shortLabel: "Weekday Lunch",
-    defaultScheduleLabel: "Thu 12:30",
+    defaultScheduleLabel: "Thu 17 Dec · 12:30",
   },
   {
     id: "weekday_eve",
     label: "Weekday Evenings (19:00)",
     shortLabel: "Weekday Evenings",
-    defaultScheduleLabel: "Wed 19:00",
+    defaultScheduleLabel: "Wed 16 Dec · 19:00",
   },
   {
     id: "fri_eve",
     label: "Friday Evening (19:30)",
     shortLabel: "Friday Evening",
-    defaultScheduleLabel: "Fri 19:30",
+    defaultScheduleLabel: "Fri 18 Dec · 19:30",
   },
   {
     id: "sat_morn",
     label: "Saturday Morning (10:00)",
     shortLabel: "Saturday Morning",
-    defaultScheduleLabel: "Sat 10:00",
+    defaultScheduleLabel: "Sat 19 Dec · 10:00",
   },
   {
     id: "sat_aft",
     label: "Saturday Afternoon (15:00)",
     shortLabel: "Saturday Afternoon",
-    defaultScheduleLabel: "Sat 15:00",
+    defaultScheduleLabel: "Sat 19 Dec · 15:00",
   },
   {
     id: "sat_eve",
     label: "Saturday Evening (20:00)",
     shortLabel: "Saturday Evening",
-    defaultScheduleLabel: "Sat 20:00",
+    defaultScheduleLabel: "Sat 19 Dec · 20:00",
   },
   {
     id: "sun_morn",
     label: "Sunday Morning (10:30)",
     shortLabel: "Sunday Morning",
-    defaultScheduleLabel: "Sun 10:30",
+    defaultScheduleLabel: "Sun 20 Dec · 10:30",
   },
   {
     id: "sun_aft",
     label: "Sunday Afternoon (15:00)",
     shortLabel: "Sunday Afternoon",
-    defaultScheduleLabel: "Sun 15:00",
+    defaultScheduleLabel: "Sun 20 Dec · 15:00",
   },
   {
     id: "sun_eve",
     label: "Sunday Evening (18:30)",
     shortLabel: "Sunday Evening",
-    defaultScheduleLabel: "Sun 18:30",
+    defaultScheduleLabel: "Sun 20 Dec · 18:30",
   },
 ];
 
@@ -274,6 +283,8 @@ export interface CommunityMember {
   wantToTry: string[];
   availability: AvailabilitySlot[];
   groupSizePref: GroupSizePref;
+  groupSizePrefs?: GroupSizePref[];
+  budgetPref?: BudgetPref;
   job: string;
   nationality: string;
   bio: string;
@@ -320,6 +331,7 @@ export interface MeetupRecord {
   scope?: SocialScope;
   videoLink?: string | null;
   partnerPerkId?: string | null;
+  estimatedCostEur?: number;
   aiWhyMatched?: string;
   createdAt: string;
 }
@@ -357,6 +369,9 @@ export interface MeetupMatchScore {
   lockedInMemberIds: string[];
   invitedMemberIds: string[];
   isCrossHouse: boolean;
+  isAllSameHouse?: boolean;
+  estimatedCostEur?: number;
+  hasPerkBudgetBoost?: boolean;
   hybridBreakdown?: HybridScoreBreakdown;
 }
 
@@ -408,6 +423,8 @@ export interface CommunityHealthReport {
   nonUsersAvgStayMonths?: number;
   stayLengthLiftMonths?: number;
   renewalRiskCount?: number;
+  avgStayMonths?: number;
+  activeLast30DaysPct?: number;
   houseMetrics: HouseHealthMetric[];
 }
 

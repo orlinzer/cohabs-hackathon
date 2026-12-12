@@ -585,11 +585,11 @@ export const COHABS_PERKS_CATALOG: CohabsPerkRecord[] = [
     name: "Paname Kebab",
     category: "Food",
     filterGroup: "Food & Drinks",
-    city: "Brussels",
+    city: "Paris",
     offerHeadline: "Get FREE fries when you buy a kebab",
     listSummary: "Berlin-style kebabs with free crispy fries for Cohabs members.",
     description:
-      "Paname Kebab is a cozy spot in Brussels serving delicious Berlin-style kebabs made with fresh marinated ingredients, homemade herb & garlic sauces, and locally baked artisan bread.",
+      "Paname Kebab is a cozy spot in Paris serving delicious Berlin-style kebabs made with fresh marinated ingredients, homemade herb & garlic sauces, and locally baked artisan bread.",
     offerTerms: [
       "Buy any kebab (classic or veggie) and get FREE FRIES",
       "Show your Cohabs profile at the counter to benefit from the offer",
@@ -606,8 +606,8 @@ export const COHABS_PERKS_CATALOG: CohabsPerkRecord[] = [
       description:
         "No-prep weeknight dinner out — Berlin-style kebabs + free Cohabs fries with housemates.",
       timeSlot: "weekday_eve",
-      scheduledLabel: "Wed 19:00",
-      location: "Paname Kebab, Brussels",
+      scheduledLabel: "Wed 16 Dec · 19:00",
+      location: "Paname Kebab, Paris",
       minParticipants: 2,
       maxParticipants: 6,
       matchingInterests: ["Cooking", "Cinema", "Tech"],
@@ -863,6 +863,46 @@ export const COHABS_PERKS_CATALOG: CohabsPerkRecord[] = [
   },
 ];
 
+const PERK_COST_EUR: Record<string, number> = {
+  "animo-studios": 15,
+  "bar-and-beurre": 6,
+  buddy: 0,
+  "chouette-canette": 6,
+  "comic-sans": 8,
+  "cups-and-rolls": 5,
+  darts: 8,
+  forcado: 5,
+  gringo: 12,
+  "happy-hours-market": 4,
+  "la-source-beer-co": 9,
+  "la-tricoterie": 7,
+  "le-17-45": 16,
+  "olive-oil-from-the-sea": 8,
+  "paname-kebab": 10,
+  "share-and-fun": 8,
+  soon: 5,
+  swapfiets: 0,
+  tanto: 14,
+  "tero-padel": 10,
+  "the-unusual": 10,
+  "woodpecker-family": 8,
+};
+
+export function getPerkEstimatedCostEur(perk: Pick<CohabsPerkRecord, "id">): number {
+  return PERK_COST_EUR[perk.id] ?? 8;
+}
+
+export function getPerksForCity(city: string): CohabsPerkRecord[] {
+  const normalizedCity = city.trim().toLowerCase();
+  const matched = COHABS_PERKS_CATALOG.filter(
+    (perk) =>
+      perk.city.toLowerCase() === normalizedCity || perk.city === "All Cities",
+  );
+  return matched.length > 0
+    ? matched
+    : COHABS_PERKS_CATALOG.filter((p) => p.city === "All Cities");
+}
+
 export function getPerkById(id: string): CohabsPerkRecord | undefined {
   return COHABS_PERKS_CATALOG.find((p) => p.id === id);
 }
@@ -876,8 +916,20 @@ export function recommendPerksForMember(
   const memberWantToTry = new Set(member.wantToTry.map((i) => i.toLowerCase()));
   const memberSlots = new Set(member.availability);
   const normalizedCity = city.trim().toLowerCase();
+  const budgetLimitEur =
+    member.budgetPref === "free"
+      ? 0
+      : member.budgetPref === "up_to_15"
+        ? 15
+        : Number.POSITIVE_INFINITY;
 
-  const scoredWithRaw = COHABS_PERKS_CATALOG.map((perk) => {
+  const cityCatalog = getPerksForCity(city);
+  const affordable = cityCatalog.filter(
+    (perk) => getPerkEstimatedCostEur(perk) <= budgetLimitEur,
+  );
+  const candidateCatalog = affordable.length > 0 ? affordable : cityCatalog;
+
+  const scoredWithRaw = candidateCatalog.map((perk) => {
     let rawScore = 42;
     const reasons: string[] = [];
 
@@ -909,12 +961,15 @@ export function recommendPerksForMember(
       rawScore += 8;
     }
 
+    const sizePrefs = member.groupSizePrefs?.length
+      ? member.groupSizePrefs
+      : [member.groupSizePref];
     if (
-      (member.groupSizePref === "buddy" &&
+      (sizePrefs.includes("buddy") &&
         perk.suggestedMeetup.maxParticipants <= 4) ||
-      (member.groupSizePref === "group" &&
+      (sizePrefs.includes("group") &&
         perk.suggestedMeetup.maxParticipants >= 6) ||
-      (member.groupSizePref === "small" &&
+      (sizePrefs.includes("small") &&
         perk.suggestedMeetup.maxParticipants >= 4 &&
         perk.suggestedMeetup.maxParticipants <= 6)
     ) {
@@ -928,7 +983,7 @@ export function recommendPerksForMember(
     return {
       perk,
       rawScore,
-      score: Math.min(99, rawScore),
+      score: Math.min(95, rawScore),
       reasons,
     };
   });

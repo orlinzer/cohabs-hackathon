@@ -16,8 +16,10 @@ import {
   computeCommunityHealth,
   computeHybridScore,
   cosineSimilarity,
+  formatEstimatedCostLabel,
   generateProactiveMeetups,
   generateVideoCallLink,
+  getBudgetLimitEur,
   scoreMemberToMeetup,
 } from "./matcher.ts";
 
@@ -382,5 +384,116 @@ describe("v0.10.0 UX Guards: Passed Memory & Readable Emojis/Slots", () => {
     assert.equal(satMorn?.shortLabel, "Saturday Morning");
     assert.equal(formatInterestLabel("Cooking").includes("🍳"), true);
     assert.equal(formatWantToTryLabel("Padel").includes("🎾"), true);
+  });
+});
+
+describe("v0.23.0 Budget Filter, Same-House Rule, No Self-Match & Health Accuracy", () => {
+  it("enforces Budget hard filter, lowest group budget, and formatted cost labels", () => {
+    assert.equal(getBudgetLimitEur("free"), 0);
+    assert.equal(getBudgetLimitEur("up_to_15"), 15);
+    assert.equal(getBudgetLimitEur("any"), Number.POSITIVE_INFINITY);
+    assert.equal(formatEstimatedCostLabel(0), "Free");
+    assert.equal(formatEstimatedCostLabel(10), "~€10 p.p.");
+
+    const freeMember = {
+      ...COMMUNITY_SEED_DATA.members[0],
+      isAwayThisWeek: false,
+      budgetPref: "free" as const,
+    };
+    const paidMeetup = {
+      ...COMMUNITY_SEED_DATA.meetups[0],
+      id: "mtp_paid_test",
+      city: "Brussels",
+      houseId: freeMember.houseId,
+      estimatedCostEur: 12,
+      scope: "city" as const,
+    };
+    const score = scoreMemberToMeetup(
+      freeMember,
+      paidMeetup,
+      COMMUNITY_SEED_DATA.participants,
+      COMMUNITY_SEED_DATA.members,
+      COMMUNITY_SEED_DATA.houses,
+    );
+    assert.equal(score.score, 12);
+    assert.deepEqual(score.reasons, ["Over your budget"]);
+    assert.equal(score.estimatedCostEur, 12);
+  });
+
+  it("excludes self (by id or exact name) from computeBuddyMatches and marks isAllSameHouse accurately", () => {
+    const base = COMMUNITY_SEED_DATA.members.find(
+      (m) => m.houseId === "flagey-10" && !m.isAwayThisWeek,
+    )!;
+    const duplicateSelf = {
+      ...base,
+      id: "cm-duplicate-name",
+    };
+    const buddies = computeBuddyMatches(
+      base,
+      [...COMMUNITY_SEED_DATA.members, duplicateSelf],
+      COMMUNITY_SEED_DATA.houses,
+    );
+    assert.equal(
+      buddies.some((b) => b.member.name.toLowerCase() === base.name.toLowerCase()),
+      false,
+    );
+
+    const jourdanMember = COMMUNITY_SEED_DATA.members.find(
+      (m) => m.houseId === "jourdan-20",
+    )!;
+    const mixedMeetup = {
+      ...COMMUNITY_SEED_DATA.meetups[0],
+      id: "mtp_mixed_houses",
+      houseId: base.houseId,
+    };
+    const mixedParticipants = [
+      {
+        id: "p1",
+        meetupId: mixedMeetup.id,
+        memberId: jourdanMember.id,
+        status: "joined" as const,
+        commitmentStatus: "tentative" as const,
+        joinedAt: new Date().toISOString(),
+      },
+    ];
+    const scored = scoreMemberToMeetup(
+      base,
+      mixedMeetup,
+      mixedParticipants,
+      COMMUNITY_SEED_DATA.members,
+      COMMUNITY_SEED_DATA.houses,
+    );
+    assert.equal(scored.isAllSameHouse, false);
+  });
+
+  it("excludes Maison Louise from Admin health and sorts renewal risks first", () => {
+    const louiseHouse = {
+      id: "maison-louise",
+      name: "Cohabs Maison Louise",
+      neighborhood: "Louise",
+      city: "Brussels",
+      atmosphere: "Test",
+      energyClass: "A",
+    };
+    const louiseMember = {
+      ...COMMUNITY_SEED_DATA.members[0],
+      id: "m-louise-test",
+      houseId: "maison-louise",
+    };
+    const health = computeCommunityHealth(
+      [...COMMUNITY_SEED_DATA.houses, louiseHouse],
+      [...COMMUNITY_SEED_DATA.members, louiseMember],
+      COMMUNITY_SEED_DATA.meetups,
+      COMMUNITY_SEED_DATA.participants,
+    );
+    assert.equal(
+      health.houseMetrics.some((h) => h.houseId === "maison-louise"),
+      false,
+    );
+    assert.equal(
+      health.isolatedResidents.some((r) => r.houseId === "maison-louise"),
+      false,
+    );
+    assert.ok((health.avgStayMonths ?? 0) > 0);
   });
 });

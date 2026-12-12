@@ -38,7 +38,7 @@ import {
   X,
 } from "lucide-react";
 import Link from "next/link";
-import { useMemo, useState } from "react";
+import { useMemo, useRef, useState, useSyncExternalStore } from "react";
 import {
   COHABS_FEEDBACK_ITEMS,
   COHABS_INTEREST_CATEGORIES,
@@ -47,15 +47,19 @@ import {
   DEFAULT_HOTSPOTS,
   getHouseStayMockDetails,
   TOTAL_MILESTONE_BADGES,
+  type CohabsChatMessage,
+  type CohabsChatThread,
   type MilestoneBadgeItem,
   type MilestoneCategoryGroup,
 } from "@/lib/cohabs-profile-catalog";
 import {
+  BUDGET_OPTIONS,
   AVAILABILITY_SLOTS,
   WANT_TO_TRY_OPTIONS,
   formatWantToTryLabel,
   type AuthUserSummary,
   type AvailabilitySlot,
+  type BudgetPref,
   type CommunityHouse,
   type CommunityMember,
   type DietaryTag,
@@ -63,6 +67,7 @@ import {
   type NotificationDelivery,
   type SocialScope,
 } from "@/lib/community-types";
+import { CohabsThreadOverlay } from "./cohabs-chat-views";
 import {
   AlfredClocheIcon,
   CohabsProfileArc,
@@ -193,7 +198,7 @@ export function EditProfileSubView({
   const [bio, setBio] = useState(
     `Living at Cohabs ${activeMember.houseId.replace("-", " ")} — always up for great coffee, neighborhood walks, and house dinners.`,
   );
-  const [birthDateLabel] = useState("October 3, 1995");
+  const [birthDate, setBirthDate] = useState("1995-10-03");
   const [gender, setGender] = useState("Female");
   const [pronouns, setPronouns] = useState("she/her");
   const [nationality, setNationality] = useState("Belgian");
@@ -263,8 +268,16 @@ export function EditProfileSubView({
           </div>
 
           <div className="pt-3 pb-3">
-            <p className="text-xs font-medium text-[#141413]">Date of birth</p>
-            <p className="mt-1.5 text-sm text-[#6B655D]">{birthDateLabel}</p>
+            <label htmlFor="edit-dob" className="text-xs font-medium text-[#141413]">
+              Date of birth
+            </label>
+            <input
+              id="edit-dob"
+              type="date"
+              value={birthDate}
+              onChange={(e) => setBirthDate(e.target.value)}
+              className="mt-1.5 w-full bg-transparent text-sm text-[#141413] focus:outline-none"
+            />
             <p className="mt-1 text-[11px] text-[#8E877E]">
               If you wish to hide your age, you can do so in your privacy settings
             </p>
@@ -1081,6 +1094,64 @@ export function PaymentsSubView({
   onBack: () => void;
 }) {
   const stay = getHouseStayMockDetails(house, activeMember);
+  const [invoiceChatOpen, setInvoiceChatOpen] = useState(false);
+  const [extraInvoiceMessages, setExtraInvoiceMessages] = useState<
+    CohabsChatMessage[]
+  >([]);
+  const invCounterRef = useRef(1);
+
+  const welcomeInvoiceMessage = useMemo<CohabsChatMessage>(
+    () => ({
+      id: "alfred-inv-1",
+      senderName: "Alfred",
+      dateGroup: "Today",
+      timeLabel: "Now",
+      body: `Hi ${activeMember.name.split(" ")[0]}! Your current rent status is PAID. Next invoice is €${stay.amountOwingEur} due ${stay.nextDueDate} by ${stay.paymentMethod.toLowerCase()}. Ask me if you need your IBAN reference or PDF receipt.`,
+    }),
+    [activeMember.name, stay.amountOwingEur, stay.nextDueDate, stay.paymentMethod],
+  );
+
+  const invoiceThread: CohabsChatThread | null = invoiceChatOpen
+    ? {
+        id: "thread-alfred-invoices",
+        category: "Tickets",
+        inAllTab: false,
+        title: "Alfred · Invoices & Rent",
+        preview: `Next rent €${stay.amountOwingEur} due ${stay.nextDueDate}`,
+        dateLabel: "Now",
+        avatarKind: "alfred",
+        messages: [welcomeInvoiceMessage, ...extraInvoiceMessages],
+      }
+    : null;
+
+  function handleSendInvoiceMessage(_threadId: string, body: string) {
+    invCounterRef.current += 1;
+    const seq = invCounterRef.current;
+    const firstName = activeMember.name.split(" ")[0] || "You";
+    const lower = body.toLowerCase();
+    const reply = lower.includes("iban") || lower.includes("bank") || lower.includes("pay")
+      ? `You can transfer €${stay.amountOwingEur} before ${stay.nextDueDate} using reference "${stay.houseShort.toUpperCase()}-${stay.roomLabel.replace(/\s+/g, "")}".`
+      : lower.includes("receipt") || lower.includes("pdf") || lower.includes("download")
+        ? `Your latest paid invoice PDF for ${stay.houseShort} is ready in Documents and emailed to ${activeMember.name}.`
+        : `Got it! For ${stay.houseShort} (${stay.roomLabel}), your next rent of €${stay.amountOwingEur} is scheduled for ${stay.nextDueDate} via ${stay.paymentMethod}.`;
+
+    setExtraInvoiceMessages((prev) => [
+      ...prev,
+      {
+        id: `self-inv-${seq}`,
+        senderName: firstName,
+        isSelf: true,
+        timeLabel: "Just now",
+        body,
+      },
+      {
+        id: `alfred-inv-${seq}`,
+        senderName: "Alfred",
+        timeLabel: "Just now",
+        body: reply,
+      },
+    ]);
+  }
 
   return (
     <div className="flex flex-col gap-5 pb-6">
@@ -1178,11 +1249,7 @@ export function PaymentsSubView({
 
         <button
           type="button"
-          onClick={() =>
-            onShowToast(
-              `Alfred: Your €${stay.amountOwingEur} monthly rent is due ${stay.nextDueDate} by ${stay.paymentMethod.toLowerCase()}.`,
-            )
-          }
+          onClick={() => setInvoiceChatOpen(true)}
           className="mt-3 flex w-full items-center gap-[3px] text-left drop-shadow-[0_1px_2px_rgba(20,20,19,0.06)]"
         >
           <span className="flex h-11 w-12 shrink-0 items-center justify-center rounded-l-full rounded-r-[8px] bg-white pl-1">
@@ -1193,6 +1260,13 @@ export function PaymentsSubView({
           </span>
         </button>
       </div>
+
+      <CohabsThreadOverlay
+        thread={invoiceThread}
+        onClose={() => setInvoiceChatOpen(false)}
+        onSendMessage={handleSendInvoiceMessage}
+        onShowToast={onShowToast}
+      />
     </div>
   );
 }
@@ -1246,8 +1320,42 @@ export function SettingsViews({
   onOpenNotifications?: () => void;
   onShowToast: (msg: string) => void;
 }) {
-  const [phone, setPhone] = useState("0471829304");
-  const [prefix, setPrefix] = useState("+32");
+  const contactStorageKey = `cohabs_contact_${activeMember.id}`;
+  const savedContactJson = useSyncExternalStore(
+    (onStoreChange) => {
+      window.addEventListener("storage", onStoreChange);
+      window.addEventListener("cohabs:contact-updated", onStoreChange);
+      return () => {
+        window.removeEventListener("storage", onStoreChange);
+        window.removeEventListener("cohabs:contact-updated", onStoreChange);
+      };
+    },
+    () => window.localStorage.getItem(contactStorageKey) ?? "",
+    () => "",
+  );
+  const savedContact = useMemo(() => {
+    if (!savedContactJson) {
+      return { prefix: "+32", phone: "0471829304" };
+    }
+    try {
+      const parsed = JSON.parse(savedContactJson) as {
+        prefix?: string;
+        phone?: string;
+      };
+      return {
+        prefix: parsed.prefix || "+32",
+        phone: parsed.phone || "0471829304",
+      };
+    } catch {
+      return { prefix: "+32", phone: "0471829304" };
+    }
+  }, [savedContactJson]);
+
+  const [phoneDraft, setPhoneDraft] = useState<string | null>(null);
+  const [prefixDraft, setPrefixDraft] = useState<string | null>(null);
+  const prefix = prefixDraft ?? savedContact.prefix;
+  const phone = phoneDraft ?? savedContact.phone;
+  const [adjustTimesOpen, setAdjustTimesOpen] = useState(false);
   const [emergName, setEmergName] = useState("Sophie");
   const [emergLast, setEmergLast] = useState("Vermeulen");
   const [emergEmail, setEmergEmail] = useState("sophie.family@example.com");
@@ -1304,6 +1412,31 @@ export function SettingsViews({
     void onUpdateProfile({ wantToTry: next });
   }
 
+  function toggleGroupSize(sizeId: GroupSizePref) {
+    const current =
+      activeMember.groupSizePrefs && activeMember.groupSizePrefs.length > 0
+        ? activeMember.groupSizePrefs
+        : [activeMember.groupSizePref ?? "small"];
+    let next: GroupSizePref[];
+    if (sizeId === "any") {
+      next = ["any"];
+    } else {
+      const withoutAny = current.filter((s) => s !== "any");
+      if (withoutAny.includes(sizeId)) {
+        next =
+          withoutAny.length > 1
+            ? withoutAny.filter((s) => s !== sizeId)
+            : withoutAny;
+      } else {
+        next = [...withoutAny, sizeId];
+      }
+    }
+    void onUpdateProfile({
+      groupSizePrefs: next,
+      groupSizePref: next[0] ?? "small",
+    });
+  }
+
   function toggleSlot(slotId: AvailabilitySlot) {
     const exists = activeMember.availability.includes(slotId);
     const next = exists
@@ -1330,7 +1463,7 @@ export function SettingsViews({
               <select
                 aria-label="Phone prefix"
                 value={prefix}
-                onChange={(e) => setPrefix(e.target.value)}
+                onChange={(e) => setPrefixDraft(e.target.value)}
                 className="mt-1.5 w-full bg-transparent text-sm text-[#141413] focus:outline-none"
               >
                 <option>+32</option>
@@ -1343,7 +1476,7 @@ export function SettingsViews({
               <p className="text-xs font-medium text-[#141413]">Phone number</p>
               <input
                 value={phone}
-                onChange={(e) => setPhone(e.target.value)}
+                onChange={(e) => setPhoneDraft(e.target.value)}
                 className="mt-1.5 w-full bg-transparent text-sm text-[#141413] focus:outline-none"
               />
             </div>
@@ -1352,6 +1485,19 @@ export function SettingsViews({
         <button
           type="button"
           onClick={() => {
+            if (typeof window !== "undefined") {
+              try {
+                window.localStorage.setItem(
+                  contactStorageKey,
+                  JSON.stringify({ prefix, phone }),
+                );
+                window.dispatchEvent(new Event("cohabs:contact-updated"));
+              } catch {
+                // Ignore storage quota issues
+              }
+            }
+            setPrefixDraft(null);
+            setPhoneDraft(null);
             onShowToast("Contact details saved");
             onNavigate("settings");
           }}
@@ -1587,7 +1733,7 @@ export function SettingsViews({
             </div>
           </section>
 
-          <section className="pt-4">
+          <section className="py-4">
             <h2 className="font-serif text-base font-medium text-[#141413]">Clubs</h2>
             <div className="mt-2.5 flex items-center justify-between gap-4">
               <div>
@@ -1602,6 +1748,27 @@ export function SettingsViews({
                 aria-label="Club invitation"
               />
             </div>
+          </section>
+
+          <section className="pt-4">
+            <h2 className="font-serif text-base font-medium text-[#141413]">
+              Meetups &amp; Alfred
+            </h2>
+            <button
+              type="button"
+              onClick={() => onNavigate("settings-alfred")}
+              className="mt-2 flex w-full items-center justify-between py-2 text-left transition hover:bg-black/[0.02]"
+            >
+              <div>
+                <p className="text-sm font-medium text-[#141413]">
+                  Meetup &amp; Alfred notification settings
+                </p>
+                <p className="text-xs text-[#6B655D]">
+                  Manage weekly caps, summary delivery, and quiet hours.
+                </p>
+              </div>
+              <ChevronRight className="h-4 w-4 text-[#141413]" aria-hidden="true" />
+            </button>
           </section>
         </div>
       </div>
@@ -1687,16 +1854,21 @@ export function SettingsViews({
 
           <div className="py-4">
             <p className="text-xs font-semibold uppercase tracking-wide text-[#6B655D]">
-              Group Size Preference
+              Group Size Preference (select one or more)
             </p>
             <div className="mt-2.5 grid grid-cols-2 gap-2">
               {GROUP_SIZE_OPTIONS.map((opt) => {
-                const active = activeMember.groupSizePref === opt.id;
+                const selectedSizes =
+                  activeMember.groupSizePrefs &&
+                  activeMember.groupSizePrefs.length > 0
+                    ? activeMember.groupSizePrefs
+                    : [activeMember.groupSizePref ?? "small"];
+                const active = selectedSizes.includes(opt.id);
                 return (
                   <button
                     key={opt.id}
                     type="button"
-                    onClick={() => void onUpdateProfile({ groupSizePref: opt.id })}
+                    onClick={() => toggleGroupSize(opt.id)}
                     className={`rounded-full border px-3 py-2 text-xs transition ${
                       active
                         ? "border-[#C9AE7E] bg-[#EFE2C4] font-semibold text-[#141413]"
@@ -1712,7 +1884,37 @@ export function SettingsViews({
 
           <div className="py-4">
             <p className="text-xs font-semibold uppercase tracking-wide text-[#6B655D]">
-              Dietary Preference
+              Meetup Budget Preference
+            </p>
+            <p className="mt-0.5 text-xs text-[#6B655D]">
+              Used as a hard filter when matching paid venues vs free house or outdoor meetups.
+            </p>
+            <div className="mt-2.5 grid grid-cols-2 gap-2 sm:grid-cols-4">
+              {BUDGET_OPTIONS.map((opt) => {
+                const active = (activeMember.budgetPref ?? "any") === opt.id;
+                return (
+                  <button
+                    key={opt.id}
+                    type="button"
+                    onClick={() =>
+                      void onUpdateProfile({ budgetPref: opt.id as BudgetPref })
+                    }
+                    className={`rounded-full border px-3 py-2 text-xs transition ${
+                      active
+                        ? "border-[#C9AE7E] bg-[#EFE2C4] font-semibold text-[#141413]"
+                        : "border-[#E5DDD0] bg-white text-[#5E5A54]"
+                    }`}
+                  >
+                    {opt.label}
+                  </button>
+                );
+              })}
+            </div>
+          </div>
+
+          <div className="py-4">
+            <p className="text-xs font-semibold uppercase tracking-wide text-[#6B655D]">
+              Dietary Preference (cooking &amp; food meetups only)
             </p>
             <div className="mt-2.5 flex flex-wrap gap-2">
               {DIETARY_OPTIONS.map((opt) => {
@@ -1805,41 +2007,61 @@ export function SettingsViews({
         </div>
 
         <div className="rounded-xl border border-[#E5DDD0] bg-white p-4">
-          <p className="text-xs font-semibold uppercase tracking-wide text-[#6B655D]">
-            Preferred Evening / Meetup Hours
-          </p>
-          <div className="mt-2.5 grid grid-cols-2 gap-3">
-            <label className="flex flex-col gap-1 text-xs text-[#6B655D]">
-              From
-              <input
-                type="time"
-                value={prefStartDraft}
-                onChange={(e) => {
-                  const v = e.target.value;
-                  setPrefStartDraft(v);
-                  if (/^\d{2}:\d{2}$/.test(v) && /^\d{2}:\d{2}$/.test(prefEndDraft)) {
-                    void onUpdateProfile({ preferredTimeWindow: `${v}-${prefEndDraft}` });
-                  }
-                }}
-                className="h-9 rounded-lg border border-[#DDD5C9] bg-[#FAF8F5] px-2.5 text-xs text-[#141413]"
-              />
-            </label>
-            <label className="flex flex-col gap-1 text-xs text-[#6B655D]">
-              Until
-              <input
-                type="time"
-                value={prefEndDraft}
-                onChange={(e) => {
-                  const v = e.target.value;
-                  setPrefEndDraft(v);
-                  if (/^\d{2}:\d{2}$/.test(prefStartDraft) && /^\d{2}:\d{2}$/.test(v)) {
-                    void onUpdateProfile({ preferredTimeWindow: `${prefStartDraft}-${v}` });
-                  }
-                }}
-                className="h-9 rounded-lg border border-[#DDD5C9] bg-[#FAF8F5] px-2.5 text-xs text-[#141413]"
-              />
-            </label>
-          </div>
+          <button
+            type="button"
+            onClick={() => setAdjustTimesOpen((prev) => !prev)}
+            className="flex w-full items-center justify-between text-left"
+          >
+            <div>
+              <p className="text-xs font-semibold uppercase tracking-wide text-[#6B655D]">
+                Adjust times
+              </p>
+              <p className="mt-0.5 text-xs text-[#141413]">
+                Preferred hours: {prefStartDraft} – {prefEndDraft}
+              </p>
+            </div>
+            <ChevronDown
+              className={`h-4 w-4 text-[#141413] transition-transform ${
+                adjustTimesOpen ? "rotate-180" : ""
+              }`}
+              aria-hidden="true"
+            />
+          </button>
+
+          {adjustTimesOpen ? (
+            <div className="mt-3 grid grid-cols-2 gap-3 border-t border-[#E5DDD0] pt-3">
+              <label className="flex flex-col gap-1 text-xs text-[#6B655D]">
+                From
+                <input
+                  type="time"
+                  value={prefStartDraft}
+                  onChange={(e) => {
+                    const v = e.target.value;
+                    setPrefStartDraft(v);
+                    if (/^\d{2}:\d{2}$/.test(v) && /^\d{2}:\d{2}$/.test(prefEndDraft)) {
+                      void onUpdateProfile({ preferredTimeWindow: `${v}-${prefEndDraft}` });
+                    }
+                  }}
+                  className="h-9 rounded-lg border border-[#DDD5C9] bg-[#FAF8F5] px-2.5 text-xs text-[#141413]"
+                />
+              </label>
+              <label className="flex flex-col gap-1 text-xs text-[#6B655D]">
+                Until
+                <input
+                  type="time"
+                  value={prefEndDraft}
+                  onChange={(e) => {
+                    const v = e.target.value;
+                    setPrefEndDraft(v);
+                    if (/^\d{2}:\d{2}$/.test(prefStartDraft) && /^\d{2}:\d{2}$/.test(v)) {
+                      void onUpdateProfile({ preferredTimeWindow: `${prefStartDraft}-${v}` });
+                    }
+                  }}
+                  className="h-9 rounded-lg border border-[#DDD5C9] bg-[#FAF8F5] px-2.5 text-xs text-[#141413]"
+                />
+              </label>
+            </div>
+          ) : null}
         </div>
       </div>
     );

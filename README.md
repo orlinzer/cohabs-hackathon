@@ -15,16 +15,18 @@
 
 ---
 
-## Why Cohabs Meetups Wins (Member + Business Impact)
+## Why Cohabs Meetups Wins (Mapped to How the Winner Is Decided)
 
-| Dimension | Resident Experience | Cohabs Business Value |
-| --- | --- | --- |
-| **Zero-Friction Socializing** | 1-tap **"Plan a meetup"** in Alfred matches 3–8 neighbors from overlapping interests, `"want to try"` goals, and exact free slots (`Fri–Sun`, weekday evenings, or lunch). | Eliminates the blank-page organizer problem; increases active cross-house participation without extra CM hours. |
-| **Native Cohabs App Shell** | Feels native inside the 5-tab Cohabs aesthetic (`#F8F1E7` cream, `#141413` ink, `#BDD1FF` pills, `#C2E5CE` mint cards, `Newsreader` serif + official `@hackathon/ui`). | Drops directly alongside Door Unlock, Tickets, Feedback, My Stay, Payments, Notifications, and Cohabs Clubs. |
-| **Anti-No-Show Lock-In** | Group chats arrive pre-seeded with an **AI Starter Plan**; residents tap **Confirm Showing Up** (`locked_in`), lock the final plan, and export `.ics` / WhatsApp invites. | Turns flaky interest into committed real-world attendance and friendships before renewal time. |
-| **22 Real Partner Perks** | Built-in **Perks Directory** turns Cohabs discounts (padel, comedy, brunch, climbing, food) into 1-tap social outings. | Increases partner redemption value and perks visibility at zero added subsidy cost. |
-| **Respectful Notifications** | Member-controlled **Pause/Snooze**, **Weekly Push Cap (`1–5/wk`)**, **Daily/Weekly Summary**, and **Quiet Hours** (`22:00–09:00`). | Prevents notification fatigue while keeping on-demand in-app discovery open. |
-| **Community Health Radar** | Multi-city visibility (`6` cities · `24` houses · `532` seeded residents) with lease stay-length lift, renewal risk (`<= 60d`), and 1-click rescue matching in [`/admin`](./src/app/admin/page.tsx). | Directly connects social belonging to stay length and lease renewal retention (`leases.csv`). |
+The hackathon winner is decided by **Jury (`70%`)** + **Community Votes (`30%`)**. Every layer of **Cohabs Meetups** is engineered directly around those exact judging criteria:
+
+| Official Criterion | Weight | Panel | How Cohabs Meetups Delivers |
+| --- | :---: | --- | --- |
+| **Business & Member Impact — Business value** | `15%` | `Whole jury` | Self-sustaining resident-led social loops cut Community Manager event workload, track **lease stay-length lift** & **renewal risk (`<= 60d`)** from `leases.csv` in [`/admin`](./src/app/admin/page.tsx), rescue isolated residents in 1 click, and drive organic redemption across **22 local partner perks** at zero added subsidy. |
+| **Business & Member Impact — Member experience** | `15%` | `Whole jury` | Eliminates the blank-page organizer problem with 1-tap **"Plan a meetup"** matching, flexible 3-way scope (`My House Only`, `All {City}`, `Global Virtual`), anti-no-show **Confirm Showing Up** (`locked_in`) + `.ics` / WhatsApp tools, and respectful **Pause/Snooze**, **Weekly Push Cap (`1–5/wk`)**, & **Quiet Hours** (`22:00–09:00`). |
+| **Innovation & Creativity** | `25%` | `Whole jury` | Proactive **3-stage hybrid AI matcher** (`gemini-embedding-001` + `0.40/0.30/0.20/0.10` scoring + `gemini-2.5-flash` structured JSON proposals) turns residents' free hours and passive **Cohabs Perks** into pre-planned 3–8 person groups with Starter Plans right inside chat — enhancing rather than replacing existing Cohabs Clubs. |
+| **Execution & Demonstration** | `20%` | `Tech panel` | Live cloud deployment on DigitalOcean App Platform (`Next.js 16` + `PostgreSQL 17` + `Drizzle ORM`), pixel-faithful 5-tab native Cohabs app shell (`@hackathon/ui`, split top/scrolled Ask Alfred bar, native Alfred chat, Cohabs Notifications, authentic Chat tabs + Meetups tab), credentialed auth + owner-only `/admin` RBAC, `44/44` unit tests + `4/4` Postgres tests, & automated CI/CD. |
+| **Feasibility & Scalability** | `15%` | `Tech panel` | Drop-in architecture seeded across Cohabs' full footprint (`6` cities · `24` houses · `532` residents), ultra-low AI cost (`<= 2` Gemini calls per match run, `0` tokens for browsing/ranking, deterministic fallback when unconfigured), strict TypeScript + Zod validation, & zero payment/fintech compliance overhead. |
+| **Pitch & Storytelling + Community Votes** | `10%` Jury + `30%` Votes | `Whole jury` + Peers | Instant live audience trial via [`/pitch`](./src/app/pitch/page.tsx) scannable QR code, guided 4-step `/onboarding` for first-time testers, reproducible `2:30` narrated pitch video pipeline (`./run.sh generate-video`), & visual architecture diagram ([`alfred-matchmaking-diagram.png`](./docs/usage/alfred-matchmaking-diagram.png)). |
 
 > **Scope Guardrail:** Payment sharing and bill splitting are explicitly out of scope; **Payments** under `You` (`/account?view=payments`) is a clean read-only Cohabs rent-status screen.
 

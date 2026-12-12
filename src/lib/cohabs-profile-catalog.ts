@@ -455,3 +455,213 @@ export const ALFRED_PROMPT_ROWS: string[][] = [
     "Report a house incident",
   ],
 ];
+
+export interface CohabsChatMessage {
+  id: string;
+  senderName: string;
+  isSelf?: boolean;
+  timeLabel: string;
+  dateGroup?: string;
+  body: string;
+}
+
+export type CohabsChatAvatarKind =
+  | "hackathon"
+  | "language"
+  | "run-club"
+  | "house-outline"
+  | "art"
+  | "santa"
+  | "raclette-collage"
+  | "alfred"
+  | "member";
+
+export interface CohabsChatThread {
+  id: string;
+  category: "Events" | "Clubs" | "House" | "Tickets" | "Members";
+  inAllTab: boolean;
+  title: string;
+  preview: string;
+  dateLabel: string;
+  avatarKind: CohabsChatAvatarKind;
+  memberInitials?: string;
+  messages: CohabsChatMessage[];
+}
+
+export function buildCohabsChatThreads({
+  houseShort,
+  housemateNames = [],
+}: {
+  houseShort: string;
+  housemateNames?: string[];
+}): CohabsChatThread[] {
+  const cleanNames = housemateNames
+    .map((n) => n.trim())
+    .filter(Boolean);
+  const pairLabel =
+    cleanNames.length >= 2
+      ? `${cleanNames[0]} and ${cleanNames[1]}`
+      : "Airin Rezgi and Maher Bsaibes";
+
+  return [
+    {
+      id: "thread-hackathon",
+      category: "Events",
+      inAllTab: true,
+      title: "Cohabs Hackathon",
+      preview: "Hey everyone! Just a quick reminder for this Friday...",
+      dateLabel: "Tue",
+      avatarKind: "hackathon",
+      messages: [
+        {
+          id: "hack-1",
+          senderName: "Théo Milox",
+          timeLabel: "5:03 PM",
+          body: "Sign-ups now close on Sunday 7 December: https://tally.so/r/WJRgJR\n\nLet's build something great together 🚀",
+        },
+        {
+          id: "hack-2",
+          senderName: "Théo Milox",
+          dateGroup: "12/02/2026",
+          timeLabel: "2:32 PM",
+          body: "Hello Guys, don't forget to submit you registration form in order to participate to the Hackathon !!",
+        },
+        {
+          id: "hack-3",
+          senderName: "Théo Milox",
+          dateGroup: "Tuesday",
+          timeLabel: "4:05 PM",
+          body: "Hey everyone! Just a quick reminder for this Friday's hackathon 🙌\n\n📍 Cohabs office, Avenue Louise 222, Ixelles\n🕐 Friday 11 Dec, 18:00 → Saturday 12 Dec, 18:00\n\nBring your laptop and charger, your paid AI tool (if you have one), Docker installed if you're coding, and whatever you need for the night. Food and drinks are on us.\n\nFeel free to drop any questions here. See you Friday!",
+        },
+      ],
+    },
+    {
+      id: "thread-lang",
+      category: "Clubs",
+      inAllTab: true,
+      title: "Language Exchange Club 🌍",
+      preview: "🌍 New week, new languages: the Language Exch...",
+      dateLabel: "25 Nov",
+      avatarKind: "language",
+      messages: [
+        {
+          id: "lang-1",
+          senderName: "Clara Peeters",
+          dateGroup: "18 Nov",
+          timeLabel: "6:15 PM",
+          body: "Welcome to everyone joining from Ixelles & Etterbeek! Drop the languages you'd like to practise this month 👇",
+        },
+        {
+          id: "lang-2",
+          senderName: "Lucas Rossi",
+          dateGroup: "25 Nov",
+          timeLabel: "11:40 AM",
+          body: "🌍 New week, new languages: the Language Exchange Thursday is moving to Café La Biche from 19:30. FR / EN / ES / IT tables ready!",
+        },
+      ],
+    },
+    {
+      id: "thread-run",
+      category: "Clubs",
+      inAllTab: true,
+      title: "Cohabs Run Club",
+      preview: "hey guys for the ones that still didn't join here is ou...",
+      dateLabel: "2 Nov",
+      avatarKind: "run-club",
+      messages: [
+        {
+          id: "run-1",
+          senderName: "Victor Hugo",
+          dateGroup: "28 Oct",
+          timeLabel: "8:10 AM",
+          body: "Easy 5K loop around Bois de la Cambre every Wednesday 07:30 — all paces welcome, coffee after at Café La Biche!",
+        },
+        {
+          id: "run-2",
+          senderName: "Victor Hugo",
+          dateGroup: "2 Nov",
+          timeLabel: "5:45 PM",
+          body: "hey guys for the ones that still didn't join here is our Strava club & Sunday social 7K route ✨",
+        },
+      ],
+    },
+    {
+      id: "thread-house",
+      category: "House",
+      inAllTab: true,
+      title: houseShort,
+      preview: `${pairLabel} have joined the gro...`,
+      dateLabel: "21 Oct",
+      avatarKind: "house-outline",
+      messages: [
+        {
+          id: "house-1",
+          senderName: "Cohabs Community",
+          dateGroup: "21 Oct",
+          timeLabel: "10:15 AM",
+          body: `${pairLabel} have joined the group. Say hi and welcome them to ${houseShort}!`,
+        },
+        {
+          id: "house-2",
+          senderName: cleanNames[0] ?? "Airin Rezgi",
+          timeLabel: "10:28 AM",
+          body: `Hey everyone! Happy to be in ${houseShort} — always down for a mid-week house dinner or coffee ☕`,
+        },
+      ],
+    },
+    {
+      id: "thread-art",
+      category: "Events",
+      inAllTab: false,
+      title: "Friday Art Club",
+      preview: "",
+      dateLabel: "",
+      avatarKind: "art",
+      messages: [
+        {
+          id: "art-1",
+          senderName: "Cohabs Events",
+          dateGroup: "Friday",
+          timeLabel: "3:15 PM",
+          body: "Acrylics, sketching, and aperitivo in the common dining room — bring your playlist ideas for Friday evening 🎨",
+        },
+      ],
+    },
+    {
+      id: "thread-santa",
+      category: "Events",
+      inAllTab: false,
+      title: "Secret Santa Dinner 🎅🎄",
+      preview: "",
+      dateLabel: "",
+      avatarKind: "santa",
+      messages: [
+        {
+          id: "santa-1",
+          senderName: "Cohabs Community",
+          dateGroup: "December",
+          timeLabel: "6:00 PM",
+          body: "Gift draw is live! Budget suggestion is €15 max — let us know any dietary notes before we finalize the table 🎅🎄",
+        },
+      ],
+    },
+    {
+      id: "thread-raclette",
+      category: "Events",
+      inAllTab: false,
+      title: "Soirée Raclette 🧀",
+      preview: "",
+      dateLabel: "",
+      avatarKind: "raclette-collage",
+      messages: [
+        {
+          id: "rac-1",
+          senderName: "Camille Laurent",
+          dateGroup: "Last week",
+          timeLabel: "7:20 PM",
+          body: "Raclette grills are ready! Bringing cornichons, baby potatoes, and vegetarian cheese options for the whole crew 🧀",
+        },
+      ],
+    },
+  ];
+}

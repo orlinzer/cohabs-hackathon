@@ -2,7 +2,6 @@
 
 import {
   CalendarPlus,
-  Check,
   Clock,
   ExternalLink,
   Gift,
@@ -18,15 +17,27 @@ import {
   Video,
 } from "lucide-react";
 import Link from "next/link";
-import { useMemo, useState, type FormEvent } from "react";
+import { useMemo, useRef, useState, type FormEvent } from "react";
+import {
+  AlfredButlerIllustration,
+  ChatThreadAvatar,
+  CohabsThreadOverlay,
+  StartConversationModal,
+  WavingSmileyHandIllustration,
+} from "@/components/cohabs-chat-views";
 import {
   CohabsArtwork,
-  CohabsSmileyAvatar,
   inferArtworkVariant,
 } from "@/components/cohabs-ui";
 import { useCommunity } from "@/components/community-provider";
 import { Badge } from "@/components/ui/badge";
 import { getShortHouseName } from "@/lib/cohabs-app-data";
+import {
+  buildCohabsChatThreads,
+  type CohabsChatMessage,
+  type CohabsChatThread,
+} from "@/lib/cohabs-profile-catalog";
+import type { CommunityMember } from "@/lib/community-types";
 import {
   buildMeetupIcs,
   buildMeetupWhatsAppText,
@@ -68,6 +79,13 @@ export default function MyMeetupsPage() {
   const [drafts, setDrafts] = useState<Record<string, string>>({});
   const [planDrafts, setPlanDrafts] = useState<Record<string, string>>({});
   const [editingPlanId, setEditingPlanId] = useState<string | null>(null);
+  const [customThreads, setCustomThreads] = useState<CohabsChatThread[]>([]);
+  const [appendedMessages, setAppendedMessages] = useState<
+    Record<string, CohabsChatMessage[]>
+  >({});
+  const [activeThreadId, setActiveThreadId] = useState<string | null>(null);
+  const [memberPickerOpen, setMemberPickerOpen] = useState(false);
+  const msgCounterRef = useRef(0);
 
   const memberMap = useMemo(
     () => new Map(members.map((m) => [m.id, m])),
@@ -135,60 +153,133 @@ export default function MyMeetupsPage() {
     await finalizePlan(meetupId, text);
   }
 
-  const staticThreads = useMemo(
-    () => [
-      {
-        id: "thread-hackathon",
-        category: "Events" as const,
-        title: "Cohabs Hackathon",
-        preview: "Hey everyone! Just a quick reminder for this Friday...",
-        dateLabel: "Tue",
-        artwork: "hackathon" as const,
-      },
-      {
-        id: "thread-lang",
-        category: "Clubs" as const,
-        title: "Language Exchange Club 🌍",
-        preview: "🌍 New week, new languages: the Language Exch...",
-        dateLabel: "25 Nov",
-        artwork: "language" as const,
-      },
-      {
-        id: "thread-run",
-        category: "Clubs" as const,
-        title: "Cohabs Run Club",
-        preview: "hey guys for the ones that still didn't join here is ou...",
-        dateLabel: "2 Nov",
-        artwork: "run-club" as const,
-      },
-      {
-        id: "thread-house",
-        category: "Members" as const,
-        title: houseShort,
-        preview: `${activeMember.name.split(" ")[0]} and housemates are active this week...`,
-        dateLabel: "21 Oct",
-        artwork: "living-room" as const,
-      },
-      {
-        id: "thread-ticket",
-        category: "Tickets" as const,
-        title: `Ticket #24298 · ${houseShort}`,
-        preview: "Théophile: Glass collection team scheduled for Monday.",
-        dateLabel: "28 Nov",
-        artwork: "generic" as const,
-      },
-    ],
-    [activeMember.name, houseShort],
+  const housemateNames = useMemo(
+    () =>
+      members
+        .filter((m) => m.houseId === house.id && m.id !== activeMember.id)
+        .slice(0, 2)
+        .map((m) => m.name),
+    [activeMember.id, house.id, members],
   );
+
+  const allThreads = useMemo(() => {
+    const base = buildCohabsChatThreads({ houseShort, housemateNames });
+    return [...customThreads, ...base].map((thread) => {
+      const extra = appendedMessages[thread.id] ?? [];
+      if (extra.length === 0) {
+        return thread;
+      }
+      const merged = [...thread.messages, ...extra];
+      const latest = merged[merged.length - 1];
+      return {
+        ...thread,
+        messages: merged,
+        preview: latest ? latest.body.split("\n")[0] : thread.preview,
+        dateLabel: latest?.timeLabel ?? thread.dateLabel,
+      };
+    });
+  }, [appendedMessages, customThreads, houseShort, housemateNames]);
+
+  const activeThread = useMemo(
+    () => allThreads.find((t) => t.id === activeThreadId) ?? null,
+    [activeThreadId, allThreads],
+  );
+
+  function openAlfredTicketThread() {
+    const ticketThreadId = "thread-alfred-ticket";
+    setCustomThreads((prev) => {
+      if (prev.some((t) => t.id === ticketThreadId)) {
+        return prev;
+      }
+      return [
+        {
+          id: ticketThreadId,
+          category: "Tickets",
+          inAllTab: true,
+          title: "Alfred · Maintenance",
+          preview: `Hi! Tell me what needs fixing at ${houseShort}...`,
+          dateLabel: "Now",
+          avatarKind: "alfred",
+          messages: [
+            {
+              id: "alfred-ticket-init",
+              senderName: "Alfred",
+              dateGroup: "Today",
+              timeLabel: "Now",
+              body: `Hi ${activeMember.name.split(" ")[0]}! Tell me what needs fixing in ${houseShort} and I'll open a maintenance ticket for your Community Manager.`,
+            },
+          ],
+        },
+        ...prev,
+      ];
+    });
+    setActiveThreadId(ticketThreadId);
+  }
+
+  function openMemberDmThread(member: CommunityMember) {
+    const dmId = `dm-${member.id}`;
+    setCustomThreads((prev) => {
+      if (prev.some((t) => t.id === dmId)) {
+        return prev;
+      }
+      return [
+        {
+          id: dmId,
+          category: "Members",
+          inAllTab: true,
+          title: member.name,
+          preview: `Say hi to ${member.name.split(" ")[0]}!`,
+          dateLabel: "Now",
+          avatarKind: "member",
+          memberInitials: member.avatarInitials,
+          messages: [
+            {
+              id: `dm-init-${member.id}`,
+              senderName: member.name,
+              dateGroup: "Today",
+              timeLabel: "Now",
+              body: `Hey ${activeMember.name.split(" ")[0]}! Great connecting here on Cohabs 👋`,
+            },
+          ],
+        },
+        ...prev,
+      ];
+    });
+    setActiveThreadId(dmId);
+  }
+
+  function handleSendOverlayMessage(threadId: string, body: string) {
+    msgCounterRef.current += 1;
+    const seq = msgCounterRef.current;
+    const myFirstName = activeMember.name.split(" ")[0] || "You";
+    const outgoing: CohabsChatMessage = {
+      id: `self-${seq}`,
+      senderName: myFirstName,
+      isSelf: true,
+      timeLabel: "Just now",
+      body,
+    };
+
+    const nextBatch: CohabsChatMessage[] = [outgoing];
+    if (threadId === "thread-alfred-ticket") {
+      nextBatch.push({
+        id: `alfred-reply-${seq}`,
+        senderName: "Alfred",
+        timeLabel: "Just now",
+        body: `Got it! Opened Ticket #2430${seq} for ${houseShort}: "${body}". Your Community Manager will follow up here.`,
+      });
+    }
+
+    setAppendedMessages((prev) => ({
+      ...prev,
+      [threadId]: [...(prev[threadId] ?? []), ...nextBatch],
+    }));
+  }
 
   const normalizedSearch = searchQuery.trim().toLowerCase();
 
   const filteredMyMeetups = useMemo(() => {
-    if (
-      activeFilter !== "All" &&
-      activeFilter !== "Meetups" &&
-      activeFilter !== "Events"
-    ) {
+    if (activeFilter !== "Meetups" && activeFilter !== "All") {
       return [];
     }
     if (!normalizedSearch) {
@@ -205,8 +296,12 @@ export default function MyMeetupsPage() {
     if (activeFilter === "Meetups") {
       return [];
     }
-    return staticThreads.filter((thread) => {
-      if (activeFilter !== "All" && thread.category !== activeFilter) {
+    return allThreads.filter((thread) => {
+      if (activeFilter === "All") {
+        if (!thread.inAllTab) {
+          return false;
+        }
+      } else if (thread.category !== activeFilter) {
         return false;
       }
       if (
@@ -219,7 +314,7 @@ export default function MyMeetupsPage() {
       }
       return true;
     });
-  }, [activeFilter, normalizedSearch, staticThreads]);
+  }, [activeFilter, allThreads, normalizedSearch]);
 
   return (
     <div className="flex flex-col gap-4 pb-4">
@@ -238,13 +333,14 @@ export default function MyMeetupsPage() {
           >
             <Search className="h-5 w-5" aria-hidden="true" />
           </button>
-          <Link
-            href="/explore"
-            aria-label="New Meetup or message"
+          <button
+            type="button"
+            aria-label="Start a conversation"
+            onClick={() => setMemberPickerOpen(true)}
             className="flex h-8 w-8 items-center justify-center rounded-full hover:bg-black/5"
           >
             <Plus className="h-5 w-5" aria-hidden="true" />
-          </Link>
+          </button>
         </div>
       </header>
 
@@ -258,8 +354,8 @@ export default function MyMeetupsPage() {
         />
       ) : null}
 
-      {/* Filter Pills Row (Screenshot 7) */}
-      <div className="flex gap-2 overflow-x-auto pb-1">
+      {/* Filter Pills Row */}
+      <div className="flex gap-2 overflow-x-auto pb-1 [scrollbar-width:none]">
         {CHAT_FILTERS.map((filter) => {
           const active = activeFilter === filter;
           return (
@@ -267,7 +363,7 @@ export default function MyMeetupsPage() {
               key={filter}
               type="button"
               onClick={() => setActiveFilter(filter)}
-              className={`px-4 py-1.5 text-sm ${
+              className={`shrink-0 px-4 py-1.5 text-sm whitespace-nowrap ${
                 active ? "cohabs-filter-pill-active" : "cohabs-filter-pill"
               }`}
             >
@@ -277,9 +373,8 @@ export default function MyMeetupsPage() {
         })}
       </div>
 
-      {/* Empty Meetups Prompt (only when user has 0 joined meetups on Meetups/All) */}
-      {myMeetups.length === 0 &&
-      (activeFilter === "All" || activeFilter === "Meetups") ? (
+      {/* Empty Meetups Prompt (only inside Meetups tab when user has 0 joined meetups) */}
+      {myMeetups.length === 0 && activeFilter === "Meetups" ? (
         <div className="rounded-sm border border-[#EDE6DA] bg-white p-5 text-center">
           <p className="font-serif text-lg text-[#141413]">
             No active meetups yet
@@ -297,8 +392,9 @@ export default function MyMeetupsPage() {
         </div>
       ) : null}
 
-      {/* Joined Meetup Interactive Rooms */}
-      {filteredMyMeetups.map((entry) => {
+      {/* Interactive Meetup Rooms (kept strictly intact inside Meetups tab) */}
+      {activeFilter === "Meetups" &&
+        filteredMyMeetups.map((entry) => {
         const { meetup } = entry;
         const hostHouse = houseMap.get(meetup.houseId);
         const meetupMsgs = messages.filter((m) => m.meetupId === meetup.id);
@@ -593,49 +689,169 @@ export default function MyMeetupsPage() {
         );
       })}
 
-      {/* Native Cohabs Chat Inbox Rows (Screenshot 7) */}
+      {/* Tickets Empty State (10.57.08) */}
+      {activeFilter === "Tickets" && filteredThreads.length === 0 ? (
+        <div className="flex min-h-[56vh] flex-col items-center justify-center px-6 text-center">
+          <AlfredButlerIllustration />
+          <h2 className="mt-2 font-serif text-xl font-medium text-[#141413]">
+            Need something fixed?
+          </h2>
+          <p className="mt-1.5 max-w-[270px] text-sm leading-relaxed text-[#6B655D]">
+            Alfred can open a maintenance ticket for you in a few messages.
+          </p>
+          <button
+            type="button"
+            onClick={openAlfredTicketThread}
+            className="mt-6 rounded-full border border-[#141413] bg-transparent px-8 py-2.5 font-serif text-base font-medium text-[#141413] transition hover:bg-black/5"
+          >
+            Ask Alfred
+          </button>
+        </div>
+      ) : null}
+
+      {/* Members Empty State (10.57.17) */}
+      {activeFilter === "Members" && filteredThreads.length === 0 ? (
+        <div className="flex min-h-[56vh] flex-col items-center justify-center px-6 text-center">
+          <WavingSmileyHandIllustration />
+          <h2 className="mt-2 font-serif text-xl font-medium text-[#141413]">
+            Say hi!
+          </h2>
+          <p className="mt-1.5 max-w-[270px] text-sm leading-relaxed text-[#6B655D]">
+            Reach out and connect with your housemates or any member of our
+            community.
+          </p>
+          <button
+            type="button"
+            onClick={() => setMemberPickerOpen(true)}
+            className="mt-6 rounded-full border border-[#141413] bg-transparent px-8 py-2.5 font-serif text-base font-medium text-[#141413] transition hover:bg-black/5"
+          >
+            Start a conversation
+          </button>
+        </div>
+      ) : null}
+
+      {/* Native Cohabs Chat Inbox Rows (10.56.43 / 10.57.29 / 10.57.43) */}
       {filteredThreads.length > 0 ? (
         <section className="divide-y divide-[#E5DDD0]">
           {filteredThreads.map((thread) => (
-            <Link
+            <button
               key={thread.id}
-              href={
-                thread.category === "Clubs"
-                  ? "/explore?tab=clubs"
-                  : thread.category === "Tickets"
-                    ? "/home"
-                    : "/explore?tab=events"
-              }
-              className="flex items-center gap-3 py-3.5 transition hover:bg-black/[0.02]"
+              type="button"
+              onClick={() => setActiveThreadId(thread.id)}
+              className="flex w-full items-center gap-3.5 py-3.5 text-left transition hover:bg-black/[0.02]"
             >
-              {thread.category === "Members" ? (
-                <CohabsSmileyAvatar size="md" className="border border-[#E5DDD0]" />
-              ) : (
-                <div className="h-12 w-12 shrink-0 overflow-hidden rounded-full border border-[#E5DDD0]">
-                  <CohabsArtwork
-                    variant={thread.artwork}
-                    className="h-full w-full"
-                  />
-                </div>
-              )}
+              <ChatThreadAvatar
+                kind={thread.avatarKind}
+                memberId={thread.id}
+                memberName={thread.title}
+                memberInitials={thread.memberInitials}
+              />
 
               <div className="min-w-0 flex-1">
                 <div className="flex items-baseline justify-between gap-2">
-                  <p className="truncate font-serif text-base font-medium text-[#141413]">
+                  <p className="truncate font-serif text-[17px] font-medium text-[#141413]">
                     {thread.title}
                   </p>
-                  <span className="shrink-0 text-[11px] text-[#8E877E]">
-                    {thread.dateLabel}
-                  </span>
+                  {thread.dateLabel ? (
+                    <span className="shrink-0 text-xs text-[#9F958A]">
+                      {thread.dateLabel}
+                    </span>
+                  ) : null}
                 </div>
-                <p className="mt-0.5 truncate text-xs text-[#6B655D]">
-                  {thread.preview}
-                </p>
+                {thread.preview ? (
+                  <p className="mt-0.5 truncate text-[13px] text-[#6B655D]">
+                    {thread.preview}
+                  </p>
+                ) : null}
               </div>
-            </Link>
+            </button>
           ))}
         </section>
       ) : null}
+
+      {/* Compact Meetup Inbox Links inside All tab when user has active Meetups */}
+      {activeFilter === "All" && filteredMyMeetups.length > 0 ? (
+        <section className="divide-y divide-[#E5DDD0] border-t border-[#E5DDD0]">
+          {filteredMyMeetups.map((entry) => {
+            const { meetup } = entry;
+            const meetupMsgs = messages.filter((m) => m.meetupId === meetup.id);
+            const lastMsg = meetupMsgs[meetupMsgs.length - 1];
+            return (
+              <button
+                key={`all-meetup-${meetup.id}`}
+                type="button"
+                onClick={() => setActiveFilter("Meetups")}
+                className="flex w-full items-center gap-3.5 py-3.5 text-left transition hover:bg-black/[0.02]"
+              >
+                <div className="h-12 w-12 shrink-0 overflow-hidden rounded-full border border-[#E5DDD0]">
+                  <CohabsArtwork
+                    variant={inferArtworkVariant(
+                      `${meetup.title} ${meetup.activityTag}`,
+                    )}
+                    className="h-full w-full"
+                  />
+                </div>
+                <div className="min-w-0 flex-1">
+                  <div className="flex items-center justify-between gap-2">
+                    <p className="truncate font-serif text-[17px] font-medium text-[#141413]">
+                      {meetup.title}
+                    </p>
+                    <span className="shrink-0 rounded-full bg-[#C2E5CE] px-2 py-0.5 text-[10px] font-semibold text-[#141413]">
+                      Meetup
+                    </span>
+                  </div>
+                  <p className="mt-0.5 truncate text-[13px] text-[#6B655D]">
+                    {lastMsg
+                      ? `${lastMsg.memberName.split(" ")[0]}: ${lastMsg.body}`
+                      : `${meetup.scheduledLabel} · ${entry.joinedCount} joined`}
+                  </p>
+                </div>
+              </button>
+            );
+          })}
+        </section>
+      ) : null}
+
+      {/* Extra action buttons when user already started Ticket or Member DMs */}
+      {activeFilter === "Tickets" && filteredThreads.length > 0 ? (
+        <div className="pt-2 text-center">
+          <button
+            type="button"
+            onClick={openAlfredTicketThread}
+            className="rounded-full border border-[#141413] bg-transparent px-6 py-2 font-serif text-sm font-medium text-[#141413] hover:bg-black/5"
+          >
+            Ask Alfred
+          </button>
+        </div>
+      ) : null}
+
+      {activeFilter === "Members" && filteredThreads.length > 0 ? (
+        <div className="pt-2 text-center">
+          <button
+            type="button"
+            onClick={() => setMemberPickerOpen(true)}
+            className="rounded-full border border-[#141413] bg-transparent px-6 py-2 font-serif text-sm font-medium text-[#141413] hover:bg-black/5"
+          >
+            Start a conversation
+          </button>
+        </div>
+      ) : null}
+
+      <CohabsThreadOverlay
+        thread={activeThread}
+        onClose={() => setActiveThreadId(null)}
+        onSendMessage={handleSendOverlayMessage}
+        onShowToast={showToast}
+      />
+
+      <StartConversationModal
+        open={memberPickerOpen}
+        members={members}
+        houses={houses}
+        activeMemberId={activeMember.id}
+        onClose={() => setMemberPickerOpen(false)}
+        onSelectMember={openMemberDmThread}
+      />
     </div>
   );
 }

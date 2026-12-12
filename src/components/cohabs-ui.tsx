@@ -1,21 +1,22 @@
 "use client";
 
 import {
+  ArrowLeft,
   Bell,
-  CalendarCheck,
-  Gift,
-  Home,
+  Camera,
+  History,
   KeyRound,
   Lock,
-  Shield,
-  Sparkles,
-  Wrench,
-  X,
+  Send,
 } from "lucide-react";
-import Link from "next/link";
-import { useState } from "react";
+import { useEffect, useRef, useState, type FormEvent } from "react";
 import { getShortHouseName } from "@/lib/cohabs-app-data";
-import type { CohabsPerkRecord, PerkHeroTheme } from "@/lib/cohabs-perks";
+import {
+  COHABS_PERKS_CATALOG,
+  type CohabsPerkRecord,
+  type PerkHeroTheme,
+} from "@/lib/cohabs-perks";
+import { ALFRED_PROMPT_ROWS } from "@/lib/cohabs-profile-catalog";
 import { useCommunity } from "./community-provider";
 
 const AVATAR_PALETTES = [
@@ -592,12 +593,8 @@ export function AlfredClocheIcon() {
   );
 }
 
-function ButlerTrayIcon() {
-  return <AlfredClocheIcon />;
-}
-
 export function AskAlfredBar({
-  promptText = "Ask Alfred what's on this week",
+  promptText = "Ask Alfred events I'm attending",
   showBell = false,
   floating = false,
 }: {
@@ -607,187 +604,299 @@ export function AskAlfredBar({
 }) {
   const {
     house,
-    currentUser,
-    activeMember,
-    runMatchmaker,
-    updateProfile,
+    members,
+    matchedMeetups,
+    myMeetups,
+    clubs,
     setNotificationsOpen,
+    setWeekendModalOpen,
     showToast,
   } = useCommunity();
   const [open, setOpen] = useState(false);
-  const [busy, setBusy] = useState(false);
+  const [scrolled, setScrolled] = useState(false);
+  const [draft, setDraft] = useState("");
+  const msgCounterRef = useRef(0);
+  const [thread, setThread] = useState<
+    { id: string; role: "user" | "alfred"; text: string }[]
+  >([]);
 
-  async function handleQuickWeekendMatch() {
-    setBusy(true);
-    try {
-      await updateProfile({
-        optedInThisWeekend: true,
-        weekendNote:
-          activeMember.weekendNote || "Up for a spontaneous Meetup this week!",
-      });
-      await runMatchmaker();
-      setOpen(false);
-      showToast("Alfred opted you in & refreshed your Meetups!");
-    } finally {
-      setBusy(false);
+  useEffect(() => {
+    function handleScroll() {
+      setScrolled(window.scrollY > 44);
     }
+    handleScroll();
+    window.addEventListener("scroll", handleScroll, { passive: true });
+    return () => window.removeEventListener("scroll", handleScroll);
+  }, []);
+
+  const houseShort = getShortHouseName(house.name);
+  const houseMembers = members.filter((m) => m.houseId === house.id);
+  const cityClubs = (clubs ?? []).filter(
+    (c) => c.city.toLowerCase() === house.city.toLowerCase(),
+  );
+
+  function replyToQuestion(rawQuestion: string): string {
+    const q = rawQuestion.trim().toLowerCase();
+    if (q.includes("attending")) {
+      if (myMeetups.length === 0) {
+        return `You haven't joined any Meetups yet at ${houseShort}. Tap "Plan a meetup" below to see your top 3–8 person matches!`;
+      }
+      const list = myMeetups
+        .slice(0, 3)
+        .map((m) => `• ${m.meetup.title} (${m.meetup.scheduledLabel})`)
+        .join("\n");
+      return `You are currently going to ${myMeetups.length} Meetup${myMeetups.length > 1 ? "s" : ""}:\n${list}`;
+    }
+    if (q.includes("coming up") || q.includes("events")) {
+      const picks = matchedMeetups
+        .filter((e) => e.myStatus !== "declined")
+        .slice(0, 3)
+        .map(
+          (e) =>
+            `• ${e.meetup.title} (${e.score}% fit · ${e.meetup.scheduledLabel})`,
+        )
+        .join("\n");
+      return picks
+        ? `Top upcoming groups in ${house.city}:\n${picks}`
+        : `No upcoming events queued yet — tap "Plan a meetup" to generate fresh picks!`;
+    }
+    if (q.includes("club")) {
+      const clubList = cityClubs
+        .slice(0, 4)
+        .map((c) => `• ${c.name} (${c.memberCount} members)`)
+        .join("\n");
+      return clubList
+        ? `Active ${house.city} Cohabs clubs:\n${clubList}`
+        : `Open Community -> Clubs to explore nearby groups in ${house.city}.`;
+    }
+    if (q.includes("lives") || q.includes("who")) {
+      const names = houseMembers
+        .slice(0, 6)
+        .map((m) => `${m.name} (${m.room})`)
+        .join(", ");
+      return `${houseShort} has ${houseMembers.length} active housemates right now, including ${names}.`;
+    }
+    if (q.includes("perk")) {
+      const perks = COHABS_PERKS_CATALOG.slice(0, 3)
+        .map((p) => `• ${p.name}: ${p.offerHeadline}`)
+        .join("\n");
+      return `You have ${COHABS_PERKS_CATALOG.length} active Cohabs partner perks:\n${perks}`;
+    }
+    if (q.includes("rule") || q.includes("clean")) {
+      return `House quiet hours are 22:00–09:00, with shared kitchen cleaning on Wednesdays at ${houseShort}.`;
+    }
+    if (q.includes("incident") || q.includes("ticket")) {
+      return `You can check live open maintenance tickets under Home -> Tickets or submit an incident update directly to your Community Manager.`;
+    }
+    if (q.includes("happening")) {
+      return `${houseShort} is ${house.occupancyPct ?? 96}% full with ${matchedMeetups.length} active community Meetups across ${house.city} this week.`;
+    }
+    return `Here for ${houseShort}, ${house.city}! Tap "Plan a meetup" to schedule something with housemates or explore Community & Perks.`;
   }
+
+  function submitQuestion(text: string) {
+    const trimmed = text.trim();
+    if (!trimmed) {
+      return;
+    }
+    const answer = replyToQuestion(trimmed);
+    msgCounterRef.current += 1;
+    const stamp = msgCounterRef.current;
+    setThread((prev) => [
+      ...prev,
+      { id: `u_${stamp}`, role: "user", text: trimmed },
+      { id: `a_${stamp}`, role: "alfred", text: answer },
+    ]);
+    setDraft("");
+  }
+
+  function handleFormSubmit(event: FormEvent) {
+    event.preventDefault();
+    submitQuestion(draft);
+  }
+
+  const isCompactFloating = scrolled && !floating;
 
   return (
     <>
-      <div
-        className={`flex items-center gap-2 ${floating ? "w-full" : "w-full"}`}
-      >
-        <button
-          type="button"
-          onClick={() => setOpen(true)}
-          aria-label={promptText}
-          className="flex h-11 min-w-0 flex-1 items-center gap-2.5 rounded-full border border-[#EFE7DB] bg-white px-3.5 text-left shadow-sm transition active:scale-[0.99]"
-        >
-          <span className="flex h-7 w-7 shrink-0 items-center justify-center">
-            <ButlerTrayIcon />
-          </span>
-          <span className="min-w-0 flex-1 truncate text-sm font-medium text-[#141413]">
-            {promptText}
-          </span>
-        </button>
-
-        {showBell ? (
+      {isCompactFloating ? (
+        <>
+          <div className="h-12 w-full" aria-hidden="true" />
+          <div className="fixed top-3 left-1/2 z-30 flex -translate-x-1/2 items-center">
+            <button
+              type="button"
+              onClick={() => setOpen(true)}
+              aria-label="Ask Alfred"
+              className="flex items-center gap-[3px] drop-shadow-md transition active:scale-[0.98]"
+            >
+              <span className="flex h-11 w-12 items-center justify-center rounded-l-full rounded-r-[8px] bg-white">
+                <AlfredClocheIcon />
+              </span>
+              <span className="flex h-11 items-center rounded-l-[8px] rounded-r-full bg-white px-5 text-sm font-medium whitespace-nowrap text-[#141413]">
+                Ask Alfred
+              </span>
+            </button>
+          </div>
+        </>
+      ) : (
+        <div className="flex w-full items-center gap-2.5">
           <button
             type="button"
-            onClick={() => setNotificationsOpen(true)}
-            aria-label="Open Alfred notifications and summary digest"
-            className="relative flex h-10 w-10 shrink-0 items-center justify-center rounded-full text-[#141413] transition hover:bg-black/5"
+            onClick={() => setOpen(true)}
+            aria-label={promptText}
+            className="flex min-w-0 flex-1 items-center gap-[3px] text-left transition active:scale-[0.99]"
           >
-            <Bell className="h-5 w-5" aria-hidden="true" />
-            <span className="absolute top-2 right-2.5 h-2 w-2 rounded-full bg-[#E46747]" />
+            <span className="flex h-12 w-12 shrink-0 items-center justify-center rounded-l-full rounded-r-[8px] bg-white shadow-xs">
+              <AlfredClocheIcon />
+            </span>
+            <span className="flex h-12 min-w-0 flex-1 items-center rounded-l-[8px] rounded-r-full bg-white px-4 text-sm font-medium text-[#141413] shadow-xs">
+              <span className="truncate">{promptText}</span>
+            </span>
           </button>
-        ) : null}
-      </div>
+
+          {showBell ? (
+            <button
+              type="button"
+              onClick={() => setNotificationsOpen(true)}
+              aria-label="Open notifications"
+              className="flex h-10 w-10 shrink-0 items-center justify-center rounded-full text-[#141413] transition hover:bg-black/5"
+            >
+              <Bell
+                className="h-5 w-5 fill-[#D9DFEA] text-[#141413]"
+                strokeWidth={1.8}
+                aria-hidden="true"
+              />
+            </button>
+          ) : null}
+        </div>
+      )}
 
       {open ? (
         <div
-          className="fixed inset-0 z-50 flex items-end justify-center bg-[#141413]/45 p-0 backdrop-blur-[2px] sm:items-center sm:p-4"
+          className="fixed inset-0 z-50 flex justify-center bg-[#F8F1E7]"
           role="dialog"
           aria-modal="true"
-          aria-label="Ask Alfred concierge"
-          onClick={() => setOpen(false)}
+          aria-label="Alfred conversation"
         >
-          <div
-            className="w-full max-w-md rounded-t-3xl border border-[#E5DDD0] bg-[#F8F1E7] p-5 shadow-xl sm:rounded-3xl"
-            onClick={(event) => event.stopPropagation()}
-          >
-            <div className="flex items-start justify-between gap-3">
-              <div className="flex items-center gap-3">
-                <span className="flex h-11 w-11 items-center justify-center rounded-2xl border border-[#E5DDD0] bg-white">
-                  <ButlerTrayIcon />
-                </span>
-                <div>
-                  <h2 className="font-serif text-lg font-medium text-[#141413]">
-                    Alfred · {getShortHouseName(house.name)}
-                  </h2>
-                  <p className="text-xs text-[#6B655D]">
-                    House concierge &amp; spontaneous Meetup assistant
-                  </p>
-                </div>
-              </div>
+          <div className="flex h-full w-full max-w-[430px] flex-col bg-[#F8F1E7] text-[#141413]">
+            {/* Top Bar */}
+            <header className="flex items-center justify-between px-4 pt-4 pb-3">
               <button
                 type="button"
                 onClick={() => setOpen(false)}
                 aria-label="Close Alfred"
-                className="flex h-8 w-8 items-center justify-center rounded-full border border-[#E5DDD0] bg-white text-[#6B655D]"
+                className="flex h-9 w-9 items-center justify-center rounded-full text-[#141413] hover:bg-black/5"
               >
-                <X className="h-4 w-4" aria-hidden="true" />
-              </button>
-            </div>
-
-            <div className="mt-4 flex flex-col gap-2">
-              <button
-                type="button"
-                disabled={busy}
-                onClick={() => void handleQuickWeekendMatch()}
-                className="cohabs-cta-pill h-11 w-full px-4 text-sm"
-              >
-                <Sparkles className="h-4 w-4" aria-hidden="true" />
-                {busy
-                  ? "Matching housemates..."
-                  : "Plan a meetup with Alfred"}
+                <ArrowLeft className="h-5 w-5" aria-hidden="true" />
               </button>
 
-              <Link
-                href="/matches"
-                onClick={() => setOpen(false)}
-                className="flex items-center justify-between rounded-2xl border border-[#E5DDD0] bg-white px-4 py-3 text-sm font-medium text-[#141413] hover:border-[#141413]/30"
-              >
-                <span className="flex items-center gap-2.5">
-                  <Sparkles className="h-4 w-4 text-[#E46747]" aria-hidden="true" />
-                  Browse Community Meetups
+              <div className="flex items-center gap-2">
+                <span className="flex h-8 w-8 items-center justify-center rounded-full bg-white shadow-2xs">
+                  <AlfredClocheIcon />
                 </span>
-                <span className="text-xs text-[#6B655D]">{house.city}</span>
-              </Link>
-
-              <Link
-                href="/meetups"
-                onClick={() => setOpen(false)}
-                className="flex items-center justify-between rounded-2xl border border-[#E5DDD0] bg-white px-4 py-3 text-sm font-medium text-[#141413] hover:border-[#141413]/30"
-              >
-                <span className="flex items-center gap-2.5">
-                  <CalendarCheck className="h-4 w-4 text-[#3D5A45]" aria-hidden="true" />
-                  Open My Plans &amp; Group Chat
+                <span className="font-serif text-lg font-medium text-[#141413]">
+                  Alfred
                 </span>
-              </Link>
-
-              <Link
-                href="/perks?filter=for_you"
-                onClick={() => setOpen(false)}
-                className="flex items-center justify-between rounded-2xl border border-[#E5DDD0] bg-white px-4 py-3 text-sm font-medium text-[#141413] hover:border-[#141413]/30"
-              >
-                <span className="flex items-center gap-2.5">
-                  <Gift className="h-4 w-4 text-[#C85A32]" aria-hidden="true" />
-                  Suggest a Perk-Powered Event (22 Partners)
-                </span>
-                <span className="text-xs text-[#6B655D]">Perks</span>
-              </Link>
-
-              <Link
-                href="/home"
-                onClick={() => setOpen(false)}
-                className="flex items-center justify-between rounded-2xl border border-[#E5DDD0] bg-white px-4 py-3 text-sm font-medium text-[#141413] hover:border-[#141413]/30"
-              >
-                <span className="flex items-center gap-2.5">
-                  <Home className="h-4 w-4 text-[#141413]" aria-hidden="true" />
-                  House Services, Tickets &amp; Birthdays
-                </span>
-              </Link>
+              </div>
 
               <button
                 type="button"
+                aria-label="Clear conversation history"
                 onClick={() => {
-                  setOpen(false);
-                  showToast("Cleaning & trash reminder sent to housemates");
+                  setThread([]);
+                  showToast("Alfred history cleared");
                 }}
-                className="flex items-center justify-between rounded-2xl border border-[#E5DDD0] bg-white px-4 py-3 text-left text-sm font-medium text-[#141413] hover:border-[#141413]/30"
+                className="flex h-9 w-9 items-center justify-center rounded-full text-[#141413] hover:bg-black/5"
               >
-                <span className="flex items-center gap-2.5">
-                  <Wrench className="h-4 w-4 text-[#6B655D]" aria-hidden="true" />
-                  Report a House Incident
-                </span>
+                <History className="h-5 w-5" aria-hidden="true" />
               </button>
+            </header>
 
-              {currentUser.role === "admin" ? (
-                <Link
-                  href="/admin"
-                  onClick={() => setOpen(false)}
-                  className="flex items-center justify-between rounded-2xl border border-[#3D5A45]/30 bg-[#DCEEE1] px-4 py-3 text-sm font-semibold text-[#141413]"
-                >
-                  <span className="flex items-center gap-2.5">
-                    <Shield className="h-4 w-4 text-[#3D5A45]" aria-hidden="true" />
-                    Ops Health &amp; Retention Radar
-                  </span>
-                  <span className="text-xs text-[#3D5A45]">Admin</span>
-                </Link>
-              ) : null}
+            {/* Open Conversation Body */}
+            <div className="flex-1 overflow-y-auto px-4 py-3">
+              {thread.length === 0 ? null : (
+                <div className="flex flex-col gap-3">
+                  {thread.map((msg) => (
+                    <div
+                      key={msg.id}
+                      className={`max-w-[85%] rounded-2xl px-4 py-2.5 text-sm leading-relaxed whitespace-pre-line ${
+                        msg.role === "user"
+                          ? "ml-auto border border-[#E5DDD0] bg-white text-[#141413]"
+                          : "mr-auto border border-[#C2E5CE] bg-[#EFF8F2] text-[#141413]"
+                      }`}
+                    >
+                      {msg.text}
+                    </div>
+                  ))}
+                </div>
+              )}
             </div>
+
+            {/* Plan a Meetup (Blue Top Option) + 3 Horizontally Scrollable Prompt Rows */}
+            <div className="flex flex-col gap-2 pb-3">
+              <div className="px-4">
+                <button
+                  type="button"
+                  onClick={() => {
+                    setOpen(false);
+                    setWeekendModalOpen(true);
+                  }}
+                  className="inline-flex h-10 items-center justify-center rounded-full border border-[#141413] bg-[#BDD1FF] px-5 font-serif text-sm font-medium text-[#141413] shadow-[0_2px_0_#141413] transition active:translate-y-px"
+                >
+                  Plan a meetup
+                </button>
+              </div>
+
+              {ALFRED_PROMPT_ROWS.map((row, rowIdx) => (
+                <div
+                  key={rowIdx}
+                  className="flex gap-2 overflow-x-auto px-4 pb-0.5 [scrollbar-width:none]"
+                >
+                  {row.map((prompt) => (
+                    <button
+                      key={prompt}
+                      type="button"
+                      onClick={() => submitQuestion(prompt)}
+                      className="shrink-0 rounded-full border border-[#E5DDD0] bg-[#FAF6F0] px-4 py-2 font-serif text-sm whitespace-nowrap text-[#141413] transition hover:border-[#141413]/35"
+                    >
+                      {prompt}
+                    </button>
+                  ))}
+                </div>
+              ))}
+            </div>
+
+            {/* Bottom Composer */}
+            <form
+              onSubmit={handleFormSubmit}
+              className="flex items-center gap-2.5 border-t border-[#E5DDD0] bg-[#F8F1E7] px-4 py-3"
+            >
+              <input
+                type="text"
+                value={draft}
+                onChange={(event) => setDraft(event.target.value)}
+                placeholder="Ask Alfred..."
+                aria-label="Ask Alfred message"
+                className="h-10 min-w-0 flex-1 bg-transparent text-sm text-[#141413] placeholder:text-[#8A8277] focus:outline-none"
+              />
+              <button
+                type="button"
+                aria-label="Attach photo"
+                onClick={() =>
+                  showToast("Photo attachment ready for house questions")
+                }
+                className="flex h-10 w-10 shrink-0 items-center justify-center rounded-full border border-[#141413] bg-white text-[#141413] shadow-[0_2px_0_#141413] transition active:translate-y-px"
+              >
+                <Camera className="h-4 w-4" aria-hidden="true" />
+              </button>
+              <button
+                type="submit"
+                aria-label="Send message to Alfred"
+                className="flex h-10 w-10 shrink-0 items-center justify-center rounded-full border border-[#141413] bg-[#D9DFEA] text-[#141413] shadow-[0_2px_0_#141413] transition active:translate-y-px"
+              >
+                <Send className="h-4 w-4" aria-hidden="true" />
+              </button>
+            </form>
           </div>
         </div>
       ) : null}

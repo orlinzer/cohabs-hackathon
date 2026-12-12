@@ -71,10 +71,12 @@ gh pr create --base dev --head feature/my-short-feature-name --fill
 
 ### 4. Promote `dev` -> `main` (Only When Deployment Is Needed)
 
-When a cloud deployment or release promotion is explicitly requested:
+When a cloud deployment or release promotion is explicitly requested, run the workspace release PR helper (which opens `dev -> main` PRs across `cohab-hackathon-ui`, `cohab-hackathon-scriper`, and `cohabs-hackathon` whenever `origin/dev` is ahead of `origin/main`, without merging):
 
 ```sh
-gh pr create --base main --head dev --title "Release vX.Y.Z" --body "Promotes verified dev changes to main for deployment."
+./run.sh pr-dev-to-main --dry-run
+./run.sh pr-dev-to-main --title "Release vX.Y.Z"
+./run.sh pr-dev-to-main --only ui
 ```
 
 - **UI Deployment Trigger:** Once the owner merges the `dev -> main` PR in `cohab-hackathon-ui`, [`deploy.yml`](../../cohab-hackathon-ui/.github/workflows/deploy.yml) runs migrations, tests, lint, `next build`, and deploys to DigitalOcean App Platform (`https://cohabs-hackathon-2dp2h.ondigitalocean.app`).

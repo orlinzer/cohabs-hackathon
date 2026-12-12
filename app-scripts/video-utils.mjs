@@ -15,6 +15,7 @@ export const ASSETS_DIR = path.join(ROOT_DIR, "app-scripts/assets");
 export const PHONE_FRAME_SVG = path.join(ASSETS_DIR, "phone-frame.svg");
 export const PHONE_FRAME_PNG = path.join(ASSETS_DIR, "phone-frame.png");
 export const PHONE_MASK_PNG = path.join(ASSETS_DIR, "phone-mask.png");
+export const DESKTOP_FRAME_PNG = path.join(ASSETS_DIR, "desktop-frame.png");
 
 export const DEFAULT_BASE_URL = "https://cohabs-hackathon-2dp2h.ondigitalocean.app";
 export const DEFAULT_OUT_MP4 = path.join(

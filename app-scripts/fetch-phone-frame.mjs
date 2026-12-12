@@ -3,6 +3,7 @@ import path from "node:path";
 import { chromium } from "playwright-core";
 import {
   ASSETS_DIR,
+  DESKTOP_FRAME_PNG,
   PHONE_FRAME_PNG,
   PHONE_FRAME_SVG,
   PHONE_MASK_PNG,
@@ -20,6 +21,17 @@ export const FRAME_GEOMETRY = {
   screenWidth: 414,
   screenHeight: 896,
   screenRadius: 46,
+};
+
+// Desktop browser frame geometry for Scene 9 (/admin): 1120x700 viewport inside 1160x764 bezel.
+export const DESKTOP_FRAME_GEOMETRY = {
+  frameWidth: 1160,
+  frameHeight: 764,
+  screenX: 20,
+  screenY: 48,
+  screenWidth: 1120,
+  screenHeight: 700,
+  outerRadius: 20,
 };
 
 async function tryDownloadWikimediaFrame() {
@@ -137,6 +149,30 @@ function buildScreenMaskSvg() {
 `;
 }
 
+function buildDesktopFrameSvg() {
+  const { frameWidth, frameHeight, screenX, screenY, screenWidth, screenHeight, outerRadius } =
+    DESKTOP_FRAME_GEOMETRY;
+  const outerRect = `M ${outerRadius} 6 H ${frameWidth - outerRadius} A ${outerRadius} ${outerRadius} 0 0 1 ${frameWidth - 6} ${6 + outerRadius} V ${frameHeight - outerRadius - 6} A ${outerRadius} ${outerRadius} 0 0 1 ${frameWidth - outerRadius - 6} ${frameHeight - 6} H ${outerRadius + 6} A ${outerRadius} ${outerRadius} 0 0 1 6 ${frameHeight - outerRadius - 6} V ${6 + outerRadius} A ${outerRadius} ${outerRadius} 0 0 1 ${outerRadius + 6} 6 Z`;
+  const cutout = `M ${screenX} ${screenY} H ${screenX + screenWidth} V ${screenY + screenHeight} H ${screenX} Z`;
+  return `<svg xmlns="http://www.w3.org/2000/svg" width="${frameWidth}" height="${frameHeight}" viewBox="0 0 ${frameWidth} ${frameHeight}" fill="none">
+  <defs>
+    <filter id="deskShadow" x="-4%" y="-4%" width="108%" height="110%">
+      <feDropShadow dx="0" dy="8" stdDeviation="6" flood-color="#141413" flood-opacity="0.20"/>
+    </filter>
+  </defs>
+  <g filter="url(#deskShadow)">
+    <path d="${outerRect} ${cutout}" fill="#1E1D1B" fill-rule="evenodd"/>
+  </g>
+  <rect x="6" y="6" width="${frameWidth - 12}" height="${frameHeight - 12}" rx="${outerRadius}" stroke="#141413" stroke-width="2"/>
+  <circle cx="32" cy="27" r="6" fill="#E46747"/>
+  <circle cx="52" cy="27" r="6" fill="#E7C873"/>
+  <circle cx="72" cy="27" r="6" fill="#82C99B"/>
+  <rect x="380" y="15" width="400" height="24" rx="12" fill="#2F2D2A"/>
+  <text x="580" y="31" text-anchor="middle" fill="#D9DFEA" font-family="Liberation Sans, DejaVu Sans, sans-serif" font-size="12" font-weight="700">cohabs.com/admin · Community Ops Radar</text>
+</svg>
+`;
+}
+
 async function renderSvgToPng(browser, svgMarkup, outPngPath, width, height) {
   const page = await browser.newPage({
     viewport: { width, height },
@@ -160,18 +196,22 @@ export async function ensurePhoneFrameAssets({ force = false } = {}) {
     !force &&
     fs.existsSync(PHONE_FRAME_SVG) &&
     fs.existsSync(PHONE_FRAME_PNG) &&
-    fs.existsSync(PHONE_MASK_PNG)
+    fs.existsSync(PHONE_MASK_PNG) &&
+    fs.existsSync(DESKTOP_FRAME_PNG)
   ) {
     return {
       svgPath: PHONE_FRAME_SVG,
       framePngPath: PHONE_FRAME_PNG,
       maskPngPath: PHONE_MASK_PNG,
+      desktopFramePngPath: DESKTOP_FRAME_PNG,
       geometry: FRAME_GEOMETRY,
+      desktopGeometry: DESKTOP_FRAME_GEOMETRY,
     };
   }
 
   const frameSvg = buildCalibratedPhoneFrameSvg();
   const maskSvg = buildScreenMaskSvg();
+  const desktopSvg = buildDesktopFrameSvg();
   fs.writeFileSync(PHONE_FRAME_SVG, frameSvg, "utf8");
 
   const browser = await chromium.launch({
@@ -195,6 +235,13 @@ export async function ensurePhoneFrameAssets({ force = false } = {}) {
       FRAME_GEOMETRY.frameWidth,
       FRAME_GEOMETRY.frameHeight,
     );
+    await renderSvgToPng(
+      browser,
+      desktopSvg,
+      DESKTOP_FRAME_PNG,
+      DESKTOP_FRAME_GEOMETRY.frameWidth,
+      DESKTOP_FRAME_GEOMETRY.frameHeight,
+    );
   } finally {
     await browser.close();
   }
@@ -203,7 +250,9 @@ export async function ensurePhoneFrameAssets({ force = false } = {}) {
     svgPath: PHONE_FRAME_SVG,
     framePngPath: PHONE_FRAME_PNG,
     maskPngPath: PHONE_MASK_PNG,
+    desktopFramePngPath: DESKTOP_FRAME_PNG,
     geometry: FRAME_GEOMETRY,
+    desktopGeometry: DESKTOP_FRAME_GEOMETRY,
   };
 }
 

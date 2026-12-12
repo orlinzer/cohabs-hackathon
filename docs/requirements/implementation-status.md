@@ -36,6 +36,7 @@ It mirrors the `Status` column inside [functional-requirements.md](./functional-
 | **Version Endpoint & Bump Rule** | `v0.14.0` | `Verified Complete` | `1` newly `Implemented (v0.14.0)` (`77` cumulative Implemented; `0` open items) |
 | **Live Gemini API Deploy Wiring** | `v0.15.0` | `Verified Complete` | Hardened `FR-MATCH-002` + `FR-OPS-002` (`gemini-config.ts`, `ai` status in `/api/version`, DO/GH secret wiring; `77` cumulative Implemented) |
 | **Automated Pitch Video Pipeline** | `v0.17.0` | `Verified Complete` | Added `TEC-009` (`./run.sh generate-video`, `data/VIDEO_STORYBOARD.json`, Gemini TTS + Playwright + `ffmpeg` 16:9 compositor; `78` cumulative Implemented) |
+| **Pitch Video v2 (Touch, Diagram, 2:30 & Admin)** | `v0.18.0` | `Verified Complete` | Upgraded `TEC-009` with touch/scroll finger indicators, `150s` (`2:30`) calibration, Alfred-only branding, `docs/usage/alfred-matchmaking-diagram.png`, live `/admin` Scene 9, & `--local` mode (`78` cumulative Implemented) |
 
 ---
 
@@ -114,7 +115,7 @@ Every requirement below satisfies its acceptance criteria cleanly and is verifie
 | **FR-OPS-002**   | `FR`     | `Implemented (v0.15.0)` | `src/lib/{version,gemini-config}.ts`, `src/app/api/version/route.ts`, `scripts/version-update.sh`, `Dockerfile`, `VERSION.txt`, `package.json`, `docs/workflow/{sdlc,git-branching}.md` | Verified `GET /api/version` (`HTTP 200`, `Cache-Control: no-store`, non-secret `ai` block), `version.test.ts`, `gemini-config.test.ts`, `./run.sh version-update 0.15.0`, and `next build` |
 | **ARC-008**      | `ARC`    | `Implemented (v0.4.0)` | `cohab-hackathon-ui/drizzle/0003_community_matching.sql`, `src/db/schema.ts`, `src/lib/community-store.ts`, `data/SEED_COMMUNITY.json` | `npm run db:migrate` applied `0000`–`0003` cleanly in Postgres 17; `integration.test.ts` (`3/3`) & scraper `verify` (`4/4`) pass |
 | **TEC-008**      | `TEC`    | `Implemented (v0.2.0)` | `README.md`, `AGENTS.md`, `CLAUDE.md`, `.github/copilot-instructions.md`, `.agents/rules/*`, submodule `AGENTS.md`, `docs/{plans,requirements,design,adr,workflow,usage}/*` | Complete ISO/IEC/IEEE 29148 plan, requirements, design, SDLC/git-branching, ADR & verification logs (`55` IDs, `0` broken links) |
-| **TEC-009**      | `TEC`    | `Implemented (v0.17.0)` | `data/VIDEO_STORYBOARD.json`, `src/lib/video-storyboard{.test,}.ts`, `scripts/generate-video.sh`, `app-scripts/*video*.mjs`, `app-scripts/assets/*` | Verified `./run.sh generate-video` -> `out/cohabs-meetups-pitch-demo.mp4` (`89.45s`, `1920x1080` `h264`/`aac`), `video-storyboard.test.ts`, and extracted frame inspection (`0` `/pitch` scenes) |
+| **TEC-009**      | `TEC`    | `Implemented (v0.18.0)` | `data/VIDEO_STORYBOARD.json`, `src/lib/video-storyboard{.test,}.ts`, `scripts/generate-video.sh`, `app-scripts/*video*.mjs`, `app-scripts/render-matchmaking-diagram.mjs`, `app-scripts/assets/*`, `docs/usage/alfred-matchmaking-diagram.png` | Verified `./run.sh generate-video --local` -> `out/cohabs-meetups-pitch-demo.mp4` (`154.73s`, `13.04 MB`, `1920x1080` `h264`/`aac`, `mean_volume -19.9 dB`), `video-storyboard.test.ts` (`5/5`), & visual frame checks across all 9 scenes (touch indicators, diagram, `/admin`) |
 
 ---
 

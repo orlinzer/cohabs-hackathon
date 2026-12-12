@@ -52,12 +52,13 @@ cohabs-hackathon (Unified Single Repository)
 
 ---
 
-## 7. Automated Pitch Video Pipeline (`TEC-009`, `v0.17.0`)
+## 7. Automated Pitch Video Pipeline (`TEC-009`, `v0.17.0` → `v0.18.0`)
 
-- **Trigger & CLI Wrapper:** POSIX `scripts/generate-video.sh` (`./run.sh generate-video`) delegates to `app-scripts/generate-demo-video.mjs` without affecting `src/` runtime bundles or Docker/DigitalOcean builds.
-- **Data-Driven Storyboard:** `data/VIDEO_STORYBOARD.json` + pure Node-testable `src/lib/video-storyboard.ts` define all 7 new-resident scenes (strictly excluding `/pitch`), narration lines, and editorial caption cards.
+- **Trigger & CLI Wrapper:** POSIX `scripts/generate-video.sh` (`./run.sh generate-video [--local]`) delegates to `app-scripts/generate-demo-video.mjs` without affecting `src/` runtime bundles or Docker/DigitalOcean builds. `--local` runs Docker Postgres + local `next start` (`127.0.0.1:3105`) with a disposable local admin for end-to-end 9-scene capture without mutating production.
+- **Data-Driven Storyboard:** `data/VIDEO_STORYBOARD.json` + pure Node-testable `src/lib/video-storyboard.ts` define all `9` scenes (`kind: "mobile" | "diagram" | "desktop"`, excluding `/pitch` and branding product copy strictly as **Alfred**), `targetTotalDurationSec: 150`, and duration calibration helpers.
 - **Pipeline Stages:**
-  1. `app-scripts/fetch-phone-frame.mjs`: Fetches/calibrates high-DPI titanium phone bezel + exact rounded aperture mask into `app-scripts/assets/`.
-  2. `app-scripts/generate-video-narration.mjs`: Synthesizes SHA-256 cached scene audio via Gemini TTS (`gemini-2.5-flash-preview-tts`, `AUDIO` modality, `L16` PCM -> 48kHz stereo `.wav`) using `@google/genai` + `ffmpeg`.
-  3. `app-scripts/record-demo-video.mjs`: Drives headless Chromium (`playwright-core` + local `/usr/bin/google-chrome`, `390×844` @ 2x) live through `/signup` -> `/onboarding` -> `/feed` -> `/home` -> `/matches` -> `/explore` -> `/perks` -> `/meetups` -> `/account` + Bell modal.
-  4. `app-scripts/compose-demo-video.mjs`: Renders 1920×1080 transparent Cohabs editorial caption PNGs, masks mobile video inside the bezel over `#F8F1E7`, muxes Gemini TTS audio, and concatenates `out/cohabs-meetups-pitch-demo.mp4` (`h264`/`yuv420p` + `aac`, gitignored under `out/`).
+  1. `app-scripts/fetch-phone-frame.mjs`: Fetches/calibrates high-DPI titanium phone bezel, desktop browser frame, and rounded aperture mask into `app-scripts/assets/`.
+  2. `app-scripts/render-matchmaking-diagram.mjs`: Renders the single Matchmaking Algorithm diagram to `docs/usage/alfred-matchmaking-diagram.png` and `out/video-work/diagrams/scene-05.png`.
+  3. `app-scripts/generate-video-narration.mjs`: Synthesizes SHA-256 cached scene audio via Gemini TTS (`gemini-2.5-flash-preview-tts`, `AUDIO` modality, `L16` PCM -> 48kHz stereo `.wav`) and auto-calibrates tail silence (`calibrateSceneDurations`) to hit `targetTotalDurationSec` (`~150s`).
+  4. `app-scripts/record-demo-video.mjs`: Drives headless Chromium (`playwright-core` + local `/usr/bin/google-chrome`) with animated finger touch/scroll & desktop cursor ripples across mobile (`414×896` Scenes 1–4, 6–8) and desktop (`1120×700` Scene 9 `/admin`).
+  5. `app-scripts/compose-demo-video.mjs`: Renders 1920×1080 Cohabs editorial caption overlays ("Alfred · Cohabs Meetups"), composites `mobile` (titanium phone bezel), `diagram` (Matchmaking Algorithm), and `desktop` (browser window frame), muxes audio, and concatenates `out/cohabs-meetups-pitch-demo.mp4` (`h264`/`yuv420p` + `aac`, gitignored under `out/`).

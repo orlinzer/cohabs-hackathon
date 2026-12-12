@@ -36,7 +36,7 @@ cohabs-hackathon (Unified Single Repository)
    - Both `src/db/index.ts` and `app-scripts/migrate.mjs` strip `sslmode` from `DATABASE_URL` when `DATABASE_CA_CERT` is present so `node-postgres` trusts the DigitalOcean CA certificate without `SELF_SIGNED_CERT_IN_CHAIN`.
 4. **Build-Time DB Independence:**
    - `getPool()` initializes lazily on first query so `next build` succeeds in CI with no `DATABASE_URL`.
-5. **Pure Testable Utilities (`src/lib/matcher.ts`, `cohabs-app-data.ts`, `cohabs-perks.ts`, `split.ts`, `remembered-accounts.ts`, `admin-user-policy.ts` & `version.ts`):**
+5. **Pure Testable Utilities (`src/lib/matcher.ts`, `cohabs-app-data.ts`, `cohabs-perks.ts`, `split.ts`, `remembered-accounts.ts`, `admin-user-policy.ts`, `version.ts` & `gemini-config.ts`):**
    - Keep pure business-logic modules free of `server-only`, React, and DB imports so `node --test` runs them directly in Node.
 6. **App Platform `NODE_ENV` Scope (`.do/app.yaml`):**
    - `NODE_ENV=production` is scoped to `RUN_TIME` only so `npm install` includes `devDependencies` during build, and `DEMO_MODE` defaults to `"false"` for credentialed authentication.

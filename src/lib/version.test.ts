@@ -10,8 +10,8 @@ import {
 
 describe("version helper and /api/version payload", () => {
   it("normalizes whitespace and optional leading v prefix cleanly", () => {
-    assert.equal(parseVersionText(" 0.14.0\n"), "0.14.0");
-    assert.equal(parseVersionText("v0.14.0"), "0.14.0");
+    assert.equal(parseVersionText(" 0.15.0\n"), "0.15.0");
+    assert.equal(parseVersionText("v0.15.0"), "0.15.0");
     assert.equal(parseVersionText("V1.2.3-rc.1"), "1.2.3-rc.1");
     assert.equal(parseVersionText("   "), "0.0.0");
   });
@@ -23,32 +23,41 @@ describe("version helper and /api/version payload", () => {
     ) as { version: string };
 
     assert.equal(resolved.source, "VERSION.txt");
-    assert.equal(resolved.version, "0.14.0");
+    assert.equal(resolved.version, "0.15.0");
     assert.equal(resolved.version, pkg.version);
   });
 
-  it("builds structured /api/version payload with optional commit SHA", () => {
-    const withSha = buildVersionPayload({
+  it("builds structured /api/version payload with non-secret AI status and optional commit SHA", () => {
+    const withShaAndKey = buildVersionPayload({
       rootDir: process.cwd(),
       env: {
         NODE_ENV: "production",
         COMMIT_SHA: "abc1234",
+        GEMINI_API_KEY: "super-secret-value",
       },
     });
-    assert.deepEqual(withSha, {
+    assert.deepEqual(withShaAndKey, {
       name: "cohabs-hackathon",
-      version: "0.14.0",
-      tag: "v0.14.0",
+      version: "0.15.0",
+      tag: "v0.15.0",
       source: "VERSION.txt",
       commitSha: "abc1234",
       environment: "production",
+      ai: {
+        provider: "gemini",
+        configured: true,
+        proposalModel: "gemini-2.5-flash",
+        embeddingModel: "gemini-embedding-001",
+      },
     });
+    assert.equal(JSON.stringify(withShaAndKey).includes("super-secret-value"), false);
 
-    const withoutSha = buildVersionPayload({
+    const withoutKey = buildVersionPayload({
       rootDir: process.cwd(),
-      env: { NODE_ENV: "test" },
+      env: { NODE_ENV: "test", GEMINI_API_KEY: "${GEMINI_API_KEY}" },
     });
-    assert.equal(withoutSha.commitSha, null);
-    assert.equal(withoutSha.environment, "test");
+    assert.equal(withoutKey.commitSha, null);
+    assert.equal(withoutKey.environment, "test");
+    assert.equal(withoutKey.ai.configured, false);
   });
 });

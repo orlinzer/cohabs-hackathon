@@ -54,3 +54,13 @@ services:
       - key: INITIAL_ADMIN_EMAIL
         value: "orlinzer@gmail.com"
         scope: RUN_TIME
+      - key: GEMINI_API_KEY
+        value: ${GEMINI_API_KEY}
+        type: SECRET
+        scope: RUN_TIME
+      - key: GEMINI_PROPOSAL_MODEL
+        value: "gemini-2.5-flash"
+        scope: RUN_TIME
+      - key: GEMINI_EMBEDDING_MODEL
+        value: "gemini-embedding-001"
+        scope: RUN_TIME

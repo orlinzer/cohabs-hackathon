@@ -15,7 +15,7 @@
 
 ---
 
-## Why Cohabs Meetups Wins (Mapped to How the Winner Is Decided)
+## Why Cohabs Meetups
 
 | Criterion | How Cohabs Meetups Delivers |
 | --- | --- |
@@ -23,7 +23,7 @@
 | **Innovation & Creativity** | Proactive **3-stage hybrid AI matcher** (`gemini-embedding-001` + `0.40/0.30/0.20/0.10` scoring + `gemini-2.5-flash` structured JSON proposals) turns residents' free hours and passive **Cohabs Perks** into pre-planned 3–8 person groups with Starter Plans right inside chat — enhancing rather than replacing existing Cohabs Clubs. |
 | **Execution & Demonstration** | Live cloud deployment on DigitalOcean App Platform (`Next.js 16` + `PostgreSQL 17` + `Drizzle ORM`), pixel-faithful 5-tab native Cohabs app shell (`@hackathon/ui`, split top/scrolled Ask Alfred bar, native Alfred chat, Cohabs Notifications, authentic Chat tabs + Meetups tab), credentialed auth + owner-only `/admin` RBAC, `44/44` unit tests + `4/4` Postgres tests, & automated CI/CD. |
 | **Feasibility & Scalability** | Drop-in architecture seeded across Cohabs' full footprint (`6` cities · `24` houses · `532` residents), ultra-low AI cost (`<= 2` Gemini calls per match run, `0` tokens for browsing/ranking, deterministic fallback when unconfigured), strict TypeScript + Zod validation, & zero payment/fintech compliance overhead. |
-| **Pitch & Storytelling** | Instant live audience trial & voting demo via [`/pitch`](./src/app/pitch/page.tsx) scannable QR code, guided 4-step `/onboarding` for first-time testers, reproducible `2:30` narrated pitch video pipeline (`./run.sh generate-video`), & visual architecture diagram ([`alfred-matchmaking-diagram.png`](./docs/usage/alfred-matchmaking-diagram.png)). |
+| **Pitch & Storytelling** | Instant live audience trial via [`/pitch`](./src/app/pitch/page.tsx) scannable QR code, guided 4-step `/onboarding` for first-time testers, reproducible `2:30` narrated pitch video pipeline (`./run.sh generate-video`), & visual architecture diagram ([`alfred-matchmaking-diagram.png`](./docs/usage/alfred-matchmaking-diagram.png)). |
 
 > **Scope Guardrail:** Payment sharing and bill splitting are explicitly out of scope; **Payments** under `You` (`/account?view=payments`) is a clean read-only Cohabs rent-status screen.
 
@@ -61,7 +61,7 @@ Every matchmaking request (`POST /api/community/match`) executes a transparent *
 
 ---
 
-## 2-Minute Judge Walkthrough (On the Live App)
+## 2-Minute Walkthrough (On the Live App)
 
 1. **Open Live App (`390×844` mobile view recommended):** Visit [`https://cohabs-hackathon-2dp2h.ondigitalocean.app`](https://cohabs-hackathon-2dp2h.ondigitalocean.app) or scan [`/pitch`](https://cohabs-hackathon-2dp2h.ondigitalocean.app/pitch).
 2. **Sign Up & Onboard (`4 steps`):** Create a resident account → pick interests, `"Want to try"`, availability & time window → click through directly to matched Meetups (`Flagey 10` or `Jourdan 20` demo house assignment).

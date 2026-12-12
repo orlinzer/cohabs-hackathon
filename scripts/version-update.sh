@@ -1,14 +1,47 @@
 #!/bin/sh
-# DESC: Update VERSION.txt with a new semantic version
+# DESC: Sync VERSION.txt, package.json, and package-lock.json to a semantic version
 set -eu
 
 ROOT_DIR="$(cd "$(dirname "$0")/.." >/dev/null 2>&1 && pwd)"
-NEW_VERSION="${1:-}"
+RAW_VERSION="${1:-}"
 
-if [ -z "$NEW_VERSION" ]; then
+if [ -z "$RAW_VERSION" ]; then
   echo "Usage: ./run.sh version-update <version>" >&2
   exit 1
 fi
 
+NEW_VERSION="${RAW_VERSION#v}"
+NEW_VERSION="${NEW_VERSION#V}"
+
+if ! printf "%s" "$NEW_VERSION" | grep -Eq '^[0-9]+\.[0-9]+\.[0-9]+([.-][0-9A-Za-z.-]+)?$'; then
+  echo "Error: Invalid semantic version '${RAW_VERSION}'. Expected X.Y.Z." >&2
+  exit 1
+fi
+
 printf "%s\n" "$NEW_VERSION" > "$ROOT_DIR/VERSION.txt"
-echo "Updated VERSION.txt to ${NEW_VERSION}"
+
+if [ -f "$ROOT_DIR/package.json" ] && command -v node >/dev/null 2>&1; then
+  ROOT_DIR="$ROOT_DIR" NEW_VERSION="$NEW_VERSION" node -e '
+    const fs = require("node:fs");
+    const path = require("node:path");
+    const rootDir = process.env.ROOT_DIR;
+    const version = process.env.NEW_VERSION;
+
+    const pkgPath = path.join(rootDir, "package.json");
+    const pkg = JSON.parse(fs.readFileSync(pkgPath, "utf8"));
+    pkg.version = version;
+    fs.writeFileSync(pkgPath, JSON.stringify(pkg, null, 2) + "\n");
+
+    const lockPath = path.join(rootDir, "package-lock.json");
+    if (fs.existsSync(lockPath)) {
+      const lock = JSON.parse(fs.readFileSync(lockPath, "utf8"));
+      lock.version = version;
+      if (lock.packages && lock.packages[""]) {
+        lock.packages[""].version = version;
+      }
+      fs.writeFileSync(lockPath, JSON.stringify(lock, null, 2) + "\n");
+    }
+  '
+fi
+
+echo "Updated VERSION.txt, package.json, and package-lock.json to ${NEW_VERSION}"

@@ -17,7 +17,8 @@ Before implementing **anything** in `cohabs-hackathon`, execute these steps in e
 8. **Update Implementation:** Implement code changes strictly aligned with the verified Plan, Requirements, and Design.
 9. **Update Tests:** Add or update unit/integration tests covering the new or fixed requirements, and run `./run.sh validate-sh` + `./run.sh test` (plus `npm run test:integration` for DB changes).
 10. **Verify Non-Contradiction & Log Results:** Confirm the implementation satisfies all new/updated requirements and contradicts zero existing requirements; sync `docs/requirements/implementation-status.md` and log exact observed verification results in `docs/design/implementation-verification.md`.
-11. **Push Feature Branch & Open PR to `dev` (NEVER Merge Directly into `dev` or `main`):**
+11. **Bump Version, Push Feature Branch & Open PR to `dev` (NEVER Merge Directly into `dev` or `main`):**
+    - Run `./run.sh version-update <X.Y.Z>` before final commit/push to keep `VERSION.txt`, `package.json`, and `package-lock.json` bumped for every feature/bugfix PR to `dev`.
     - Push only `feature/<short-name>` or `bugfix/<short-name>` (`git push -u origin <branch>`).
     - Open a Pull Request targeting `dev` (`gh pr create --base dev --head <branch>`) for the owner to review and merge.
-    - **AI agents MUST NOT merge PRs or push directly to `dev` or `main`.** Open a `dev` -> `main` PR (`gh pr create --base main --head dev`) only when deployment is needed, and let the owner merge it.
+    - **AI agents MUST NOT merge PRs or push directly to `dev` or `main`.** Open a `dev` -> `main` PR (`./run.sh pr-dev-to-main`) only when deployment is needed, and let the owner merge it.

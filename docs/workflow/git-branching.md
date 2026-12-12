@@ -12,7 +12,8 @@ This guide defines the **mandatory PR-only Git branching and deployment workflow
    - **Bug fixes:** branch `bugfix/<short-kebab-name>` from `dev`.
 2. **Never commit, push, or merge directly onto `dev` or `main`:** Active GitHub Rulesets block direct pushes and non-PR merges on both branches for every contributor (including admins).
 3. **AI Agents MUST ONLY open Pull Requests (Never Merge):** Once verified, an agent pushes its `feature/*` or `bugfix/*` branch and opens a Pull Request targeting `dev` (`gh pr create --base dev --head <branch>`) for the **repository owner** to review and merge.
-4. **Only open a `dev -> main` Pull Request when deployment is needed** (merging `dev` into `main` in `cohab-hackathon-ui` automatically deploys to DigitalOcean App Platform).
+4. **Only open a `dev -> main` Pull Request when deployment is needed** (merging `dev` into `main` in `cohabs-hackathon` automatically deploys to DigitalOcean App Platform).
+5. **Always bump the version before opening a PR to `dev`:** Run `./run.sh version-update <X.Y.Z>` so `VERSION.txt`, `package.json`, `package-lock.json`, and `GET /api/version` always identify every merged change.
 
 ```mermaid
 flowchart LR
@@ -58,9 +59,15 @@ Before writing application code or opening a Pull Request into `dev`, execute th
 
 If you changed Drizzle schemas or PostgreSQL queries, also run `npm run test:integration` with Postgres running.
 
-### 3. Push the Feature/Bugfix Branch & Create a Pull Request into `dev`
+### 3. Bump Version, Push the Feature/Bugfix Branch & Create a Pull Request into `dev`
 
-Commit all verified changes on your `feature/*` or `bugfix/*` branch, push **only that branch**, and open a Pull Request for the owner to merge:
+Before committing and opening your PR into `dev`, bump the semantic version cleanly (syncing `VERSION.txt`, `package.json`, and `package-lock.json`):
+
+```sh
+./run.sh version-update 0.X.Y
+```
+
+Then commit all verified changes on your `feature/*` or `bugfix/*` branch, push **only that branch**, and open a Pull Request for the owner to merge:
 
 ```sh
 git push -u origin feature/my-short-feature-name
@@ -78,7 +85,7 @@ When a cloud deployment or release promotion is explicitly requested, run the re
 ./run.sh pr-dev-to-main --title "Release vX.Y.Z"
 ```
 
-- **Unified CI & Deployment Trigger:** Pull requests and pushes to `dev`/`main` run [`.github/workflows/ci.yml`](../../.github/workflows/ci.yml). Once the owner merges the `dev -> main` PR in `cohabs-hackathon`, [`.github/workflows/deploy.yml`](../../.github/workflows/deploy.yml) runs migrations, tests, lint, `next build`, and deploys directly to DigitalOcean App Platform (`https://cohabs-hackathon-2dp2h.ondigitalocean.app`).
+- **Unified CI & Deployment Trigger:** Pull requests and pushes to `dev`/`main` run [`.github/workflows/ci.yml`](../../.github/workflows/ci.yml). Once the owner merges the `dev -> main` PR in `cohabs-hackathon`, [`.github/workflows/deploy.yml`](../../.github/workflows/deploy.yml) runs migrations, tests, lint, `next build`, and deploys directly to DigitalOcean App Platform (`https://cohabs-hackathon-2dp2h.ondigitalocean.app`). Verify the live deployed version via `GET /api/version`.
 
 ---
 

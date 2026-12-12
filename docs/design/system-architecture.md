@@ -24,8 +24,8 @@ cohabs-hackathon (Unified Single Repository)
 
 ## 2. Critical Engineering Invariants
 
-1. **Next.js 16 `cacheComponents: true` (`cohab-hackathon-ui/next.config.ts`):**
-   - Dynamic `GET` handlers that do not read `cookies()` (`GET /api/health`, `GET /api/pantry`, `GET /api/community`) **must** call `await connection()` from `next/server`.
+1. **Next.js 16 `cacheComponents: true` (`next.config.ts`):**
+   - Dynamic `GET` handlers that do not read `cookies()` (`GET /api/health`, `GET /api/version`, `GET /api/pantry`, `GET /api/community`) **must** call `await connection()` from `next/server`.
    - Components reading `cookies()`, `usePathname()`, `useParams()`, or `searchParams` **must** sit inside `<Suspense>` boundaries (`AccountAuthCard`, `BottomNav`, `DashboardContent`, `AdminContent`, `JoinInvitePage`, `CommunityAuthGate`).
 2. **Next.js 16 Proxy (`cohab-hackathon-ui/src/proxy.ts`):**
    - Route protection lives in `src/proxy.ts` (never `middleware.ts`), guarding `/feed/:path*`, `/home/:path*`, `/chat/:path*`, `/perks/:path*`, `/matches/:path*`, `/explore/:path*`, `/meetups/:path*`, `/onboarding/:path*`, `/pantry/:path*`, `/catalog/:path*`, `/batch/:path*`, `/account/:path*`, `/join/:path*`, `/dashboard/:path*`, and `/admin/:path*` optimistically while `src/lib/auth.ts` (`requireAuth()` / `requireRole("admin")`) enforces full DB session & role verification inside `<Suspense>` boundaries (`/pitch` remains intentionally open as the live auditorium QR presentation screen).
@@ -36,8 +36,8 @@ cohabs-hackathon (Unified Single Repository)
    - Both `src/db/index.ts` and `app-scripts/migrate.mjs` strip `sslmode` from `DATABASE_URL` when `DATABASE_CA_CERT` is present so `node-postgres` trusts the DigitalOcean CA certificate without `SELF_SIGNED_CERT_IN_CHAIN`.
 4. **Build-Time DB Independence:**
    - `getPool()` initializes lazily on first query so `next build` succeeds in CI with no `DATABASE_URL`.
-5. **Pure Testable Utilities (`cohab-hackathon-ui/src/lib/matcher.ts`, `cohabs-app-data.ts`, `cohabs-perks.ts`, `split.ts` & `remembered-accounts.ts`):**
-   - Keep `matcher.ts`, `cohabs-app-data.ts`, `cohabs-perks.ts`, `split.ts`, and `remembered-accounts.ts` free of `server-only`, React, and DB imports so `node --test` runs them directly in Node.
+5. **Pure Testable Utilities (`src/lib/matcher.ts`, `cohabs-app-data.ts`, `cohabs-perks.ts`, `split.ts`, `remembered-accounts.ts`, `admin-user-policy.ts` & `version.ts`):**
+   - Keep pure business-logic modules free of `server-only`, React, and DB imports so `node --test` runs them directly in Node.
 6. **App Platform `NODE_ENV` Scope (`.do/app.yaml`):**
    - `NODE_ENV=production` is scoped to `RUN_TIME` only so `npm install` includes `devDependencies` during build, and `DEMO_MODE` defaults to `"false"` for credentialed authentication.
 

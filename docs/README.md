@@ -17,8 +17,12 @@ Welcome to the documentation hub for **Cohabs Pantry** (`orlinzer/cohabs-hackath
 
 ---
 
-## Submodules
+## Repository Layout (`v0.13.0`)
 
-| Directory | GitHub Repo | Responsibility |
-| --- | --- | --- |
-| [`cohab-hackathon-ui`](../cohab-hackathon-ui) | `orlinzer/cohab-hackathon-ui` | Next.js 16 App Router UI, API routes, Postgres/Drizzle migrations, product images, DigitalOcean App Platform CI/CD |
+Consolidated into one repository (`orlinzer/cohabs-hackathon`), removing prior submodules (`ADR-005`):
+
+| Directory | Responsibility |
+| --- | --- |
+| [`src/`](../src), [`drizzle/`](../drizzle), [`data/`](../data), [`public/`](../public) | Next.js 16 App Router UI, API routes, Postgres/Drizzle migrations, seed datasets & static assets |
+| [`app-scripts/`](../app-scripts) | Node DB migration & seed builder scripts (`migrate.mjs`, `build-seed-from-mock.mjs`) |
+| [`scripts/`](../scripts) + [`run.sh`](../run.sh) | POSIX `./run.sh` operational & CI helper scripts (`*.sh`) |

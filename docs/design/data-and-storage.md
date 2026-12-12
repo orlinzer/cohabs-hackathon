@@ -1,6 +1,6 @@
 # Data & Storage Design
 
-## 1. PostgreSQL Tables (`cohab-hackathon-ui/src/db/schema.ts`)
+## 1. PostgreSQL Tables (`src/db/schema.ts`)
 
 | Table | Purpose | Key Columns |
 | --- | --- | --- |
@@ -25,7 +25,7 @@
 
 ## 2. Proactive Matching Engine (`matcher.ts`) & Multi-City Seed (`build-seed-from-mock.mjs`)
 
-- `cohab-hackathon-ui/scripts/build-seed-from-mock.mjs` transforms `/home/or/Downloads/cohabs-mock-data/csv/` into `data/SEED_COMMUNITY.json` (`6` cities, `24` houses, `532` active residents joined from `leases` + `members` + `rooms`, `29` upcoming non-cancelled events + active attendees, and `12` proactive small-group Sparks).
+- `app-scripts/build-seed-from-mock.mjs` transforms `/home/or/Downloads/cohabs-mock-data/csv/` into `data/SEED_COMMUNITY.json` (`6` cities, `24` houses, `532` active residents joined from `leases` + `members` + `rooms`, `29` upcoming non-cancelled events + active attendees, and `12` proactive small-group Meetups).
 - `ensureCommunitySeeded()` in `src/lib/community-store.ts` performs batched multi-row inserts (`100` rows/chunk, `onConflictDoNothing()`) and automatically upgrades older seeds when `houseCount < 20 || memberCount < 100`.
 - `getCommunitySnapshot(houseId, user)` returns all `24` houses for the house switcher while scoping resident members, sparks, participants, and messages to the selected house's city (plus `coffee_roulette` sparks); `getAdminCommunityOverview()` returns the full global `6`-city dataset.
 - `matcher.ts` (`scoreMemberToSpark`, `generateProactiveSparks`, `computeBuddyMatches`, `computeCommunityHealth`, `buildSparkIcs`, `buildSparkWhatsAppText`) runs deterministically in pure TypeScript with same-city clustering (`${city}::${tag}::${slot}`), `0–100` match scoring, quorum transition rules (`joined >= minParticipants -> confirmed`), and Ops isolation/retention calculations.

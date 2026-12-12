@@ -2,10 +2,10 @@
 
 ## 1. Quickstart (Docker Compose)
 
-Clone with submodules and start PostgreSQL + the Next.js app:
+Clone the repository and start PostgreSQL + the Next.js app:
 
 ```sh
-git clone --recurse-submodules https://github.com/orlinzer/cohabs-hackathon.git
+git clone https://github.com/orlinzer/cohabs-hackathon.git
 cd cohabs-hackathon
 ./run.sh start
 ```
@@ -44,8 +44,8 @@ Run `./run.sh help` at any time:
 ./run.sh stop          # Stop Docker Compose stack
 ./run.sh restart       # Stop and start Docker Compose stack
 ./run.sh build         # Build Docker Compose images
-./run.sh migrate       # Run Drizzle migrations against DATABASE_URL
-./run.sh test          # Verify typecheck, lint, tests, and build in cohab-hackathon-ui
+./run.sh migrate       # Run Drizzle migrations (app-scripts/migrate.mjs) against DATABASE_URL
+./run.sh test          # Verify typegen, tsc, eslint, unit tests, and build in cohabs-hackathon
 ./run.sh validate-sh   # Validate POSIX shell syntax across run.sh and scripts/*.sh
 ./run.sh version       # Print VERSION.txt
 ```

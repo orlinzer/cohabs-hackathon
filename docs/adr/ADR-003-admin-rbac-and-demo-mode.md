@@ -1,0 +1,9 @@
+# ADR-003: Owner-Only Admin Bootstrap, Credentialed Auth & Remembered Accounts
+
+- **Status:** Accepted (Updated `v0.3.0`)
+- **Context:** Earlier versions promoted the first registered user to `admin` and kept a passwordless 1-click Demo Persona Switcher (`DEMO_MODE=true`) allowing anyone opening the deployed URL to switch between housemates without credentials. In real-world use, all Pantry, Batch, Account, and Admin routes must require real user credentials while still offering convenient Sign Out, Switch User, and device-remembered account suggestions (with an inline Forget option) without storing passwords or tokens client-side.
+- **Decision:**
+  1. Require real email/password sign-up and sign-in across `/pantry`, `/catalog`, `/batch`, `/account`, `/join/[code]`, `/dashboard`, `/admin`, `/api/admin/*`, and `/api/pantry/*` by defaulting `DEMO_MODE=false`.
+  2. Replace the passwordless persona switcher with a real **Account Menu** providing **Switch user** (`/login?switch=1`) and **Sign out** (`POST /api/auth/logout` -> `/login`), plus a pure `remembered-accounts.ts` store (`cohabs_remembered_accounts_v1`) that retains only `{ email, name, initials, lastSignedInAt }` on the current device even after sign-out, prefills email when clicked, requires password entry to authenticate, and provides inline **Forget** / **Forget all** actions on `/login`.
+  3. Grant `admin` automatically on signup **exclusively** to `INITIAL_ADMIN_EMAIL` (`orlinzer@gmail.com`) and protect the owner account from demotion; all other signups start as `member` and can only manage or receive roles through the `/admin` **User Management** console.
+- **Consequences:** Zero unauthenticated access or impersonation across housemates, persistent client-side convenience for returning users on shared or personal devices without credential leakage, and strict owner-bootstrapped RBAC on `/admin` and `/api/admin/*`.

@@ -1,0 +1,41 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="474" height="956" viewBox="0 0 474 956" fill="none">
+  <defs>
+    <linearGradient id="titaniumOuter" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#343330"/>
+      <stop offset="45%" stop-color="#1E1D1B"/>
+      <stop offset="100%" stop-color="#2E2C29"/>
+    </linearGradient>
+    <linearGradient id="rimHighlight" x1="0%" y1="0%" x2="100%" y2="0%">
+      <stop offset="0%" stop-color="#6F6B64" stop-opacity="0.7"/>
+      <stop offset="50%" stop-color="#A8A196" stop-opacity="0.45"/>
+      <stop offset="100%" stop-color="#5B5751" stop-opacity="0.7"/>
+    </linearGradient>
+    <filter id="softShadow" x="-8%" y="-5%" width="116%" height="112%">
+      <feDropShadow dx="0" dy="8" stdDeviation="7" flood-color="#141413" flood-opacity="0.28"/>
+    </filter>
+  </defs>
+
+  <!-- Hardware side buttons -->
+  <rect x="8" y="190" width="6" height="40" rx="3" fill="#3B3936"/>
+  <rect x="8" y="254" width="6" height="68" rx="3" fill="#3B3936"/>
+  <rect x="8" y="336" width="6" height="68" rx="3" fill="#3B3936"/>
+  <rect x="460" y="274" width="6" height="92" rx="3" fill="#3B3936"/>
+
+  <!-- Outer drop shadow + Titanium bezel with transparent rounded screen hole -->
+  <g filter="url(#softShadow)">
+    <path d="M 74 14 H 400 A 60 60 0 0 1 460 74 V 882 A 60 60 0 0 1 400 942 H 74 A 60 60 0 0 1 14 882 V 74 A 60 60 0 0 1 74 14 Z M 76 30 H 398 A 46 46 0 0 1 444 76 V 880 A 46 46 0 0 1 398 926 H 76 A 46 46 0 0 1 30 880 V 76 A 46 46 0 0 1 76 30 Z" fill="url(#titaniumOuter)" fill-rule="evenodd"/>
+  </g>
+
+  <!-- Subtle outer chamfer edge -->
+  <rect x="15" y="15" width="444" height="926" rx="59" stroke="url(#rimHighlight)" stroke-width="1.5"/>
+
+  <!-- Inner black glass bezel lip around screen -->
+  <rect x="29" y="29" width="416" height="898" rx="47" stroke="#0B0B0A" stroke-width="2.5"/>
+
+  <!-- Top speaker slot tucked neatly inside top bezel rim (never obscures app header) -->
+  <rect x="203" y="19" width="68" height="5" rx="2.5" fill="#4B4843"/>
+  <circle cx="289" cy="21.5" r="3" fill="#2A3A4A"/>
+
+  <!-- Bottom subtle home indicator bar -->
+  <rect x="177" y="915" width="120" height="4" rx="2" fill="#141413" fill-opacity="0.24"/>
+</svg>

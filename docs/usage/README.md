@@ -55,8 +55,8 @@ Run `./run.sh help` at any time:
 ./run.sh version-update <X.Y.Z>  # Bump & sync VERSION.txt, package.json, package-lock.json (required pre-PR to dev)
 ```
 
-Verify the deployed release version and Gemini API readiness at runtime via public [`GET /api/version`](../../src/app/api/version/route.ts) (`{ name, version, tag, source, commitSha, environment, ai }`).
+Verify the active release version and optional Gemini AI readiness at runtime via public [`GET /api/version`](../../src/app/api/version/route.ts) (`{ name, version, tag, source, commitSha, environment, ai }`).
 
-### Enabling Live Gemini API (Local & DigitalOcean)
-- **Local Dev / Docker:** Set `GEMINI_API_KEY=<your-google-ai-studio-key>` in `.env` (or export it before `./run.sh start` / `npm run dev`).
-- **DigitalOcean App Platform:** Add `GEMINI_API_KEY` in GitHub under **Settings → Secrets and variables → Actions**; merging `dev -> main` injects `${GEMINI_API_KEY}` cleanly via [`.github/workflows/deploy.yml`](../../.github/workflows/deploy.yml) into [`.do/app.yaml`](../../.do/app.yaml). Verify `"ai.configured": true` on `GET /api/version`.
+### Offline Deterministic Mode & Optional Local Gemini API
+- **Default (`GEMINI_API_KEY=` unset):** Works out of the box with zero external API keys using deterministic vector similarity and perk-aware proposals.
+- **Optional Local Gemini Key:** Set `GEMINI_API_KEY=<your-key>` in `.env` (gitignored) before `./run.sh start` / `npm run dev`, and verify `"ai.configured": true` on `GET /api/version`.

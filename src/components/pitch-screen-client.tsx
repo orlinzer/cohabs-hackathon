@@ -58,7 +58,7 @@ export function PitchScreenClient() {
   const origin = useSyncExternalStore(
     emptySubscribe,
     () => window.location.origin,
-    () => "https://cohabs-hackathon-2dp2h.ondigitalocean.app",
+    () => "http://localhost:3000",
   );
 
   const signupUrl = `${origin}/signup`;

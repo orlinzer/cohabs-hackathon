@@ -7,27 +7,20 @@ Instead of waiting for someone to invent, organize, and promote an event, Alfred
 [![TypeScript Strict](https://img.shields.io/badge/TypeScript-Strict-2E4A3E?style=flat-square)](./tsconfig.json)
 [![PostgreSQL 17](https://img.shields.io/badge/PostgreSQL-17_+_Drizzle-3A4E6C?style=flat-square)](./drizzle)
 [![Google Gemini](https://img.shields.io/badge/AI-Google_Gemini_2.5_%2B_Embeddings-BDD1FF?style=flat-square&labelColor=141413)](./src/lib/gemini-matcher.ts)
-[![Version v0.25.1](https://img.shields.io/badge/Release-v0.25.1-C2E5CE?style=flat-square&labelColor=141413)](./VERSION.txt)
+[![Version v0.26.0](https://img.shields.io/badge/Release-v0.26.0-C2E5CE?style=flat-square&labelColor=141413)](./VERSION.txt)
 
-- **Live Production App:** https://cohabs-hackathon-2dp2h.ondigitalocean.app
-- **Live Pitch QR View:** [`/pitch`](https://cohabs-hackathon-2dp2h.ondigitalocean.app/pitch)
-- **Live Release & AI Readiness Check:** [`/api/version`](https://cohabs-hackathon-2dp2h.ondigitalocean.app/api/version) · [`/api/health`](https://cohabs-hackathon-2dp2h.ondigitalocean.app/api/health)
+> **Post-Hackathon Archive Notice:** The temporary hackathon DigitalOcean App Platform deployment and live Gemini API key have been retired. Run the full stack locally with `./run.sh start` (`http://localhost:3000`, `51/51` unit tests, `4/4` Postgres integration tests, and built-in deterministic matching fallback with zero external API keys required).
+
+- **Local App URL (after `./run.sh start`):** `http://localhost:3000`
+- **Pitch Story & Dynamic Local QR View:** [`/pitch`](./src/app/pitch/page.tsx) · **`/api/version`** · **`/api/health`**
 
 ---
 
-## Pitch Demo Video & Live Sign-Up QR
-
-### 2:40 Narrated Walkthrough Video
+## Pitch Demo Video
 
 [![Watch the Cohabs Meetups Pitch Video](./docs/usage/cohabs-meetups-pitch-demo-poster.png)](./docs/usage/cohabs-meetups-pitch-demo.mp4)
 
 ▶ **[Watch / Download the Pitch Demo Video (`cohabs-meetups-pitch-demo.mp4`)](./docs/usage/cohabs-meetups-pitch-demo.mp4)** · [Shot-by-Shot Storyboard](./docs/usage/video-demo-user-flow.md)
-
-### Scan to Try Live — Single Sign-Up QR Code
-
-<img src="./docs/usage/cohabs-signup-qr.png" alt="Scan to sign up for Cohabs Meetups" width="220" />
-
-Scan the QR code (or open [`/signup`](https://cohabs-hackathon-2dp2h.ondigitalocean.app/signup)) to create your own account — new residents are randomly assigned to **Cohabs Flagey 10** or **Cohabs Jourdan 20** upon signup.
 
 ---
 
@@ -39,7 +32,7 @@ Scan the QR code (or open [`/signup`](https://cohabs-hackathon-2dp2h.ondigitaloc
 | **Innovation & Creativity** | Proactive **3-stage hybrid AI matcher** (`gemini-embedding-001` + `0.40/0.30/0.20/0.10` scoring + `gemini-2.5-flash` structured JSON proposals) turns residents' free hours and passive **Cohabs Perks** into pre-planned 3–8 person groups with Starter Plans right inside chat — enhancing rather than replacing existing Cohabs Clubs. |
 | **Execution & Demonstration** | Live cloud deployment on DigitalOcean App Platform (`Next.js 16` + `PostgreSQL 17` + `Drizzle ORM`), pixel-faithful 5-tab native Cohabs app shell (`@hackathon/ui`, split top/scrolled Ask Alfred bar, native Alfred chat, Cohabs Notifications, authentic Chat tabs + Meetups tab), credentialed auth + owner-only `/admin` RBAC, `51/51` unit tests + `4/4` Postgres tests, & automated CI/CD. |
 | **Feasibility & Scalability** | Drop-in architecture seeded across Cohabs' full footprint (`6` cities · `24` houses · `532` residents), ultra-low AI cost (`<= 2` Gemini calls per match run, `0` tokens for browsing/ranking, deterministic fallback when unconfigured), strict TypeScript + Zod validation, & zero payment/fintech compliance overhead. |
-| **Pitch & Storytelling** | Instant live audience trial via [`/pitch`](./src/app/pitch/page.tsx) scannable QR code ([`cohabs-signup-qr.png`](./docs/usage/cohabs-signup-qr.png)), guided 4-step `/onboarding` for first-time testers, published `2:40` narrated pitch video ([`cohabs-meetups-pitch-demo.mp4`](./docs/usage/cohabs-meetups-pitch-demo.mp4)), & visual architecture diagram ([`alfred-matchmaking-diagram.png`](./docs/usage/alfred-matchmaking-diagram.png)). |
+| **Pitch & Storytelling** | Instant local trial via [`/pitch`](./src/app/pitch/page.tsx) dynamic QR view, guided 4-step `/onboarding` for first-time testers, published `2:40` narrated pitch video ([`cohabs-meetups-pitch-demo.mp4`](./docs/usage/cohabs-meetups-pitch-demo.mp4)), & visual architecture diagram ([`alfred-matchmaking-diagram.png`](./docs/usage/alfred-matchmaking-diagram.png)). |
 
 > **Scope Guardrail:** Payment sharing and bill splitting are explicitly out of scope; **Payments** under `You` (`/account?view=payments`) is a clean read-only Cohabs rent-status screen.
 
@@ -77,9 +70,9 @@ Every matchmaking request (`POST /api/community/match`) executes a transparent *
 
 ---
 
-## 2-Minute Walkthrough (On the Live App)
+## 2-Minute Walkthrough (On Local Stack)
 
-1. **Open Live App (`390×844` mobile view recommended):** Visit [`https://cohabs-hackathon-2dp2h.ondigitalocean.app`](https://cohabs-hackathon-2dp2h.ondigitalocean.app) or scan [`/pitch`](https://cohabs-hackathon-2dp2h.ondigitalocean.app/pitch).
+1. **Start Local App (`390×844` mobile view recommended):** Run `./run.sh start` and open `http://localhost:3000` (or `/pitch` for a dynamic local Sign-Up QR code).
 2. **Sign Up & Onboard (`4 steps`):** Create a resident account → pick interests, `"Want to try"`, availability & time window → click through directly to matched Meetups (`Flagey 10` or `Jourdan 20` demo house assignment).
 3. **Ask Alfred & Plan a Meetup:** On `/feed`, scroll to see the floating `Ask Alfred` pill, tap it to open Alfred chat, and tap the blue **`Plan a meetup`** option to run the 3-stage hybrid matcher.
 4. **Lock In Attendance (`Chat -> Meetups`):** Tap **`I'm In`** on a Meetup, open **Chat → Meetups**, tap **`Confirm Showing Up`**, lock a final plan, and post in the group chat; also check **`All` / `Tickets` / `Members` / `Clubs` / `Events`** tabs and the **Notifications** bell on `/feed`.
@@ -131,10 +124,10 @@ npm run dev
 - `./run.sh version-update <X.Y.Z>` — Syncs `VERSION.txt`, `package.json`, and `package-lock.json` cleanly before any PR targeting `dev`.
 - `./run.sh pr-dev-to-main` — Opens the release Pull Request from `dev` to `main` (human-merged to trigger `.github/workflows/deploy.yml`).
 
-### Enabling Live Gemini AI
+### Offline Fallback & Optional Live Gemini AI
 
-- **Local:** Set `GEMINI_API_KEY` inside `.env`. Without a key (or on quota limits), the pipeline degrades seamlessly to deterministic vector similarity and perk-aware proposals.
-- **DigitalOcean Production:** Add `GEMINI_API_KEY` under **GitHub Settings → Secrets and variables → Actions**; `.github/workflows/deploy.yml` injects it cleanly into `.do/app.yaml`. Verify live readiness anytime at `GET /api/version` (`"ai": { "configured": true, "proposalModel": "gemini-2.5-flash", "embeddingModel": "gemini-embedding-001" }`).
+- **Zero API Keys Required:** With `GEMINI_API_KEY=` unset in `.env`, the matcher runs 100% locally using deterministic concept-vector cosine similarity and perk-aware group proposals.
+- **Optional Local Gemini Key:** If you want to test live Gemini embeddings and proposals locally, set `GEMINI_API_KEY` inside `.env` (gitignored) and verify `"ai.configured": true` on `GET /api/version`.
 
 ---
 

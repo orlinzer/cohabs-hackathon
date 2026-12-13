@@ -198,7 +198,7 @@ export function EditProfileSubView({
   const [bio, setBio] = useState(
     `Living at Cohabs ${activeMember.houseId.replace("-", " ")} — always up for great coffee, neighborhood walks, and house dinners.`,
   );
-  const [birthDate, setBirthDate] = useState("1995-10-03");
+  const [birthDate, setBirthDate] = useState("1995-01-01");
   const [gender, setGender] = useState("Female");
   const [pronouns, setPronouns] = useState("she/her");
   const [nationality, setNationality] = useState("Belgian");

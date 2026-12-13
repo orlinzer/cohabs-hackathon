@@ -1335,7 +1335,7 @@ export function SettingsViews({
   );
   const savedContact = useMemo(() => {
     if (!savedContactJson) {
-      return { prefix: "+32", phone: "0471829304" };
+      return { prefix: "+32", phone: "0000000000" };
     }
     try {
       const parsed = JSON.parse(savedContactJson) as {
@@ -1344,10 +1344,10 @@ export function SettingsViews({
       };
       return {
         prefix: parsed.prefix || "+32",
-        phone: parsed.phone || "0471829304",
+        phone: parsed.phone || "0000000000",
       };
     } catch {
-      return { prefix: "+32", phone: "0471829304" };
+      return { prefix: "+32", phone: "0000000000" };
     }
   }, [savedContactJson]);
 
@@ -1476,6 +1476,7 @@ export function SettingsViews({
               <p className="text-xs font-medium text-[#141413]">Phone number</p>
               <input
                 value={phone}
+                placeholder="0000000000"
                 onChange={(e) => setPhoneDraft(e.target.value)}
                 className="mt-1.5 w-full bg-transparent text-sm text-[#141413] focus:outline-none"
               />

@@ -85,7 +85,7 @@ When a cloud deployment or release promotion is explicitly requested, run the re
 ./run.sh pr-dev-to-main --title "Release vX.Y.Z"
 ```
 
-- **Unified CI & Deployment Trigger:** Pull requests and pushes to `dev`/`main` run [`.github/workflows/ci.yml`](../../.github/workflows/ci.yml). Once the owner merges the `dev -> main` PR in `cohabs-hackathon`, [`.github/workflows/deploy.yml`](../../.github/workflows/deploy.yml) runs migrations, tests, lint, `next build`, and deploys directly to DigitalOcean App Platform (`https://cohabs-hackathon-2dp2h.ondigitalocean.app`). Verify the live deployed version via `GET /api/version`.
+- **Unified CI & Disabled Release Deployment Workflow:** Pull requests and pushes to `dev`/`main` run [`.github/workflows/ci.yml`](../../.github/workflows/ci.yml). [`.github/workflows/deploy.yml`](../../.github/workflows/deploy.yml) (which targeted the retired hackathon DigitalOcean App Platform deployment) is kept manually disabled post-hackathon (`0` cloud hosting spend). Verify local runtime release via `GET /api/version`.
 
 ---
 

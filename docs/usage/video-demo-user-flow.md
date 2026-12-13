@@ -2,7 +2,7 @@
 
 A camera-ready **2:30 (`150 second`) product walkthrough** following a new Cohabs resident and her Community Manager through every Cohabs Meetups feature — **without using `/pitch`**. Includes a standalone explanation + diagram of **Alfred's Matchmaking Algorithm** and an automated one-command `.mp4` generator (`./run.sh generate-video --local`).
 
-- **Recording URL:** https://cohabs-hackathon-2dp2h.ondigitalocean.app/signup *(or local `http://127.0.0.1:3105/signup` via `--local`)*
+- **Recording URL:** `http://127.0.0.1:3105/signup` *(via `--local`)* or `http://localhost:3000/signup`
 - **Target Video Format:** `1920×1080` (`16:9`, 30fps `H.264` + `AAC`), `~150s` (`2:30`), framed phone (`414×896` with animated finger touch & scroll indicators) + full-screen algorithm slide + desktop `/admin` browser frame
 - **Demo Resident Credentials:** Fresh account created live during Scene 1 (`Maya Vermeulen` / `CohabsDemo2026!`)
 
@@ -18,7 +18,7 @@ Regenerate the complete **2:30 narrated MP4 pitch video** (mobile touch & scroll
 
 ### Modes & Useful Flags
 - `./run.sh generate-video --local` — **recommended:** boots local Docker PostgreSQL + Next.js server (`127.0.0.1:3105`), creates a temporary local admin, records all 9 scenes (including live `/admin`), auto-cleans the server, and writes `out/cohabs-meetups-pitch-demo.mp4` without touching production data.
-- `./run.sh generate-video --url https://cohabs-hackathon-2dp2h.ondigitalocean.app` — record against production (requires `DEMO_ADMIN_EMAIL` + `DEMO_ADMIN_PASSWORD` exported for Scene 9 `/admin`).
+- `./run.sh generate-video --url http://localhost:3000` — record against an already-running server (requires `DEMO_ADMIN_EMAIL` + `DEMO_ADMIN_PASSWORD` exported for Scene 9 `/admin`).
 - `./run.sh generate-video --voice Aoede` — switch Gemini TTS prebuilt voice (`Kore` by default).
 - `./run.sh generate-video --skip-tts` — reuse cached WAV narration in `out/video-work/audio/` ($0 extra TTS calls).
 - `./run.sh generate-video --skip-record` — reuse cached screen captures and re-render diagram/overlays/composition only.

@@ -2,7 +2,6 @@
 
 This playbook provides a repeatable **6-minute Hackathon live stage script** AND a **full end-to-end QA checklist** covering every feature shipped through `v0.16.0` inside the native Cohabs resident app shell. *(Looking to record a standalone short pitch video without `/pitch`? Use the shot-by-shot [Short Pitch Video User Flow](./video-demo-user-flow.md).)*
 
-- **Production URL:** https://cohabs-hackathon-2dp2h.ondigitalocean.app
 - **Local URL:** http://localhost:3000 (via `./run.sh start` or `npm run dev`)
 - **Primary Demo Viewport:** `390×844` mobile (browser DevTools responsive mode or real phone), plus optional **Desktop / Second Phone** for live 12-second multi-device sync & `/admin` Ops Radar.
 
@@ -10,10 +9,10 @@ This playbook provides a repeatable **6-minute Hackathon live stage script** AND
 
 ## Pre-Demo Preparation Checklist (Do 5 Minutes Before Presenting)
 
-1. **Check Live Deployment & Gemini Status (Open URL in browser or terminal):**
-   - Visit `https://cohabs-hackathon-2dp2h.ondigitalocean.app/api/version`
-   - **Pass Criteria:** HTTP `200`, `"version"` matches current release tag (`0.16.0`+ after merge), and `"ai": { "provider": "gemini", "configured": true, "proposalModel": "gemini-2.5-flash", "embeddingModel": "gemini-embedding-001" }`.
-   - Visit `https://cohabs-hackathon-2dp2h.ondigitalocean.app/api/health`
+1. **Check Local Stack & AI Mode (Open URL in browser or terminal):**
+   - Visit `http://localhost:3000/api/version`
+   - **Pass Criteria:** HTTP `200`, `"version"` matches current `VERSION.txt`, and `"ai": { "provider": "gemini", ... }` reports `configured: false` (deterministic fallback) or `true` when optional local `GEMINI_API_KEY` is set.
+   - Visit `http://localhost:3000/api/health`
    - **Pass Criteria:** `{"status":"ok","database":"connected"}`.
 2. **Prepare 2 Browser Sessions:**
    - **Phone / Mobile Window (`390×844`):** Incognito / clean browser session for signing up a fresh judge/demo resident (e.g., `demo-judge@cohabs-test.com`) and demonstrating first-time onboarding.
@@ -162,8 +161,8 @@ This playbook provides a repeatable **6-minute Hackathon live stage script** AND
   - Optionally click **Reset Seed Data** in `/admin -> Meetups` (resetting Meetups/participants/messages back to `data/SEED_COMMUNITY.json` without wiping registered `users`).
 - **Check Gemini Token Usage After Demo:**
   - Open https://aistudio.google.com/usage and https://console.cloud.google.com/billing to monitor RPM, token consumption, and remaining credits.
-- **Verify Live Release State Anytime:**
-  - Check `https://cohabs-hackathon-2dp2h.ondigitalocean.app/api/version` and `/api/health`.
+- **Verify Local Release State Anytime:**
+  - Check `http://localhost:3000/api/version` and `/api/health`.
 
 ---
 

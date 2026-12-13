@@ -7,7 +7,7 @@ Instead of waiting for someone to invent, organize, and promote an event, Alfred
 [![TypeScript Strict](https://img.shields.io/badge/TypeScript-Strict-2E4A3E?style=flat-square)](./tsconfig.json)
 [![PostgreSQL 17](https://img.shields.io/badge/PostgreSQL-17_+_Drizzle-3A4E6C?style=flat-square)](./drizzle)
 [![Google Gemini](https://img.shields.io/badge/AI-Google_Gemini_2.5_%2B_Embeddings-BDD1FF?style=flat-square&labelColor=141413)](./src/lib/gemini-matcher.ts)
-[![Version v0.26.0](https://img.shields.io/badge/Release-v0.26.0-C2E5CE?style=flat-square&labelColor=141413)](./VERSION.txt)
+[![Version v0.26.1](https://img.shields.io/badge/Release-v0.26.1-C2E5CE?style=flat-square&labelColor=141413)](./VERSION.txt)
 
 > **Post-Hackathon Archive Notice:** The temporary hackathon DigitalOcean App Platform deployment and live Gemini API key have been retired. Run the full stack locally with `./run.sh start` (`http://localhost:3000`, `51/51` unit tests, `4/4` Postgres integration tests, and built-in deterministic matching fallback with zero external API keys required).
 

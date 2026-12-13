@@ -45,6 +45,7 @@ This document tracks per-requirement implementation status across all **78 requi
 | **Tali's Video Review Sync & Animated Slide 05** | `v0.25.0` | `Verified Complete` | Applied Tali's Slide 01–07 voiceover & slide edits, dynamic `24 houses` / `6 cities` extraction (`extractMockDataCounts` from `SEED_COMMUNITY.json`), progressive 7-cue animated Slide 05 diagram, strict `--skip-tts` hash validation, and cue-synced mobile/desktop video recording (`TEC-009`, `61/61` active Implemented) |
 | **README Video, Poster & Single Sign-Up QR Publish** | `v0.25.1` | `Verified Complete` | Published `docs/usage/cohabs-meetups-pitch-demo.mp4` + `cohabs-meetups-pitch-demo-poster.png` and updated root `README.md` with exact opening paragraph, live QR code, and video embed (`TEC-008`, `TEC-009`, `61/61` active Implemented) |
 | **Post-Hackathon Deployment & Key Cleanup** | `v0.26.0` | `Verified Complete` | Removed retired DigitalOcean cloud links, `project_id`, static QR PNGs hardcoded to old host, `GEMINI_API_KEY` deploy secret wiring & local `.env` key, defaulting SSR/script/docs to `http://localhost:3000` (`61/61` active Implemented) |
+| **Replace Mock Date With January 1st** | `v0.26.1` | `Verified Complete` | Replaced `birthDate` in `account-sub-views.tsx` (`"1995-01-01"`) and 6 synthetic seed dates in `data/SEED_COMMUNITY.json` with `-01-01` (`61/61` active Implemented) |
 
 ---
 

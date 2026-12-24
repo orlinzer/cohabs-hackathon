@@ -1,9 +1,9 @@
 name: Deploy to DigitalOcean App Platform
 
+# Manual trigger only: the temporary hackathon DigitalOcean App Platform
+# deployment has been retired (see README.md). Re-enable `push: branches: [main]`
+# only if reconnecting live hosting.
 on:
-  push:
-    branches:
-      - main
   workflow_dispatch:
 
 concurrency:
@@ -12,68 +12,11 @@ concurrency:
 
 permissions:
   contents: read
+  pull-requests: read
 
 jobs:
   ci:
-    name: Validate, Migrate, Test, Lint & Build
-    runs-on: ubuntu-latest
-    services:
-      postgres:
-        image: postgres:17-alpine
-        env:
-          POSTGRES_USER: postgres
-          POSTGRES_PASSWORD: postgres
-          POSTGRES_DB: cohabs_hackathon
-        options: >-
-          --health-cmd pg_isready
-          --health-interval 5s
-          --health-timeout 5s
-          --health-retries 10
-        ports:
-          - 5432:5432
-    steps:
-      - name: Checkout repository
-        uses: actions/checkout@v4
-
-      - name: Validate shell scripts
-        run: ./run.sh validate-sh
-
-      - name: Validate Docker Compose config
-        run: docker compose config >/dev/null
-
-      - name: Setup Node.js
-        uses: actions/setup-node@v4
-        with:
-          node-version: "22"
-          cache: npm
-
-      - name: Install dependencies
-        run: npm ci
-
-      - name: Apply Drizzle migrations
-        env:
-          DATABASE_URL: postgresql://postgres:postgres@localhost:5432/cohabs_hackathon
-        run: npm run db:migrate
-
-      - name: Generate route types
-        run: npx next typegen
-
-      - name: Typecheck
-        run: npx tsc --noEmit
-
-      - name: Lint
-        run: npm run lint
-
-      - name: Run unit tests
-        run: npm test
-
-      - name: Run Postgres integration tests
-        env:
-          DATABASE_URL: postgresql://postgres:postgres@localhost:5432/cohabs_hackathon
-        run: npm run test:integration
-
-      - name: Build
-        run: npm run build
+    uses: ./.github/workflows/ci.yml
 
   deploy:
     name: Deploy to DigitalOcean
@@ -81,7 +24,7 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - name: Checkout repository
-        uses: actions/checkout@v4
+        uses: actions/checkout@v7
 
       - name: Deploy to DigitalOcean App Platform
         uses: digitalocean/app_action/deploy@v2

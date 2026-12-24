@@ -1,5 +1,5 @@
 #!/bin/sh
-# DESC: Validate POSIX shell syntax across run.sh and scripts/*.sh
+# DESC: Validate POSIX shell syntax (and shellcheck if installed) across run.sh and scripts/*.sh
 set -eu
 
 ROOT_DIR="$(cd "$(dirname "$0")/.." >/dev/null 2>&1 && pwd)"
@@ -11,4 +11,10 @@ for script in "$ROOT_DIR/scripts"/*.sh; do
   sh -n "$script"
 done
 
-echo "SUCCESS: All shell scripts passed POSIX syntax validation."
+if command -v shellcheck >/dev/null 2>&1; then
+  shellcheck "$ROOT_DIR/run.sh" "$ROOT_DIR/scripts"/*.sh
+else
+  echo "Note: shellcheck not installed; ran POSIX syntax checks only."
+fi
+
+echo "SUCCESS: All shell scripts passed validation."

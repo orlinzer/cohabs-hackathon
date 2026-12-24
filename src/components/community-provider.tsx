@@ -11,16 +11,13 @@ import {
   useState,
   type ReactNode,
 } from "react";
-import { COHABS_PERKS_CATALOG } from "@/lib/cohabs-perks";
 import { COMMUNITY_SEED_DATA } from "@/lib/community-seed";
 import type {
   AuthUserSummary,
   AvailabilitySlot,
-  BuddyMatch,
   BudgetPref,
   CohabsCategory,
   CommunityClubRecord,
-  CommunityHealthReport,
   CommunityHouse,
   CommunityMember,
   CommunitySnapshot,
@@ -29,246 +26,42 @@ import type {
   GeminiMatchProposal,
   GroupSizePref,
   HouseTicketRecord,
-  NotificationDelivery,
-  PartnerRecord,
-  SocialScope,
-  MeetupMatchScore,
   MeetupMessageRecord,
   MeetupOrigin,
   MeetupParticipantRecord,
   MeetupRecord,
+  PartnerRecord,
+  SocialScope,
   SuggestionBudgetStatus,
 } from "@/lib/community-types";
 import {
   checkMemberSuggestionBudget,
   computeBuddyMatches,
   computeCommunityHealth,
-  generateProactiveMeetups,
-  generateVideoCallLink,
   scoreMemberToMeetup,
 } from "@/lib/matcher";
 import { rememberAccountOnDevice } from "@/lib/remembered-accounts";
+import {
+  applyOptimisticRespond,
+  buildLocalFallbackMatches,
+  buildLocalMeetup,
+  normalizeProfileUpdates,
+  type ProfileUpdates,
+} from "./community/local-actions";
+import {
+  createSeedState,
+  readLocalCommunityState,
+  writeLocalCommunityState,
+} from "./community/local-storage";
+import {
+  ACTIVE_HOUSE_STORAGE_KEY,
+  type CommunityContextValue,
+  type DemoNotificationItem,
+} from "./community/types";
 
-const ACTIVE_HOUSE_STORAGE_KEY = "cohabs_active_house_id";
-const LOCAL_COMMUNITY_STORAGE_KEY = "cohabs_meetups_state_v1";
-
-export interface DemoNotificationItem {
-  id: string;
-  title: string;
-  body: string;
-  channel: "browser_push" | "daily_digest" | "in_app";
-  createdAt: string;
-  delivered: boolean;
-  suppressedReason: string | null;
-}
-
-interface LocalCommunityState {
-  house: CommunityHouse;
-  houses: CommunityHouse[];
-  members: CommunityMember[];
-  meetups: MeetupRecord[];
-  participants: MeetupParticipantRecord[];
-  messages: MeetupMessageRecord[];
-  partners?: PartnerRecord[];
-  clubs?: CommunityClubRecord[];
-  houseTickets?: HouseTicketRecord[];
-}
-
-interface CommunityContextValue {
-  house: CommunityHouse;
-  houses: CommunityHouse[];
-  members: CommunityMember[];
-  meetups: MeetupRecord[];
-  participants: MeetupParticipantRecord[];
-  messages: MeetupMessageRecord[];
-  partners: PartnerRecord[];
-  clubs: CommunityClubRecord[];
-  houseTickets: HouseTicketRecord[];
-  demoNotifications: DemoNotificationItem[];
-  lastProposals: GeminiMatchProposal[];
-  lastEngineMode: GeminiMatchEngineMode | null;
-  budgetStatus: SuggestionBudgetStatus;
-  health: CommunityHealthReport;
-  currentUser: AuthUserSummary;
-  activeMember: CommunityMember;
-  activeMemberId: string;
-  matchedMeetups: MeetupMatchScore[];
-  myMeetups: MeetupMatchScore[];
-  buddyMatches: BuddyMatch[];
-  isSyncing: boolean;
-  isMatching: boolean;
-  isResetting: boolean;
-  demoMode: boolean;
-  storageMode: "postgres" | "local";
-  toast: string | null;
-  isAccountSheetOpen: boolean;
-  setAccountSheetOpen: (open: boolean) => void;
-  isWeekendModalOpen: boolean;
-  setWeekendModalOpen: (open: boolean) => void;
-  isNotificationsOpen: boolean;
-  setNotificationsOpen: (open: boolean) => void;
-  sendTestNotification: () => Promise<void>;
-  signOut: () => Promise<void>;
-  switchHouse: (houseId: string) => Promise<void>;
-  updateProfile: (updates: {
-    interests?: string[];
-    wantToTry?: string[];
-    clubNames?: string[];
-    availability?: AvailabilitySlot[];
-    groupSizePref?: GroupSizePref;
-    groupSizePrefs?: GroupSizePref[];
-    budgetPref?: BudgetPref;
-    isAwayThisWeek?: boolean;
-    openToCrossHouse?: boolean;
-    optedInThisWeekend?: boolean;
-    weekendNote?: string;
-    socialScope?: SocialScope;
-    socialScopes?: SocialScope[];
-    preferredTimeWindow?: string;
-    dietary?: DietaryTag;
-    job?: string;
-    bio?: string;
-    weeklySuggestionCap?: number;
-    suggestionsPaused?: boolean;
-    weeklyNotificationCap?: number;
-    notificationDelivery?: NotificationDelivery;
-    quietHoursStart?: string;
-    quietHoursEnd?: string;
-    notificationsSentThisWeek?: number;
-  }) => Promise<void>;
-  respondMeetup: (
-    meetupId: string,
-    action: "join" | "pass" | "leave" | "lock_in" | "tentative",
-  ) => Promise<void>;
-  finalizePlan: (meetupId: string, finalizedPlan: string) => Promise<void>;
-  createMeetup: (input: {
-    title: string;
-    activityTag: string;
-    cohabsCategory: CohabsCategory;
-    description: string;
-    timeSlot: AvailabilitySlot;
-    scheduledLabel: string;
-    location: string;
-    houseId: string;
-    minParticipants: number;
-    maxParticipants: number;
-    origin?: MeetupOrigin;
-    inviteMemberId?: string;
-    scope?: SocialScope;
-    videoLink?: string;
-    partnerPerkId?: string;
-    estimatedCostEur?: number;
-    aiWhyMatched?: string;
-  }) => Promise<MeetupRecord | null>;
-  postMessage: (meetupId: string, body: string) => Promise<void>;
-  runMatchmaker: (options?: {
-    adHocVibe?: string;
-    scope?: SocialScope;
-    scopes?: SocialScope[];
-    preferredTimeWindow?: string;
-    groupSizePref?: GroupSizePref;
-    groupSizePrefs?: GroupSizePref[];
-    budgetPref?: BudgetPref;
-    dietary?: DietaryTag;
-    wantToTry?: string[];
-  }) => Promise<number>;
-  joinHouse: (input: {
-    inviteCode: string;
-    name: string;
-    room: string;
-    interests?: string[];
-    availability?: AvailabilitySlot[];
-  }) => Promise<{ house: CommunityHouse; member: CommunityMember } | null>;
-  resetDemoData: () => Promise<void>;
-  showToast: (message: string) => void;
-}
+export type { DemoNotificationItem } from "./community/types";
 
 const CommunityContext = createContext<CommunityContextValue | null>(null);
-
-function createDefaultPartners(): PartnerRecord[] {
-  return COHABS_PERKS_CATALOG.map((p) => ({
-    id: p.id,
-    name: p.name,
-    category: p.category,
-    city: p.city,
-    offerHeadline: p.offerHeadline,
-    description: p.description,
-    offerTerms: p.offerTerms,
-    promoCode: p.promoCode ?? null,
-    websiteUrl: p.websiteUrl,
-    isFeaturedSponsor: false,
-  }));
-}
-
-function createSeedState(): LocalCommunityState {
-  return {
-    house: { ...COMMUNITY_SEED_DATA.houses[0] },
-    houses: COMMUNITY_SEED_DATA.houses.map((h) => ({ ...h })),
-    members: COMMUNITY_SEED_DATA.members.map((m) => ({
-      ...m,
-      interests: [...m.interests],
-      wantToTry: [...m.wantToTry],
-      availability: [...m.availability],
-    })),
-    meetups: COMMUNITY_SEED_DATA.meetups.map((s) => ({ ...s })),
-    participants: COMMUNITY_SEED_DATA.participants.map((p) => ({ ...p })),
-    messages: COMMUNITY_SEED_DATA.messages.map((m) => ({ ...m })),
-    partners: createDefaultPartners(),
-    clubs: (COMMUNITY_SEED_DATA.clubs ?? []).filter(
-      (c) =>
-        c.city.toLowerCase() ===
-        (COMMUNITY_SEED_DATA.houses[0]?.city ?? "Brussels").toLowerCase(),
-    ),
-    houseTickets: (COMMUNITY_SEED_DATA.houseTickets ?? []).filter(
-      (t) => t.houseId === COMMUNITY_SEED_DATA.defaultHouseId,
-    ),
-  };
-}
-
-function readLocalCommunityState(): LocalCommunityState | null {
-  if (typeof window === "undefined") {
-    return null;
-  }
-  try {
-    const raw = window.localStorage.getItem(LOCAL_COMMUNITY_STORAGE_KEY);
-    if (!raw) {
-      return null;
-    }
-    const parsed = JSON.parse(raw) as Partial<LocalCommunityState>;
-    if (Array.isArray(parsed.members) && Array.isArray(parsed.meetups)) {
-      const seed = createSeedState();
-      return {
-        house: parsed.house ?? seed.house,
-        houses: Array.isArray(parsed.houses) ? parsed.houses : seed.houses,
-        members: parsed.members,
-        meetups: parsed.meetups,
-        participants: Array.isArray(parsed.participants)
-          ? parsed.participants
-          : seed.participants,
-        messages: Array.isArray(parsed.messages)
-          ? parsed.messages
-          : seed.messages,
-      };
-    }
-    return null;
-  } catch {
-    return null;
-  }
-}
-
-function writeLocalCommunityState(state: LocalCommunityState): void {
-  if (typeof window === "undefined") {
-    return;
-  }
-  try {
-    window.localStorage.setItem(
-      LOCAL_COMMUNITY_STORAGE_KEY,
-      JSON.stringify(state),
-    );
-  } catch {
-    // Ignore storage quota errors.
-  }
-}
 
 export function CommunityProvider({
   initialUser,
@@ -555,57 +348,9 @@ export function CommunityProvider({
   );
 
   const updateProfile = useCallback(
-    async (updates: {
-      interests?: string[];
-      wantToTry?: string[];
-      clubNames?: string[];
-      availability?: AvailabilitySlot[];
-      groupSizePref?: GroupSizePref;
-      isAwayThisWeek?: boolean;
-      openToCrossHouse?: boolean;
-      optedInThisWeekend?: boolean;
-      weekendNote?: string;
-      socialScope?: SocialScope;
-      socialScopes?: SocialScope[];
-      preferredTimeWindow?: string;
-      dietary?: DietaryTag;
-      job?: string;
-      bio?: string;
-      weeklySuggestionCap?: number;
-      suggestionsPaused?: boolean;
-      weeklyNotificationCap?: number;
-      notificationDelivery?: NotificationDelivery;
-      quietHoursStart?: string;
-      quietHoursEnd?: string;
-      notificationsSentThisWeek?: number;
-    }) => {
+    async (updates: ProfileUpdates) => {
       mutationEpochRef.current += 1;
-      const normalizedUpdates = { ...updates };
-      if (updates.socialScopes && updates.socialScopes.length > 0) {
-        normalizedUpdates.socialScope = updates.socialScopes.includes("city")
-          ? "city"
-          : updates.socialScopes.includes("global_virtual")
-            ? "global_virtual"
-            : "house_only";
-        normalizedUpdates.openToCrossHouse = updates.socialScopes.some(
-          (s) => s !== "house_only",
-        );
-      } else if (
-        updates.socialScope !== undefined &&
-        updates.openToCrossHouse === undefined
-      ) {
-        normalizedUpdates.openToCrossHouse = updates.socialScope !== "house_only";
-        normalizedUpdates.socialScopes = [updates.socialScope];
-      } else if (
-        updates.openToCrossHouse !== undefined &&
-        updates.socialScope === undefined
-      ) {
-        const fallbackScope: SocialScope = updates.openToCrossHouse
-          ? "city"
-          : "house_only";
-        normalizedUpdates.socialScope = fallbackScope;
-        normalizedUpdates.socialScopes = [fallbackScope];
-      }
+      const normalizedUpdates = normalizeProfileUpdates(updates);
 
       setLastBudgetOverride(null);
       setMembers((prev) => {
@@ -677,54 +422,17 @@ export function CommunityProvider({
       action: "join" | "pass" | "leave" | "lock_in" | "tentative",
     ) => {
       mutationEpochRef.current += 1;
-      const targetMeetup = meetups.find((s) => s.id === meetupId);
-      if (!targetMeetup) {
+      const optimistic = applyOptimisticRespond(
+        meetups,
+        participants,
+        meetupId,
+        activeMember.id,
+        action,
+      );
+      if (!optimistic) {
         return;
       }
-
-      // Optimistic participant update
-      let nextParticipants = [...participants];
-      if (action === "leave") {
-        nextParticipants = nextParticipants.filter(
-          (p) => !(p.meetupId === meetupId && p.memberId === activeMember.id),
-        );
-      } else {
-        const nextStatus = action === "pass" ? "declined" : "joined";
-        const nextCommitment =
-          action === "lock_in"
-            ? "locked_in"
-            : action === "tentative"
-              ? "tentative"
-              : undefined;
-        const idx = nextParticipants.findIndex(
-          (p) => p.meetupId === meetupId && p.memberId === activeMember.id,
-        );
-        if (idx >= 0) {
-          nextParticipants[idx] = {
-            ...nextParticipants[idx],
-            status: nextStatus,
-            ...(nextCommitment ? { commitmentStatus: nextCommitment } : {}),
-          };
-        } else {
-          nextParticipants.push({
-            id: `opt-${meetupId}-${activeMember.id}`,
-            meetupId,
-            memberId: activeMember.id,
-            status: nextStatus,
-            commitmentStatus: nextCommitment ?? "tentative",
-            joinedAt: new Date().toISOString(),
-          });
-        }
-      }
-
-      const joinedCount = nextParticipants.filter(
-        (p) => p.meetupId === meetupId && p.status === "joined",
-      ).length;
-      const nextStatus =
-        joinedCount >= targetMeetup.minParticipants ? "confirmed" : "suggested";
-      const nextMeetups = meetups.map((s) =>
-        s.id === meetupId ? { ...s, status: nextStatus } : s,
-      ) as MeetupRecord[];
+      const { nextMeetups, nextParticipants, nextStatus } = optimistic;
 
       setParticipants(nextParticipants);
       setMeetups(nextMeetups);
@@ -872,47 +580,15 @@ export function CommunityProvider({
         showToast(`Meetuped "${payload.meetup.title}"!`);
         return payload.meetup;
       } catch {
-        const localId = `spk_local_${Date.now()}`;
-        const scope = input.scope ?? "city";
-        const localMeetup: MeetupRecord = {
-          id: localId,
-          city: scope === "global_virtual" ? "Global" : house.city,
-          houseId: input.houseId,
-          title: input.title,
-          activityTag: input.activityTag,
-          cohabsCategory: input.cohabsCategory,
-          description: input.description,
-          timeSlot: input.timeSlot,
-          scheduledLabel: input.scheduledLabel,
-          location: input.location,
-          minParticipants: input.minParticipants,
-          maxParticipants: input.maxParticipants,
-          status: "suggested",
-          origin: input.origin ?? "member_meetup",
-          createdByMemberId: activeMember.id,
-          finalizedPlan: "",
-          scope,
-          videoLink:
-            input.videoLink ??
-            (scope === "global_virtual"
-              ? generateVideoCallLink(localId, input.title)
-              : null),
-          partnerPerkId: input.partnerPerkId ?? null,
-          estimatedCostEur: input.estimatedCostEur ?? -1,
-          aiWhyMatched: input.aiWhyMatched ?? "",
-          createdAt: new Date().toISOString(),
-        };
+        const { localMeetup, participant } = buildLocalMeetup(
+          input,
+          house.city,
+          activeMember.id,
+        );
         const nextMeetups = [localMeetup, ...meetups];
         const nextParticipants: MeetupParticipantRecord[] = [
           ...participants,
-          {
-            id: `sp_${Date.now()}`,
-            meetupId: localMeetup.id,
-            memberId: activeMember.id,
-            status: "joined",
-            commitmentStatus: "locked_in",
-            joinedAt: new Date().toISOString(),
-          },
+          participant,
         ];
         setMeetups(nextMeetups);
         setParticipants(nextParticipants);
@@ -1133,45 +809,30 @@ export function CommunityProvider({
         }
         return 0;
       } catch {
-        const drafts = generateProactiveMeetups(
+        const { createdMeetups, createdParts } = buildLocalFallbackMatches(
           members,
           meetups,
           participants,
           houses,
-          { focusMemberId: activeMember.id, maxToGenerate: 2 },
+          activeMember.id,
         );
-        if (drafts.length > 0) {
-          const createdMeetups = drafts.map((d) => ({
-            ...d.meetup,
-            createdAt: new Date().toISOString(),
-          }));
-          const createdParts: MeetupParticipantRecord[] = drafts.flatMap((d) =>
-            d.participantIds.map((mId, idx) => ({
-              id: `sp_${d.meetup.id}_${mId}`,
-              meetupId: d.meetup.id,
-              memberId: mId,
-              status: idx === 0 ? ("joined" as const) : ("invited" as const),
-              commitmentStatus:
-                idx === 0 ? ("locked_in" as const) : ("tentative" as const),
-              joinedAt: new Date().toISOString(),
-            })),
-          );
+        if (createdMeetups.length > 0) {
           setMeetups((prev) => [...createdMeetups, ...prev]);
           setParticipants((prev) => [...prev, ...createdParts]);
           setLastEngineMode("deterministic_fallback");
-          showToast(`Created ${drafts.length} matched micro-groups!`);
+          showToast(`Created ${createdMeetups.length} matched micro-groups!`);
         } else {
           showToast("All your overlapping slots already have Meetups!");
         }
         if (typeof window !== "undefined") {
           window.dispatchEvent(
             new CustomEvent("cohabs:meetups-generated", {
-              detail: { count: drafts.length },
+              detail: { count: createdMeetups.length },
             }),
           );
         }
         setStorageMode("local");
-        return drafts.length;
+        return createdMeetups.length;
       } finally {
         setIsMatching(false);
       }

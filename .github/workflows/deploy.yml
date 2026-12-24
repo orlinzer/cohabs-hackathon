@@ -1,9 +1,9 @@
 name: Deploy to DigitalOcean App Platform
 
+# Manual trigger only: the temporary hackathon DigitalOcean App Platform
+# deployment has been retired (see README.md). Re-enable `push: branches: [main]`
+# only if reconnecting live hosting.
 on:
-  push:
-    branches:
-      - main
   workflow_dispatch:
 
 concurrency:
@@ -12,6 +12,7 @@ concurrency:
 
 permissions:
   contents: read
+  pull-requests: read
 
 jobs:
   ci:
@@ -23,7 +24,7 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - name: Checkout repository
-        uses: actions/checkout@v4
+        uses: actions/checkout@v7
 
       - name: Deploy to DigitalOcean App Platform
         uses: digitalocean/app_action/deploy@v2

@@ -1,0 +1,19 @@
+name: Feature Request
+description: Suggest an improvement or new capability for Cohabs Meetups
+title: "feat: "
+labels: ["enhancement"]
+body:
+  - type: textarea
+    id: problem
+    attributes:
+      label: Problem or goal
+      description: What problem does this solve for residents or community managers?
+    validations:
+      required: true
+  - type: textarea
+    id: proposal
+    attributes:
+      label: Proposed solution
+      description: Keep in mind peer-to-peer payment sharing is out of scope.
+    validations:
+      required: true

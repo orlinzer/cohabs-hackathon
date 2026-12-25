@@ -18,9 +18,9 @@ Instead of waiting for someone to invent, organize, and promote an event, Alfred
 
 ## Pitch Demo Video
 
-[![Watch the Cohabs Meetups Pitch Video](./docs/usage/cohabs-meetups-pitch-demo-poster.png)](./docs/usage/cohabs-meetups-pitch-demo.mp4)
+[![Watch the Cohabs Meetups Pitch Video](./docs/usage/cohabs-meetups-pitch-demo-poster.png)](https://github.com/orlinzer/cohabs-hackathon/releases/download/v0.26.1-media/cohabs-meetups-pitch-demo.mp4)
 
-▶ **[Watch / Download the Pitch Demo Video (`cohabs-meetups-pitch-demo.mp4`)](./docs/usage/cohabs-meetups-pitch-demo.mp4)** · [Shot-by-Shot Storyboard](./docs/usage/video-demo-user-flow.md)
+▶ **[Watch / Download the Pitch Demo Video (`cohabs-meetups-pitch-demo.mp4`)](https://github.com/orlinzer/cohabs-hackathon/releases/download/v0.26.1-media/cohabs-meetups-pitch-demo.mp4)** · [Shot-by-Shot Storyboard](./docs/usage/video-demo-user-flow.md)
 
 ---
 
@@ -32,7 +32,7 @@ Instead of waiting for someone to invent, organize, and promote an event, Alfred
 | **Innovation & Creativity** | Proactive **3-stage hybrid AI matcher** (`gemini-embedding-001` + `0.40/0.30/0.20/0.10` scoring + `gemini-2.5-flash` structured JSON proposals) turns residents' free hours and passive **Cohabs Perks** into pre-planned 3–8 person groups with Starter Plans right inside chat — enhancing rather than replacing existing Cohabs Clubs. |
 | **Execution & Demonstration** | Live cloud deployment on DigitalOcean App Platform (`Next.js 16` + `PostgreSQL 17` + `Drizzle ORM`), pixel-faithful 5-tab native Cohabs app shell (`@hackathon/ui`, split top/scrolled Ask Alfred bar, native Alfred chat, Cohabs Notifications, authentic Chat tabs + Meetups tab), credentialed auth + owner-only `/admin` RBAC, `51/51` unit tests + `4/4` Postgres tests, & automated CI/CD. |
 | **Feasibility & Scalability** | Drop-in architecture seeded across Cohabs' full footprint (`6` cities · `24` houses · `532` residents), ultra-low AI cost (`<= 2` Gemini calls per match run, `0` tokens for browsing/ranking, deterministic fallback when unconfigured), strict TypeScript + Zod validation, & zero payment/fintech compliance overhead. |
-| **Pitch & Storytelling** | Instant local trial via [`/pitch`](./src/app/pitch/page.tsx) dynamic QR view, guided 4-step `/onboarding` for first-time testers, published `2:40` narrated pitch video ([`cohabs-meetups-pitch-demo.mp4`](./docs/usage/cohabs-meetups-pitch-demo.mp4)), & visual architecture diagram ([`alfred-matchmaking-diagram.png`](./docs/usage/alfred-matchmaking-diagram.png)). |
+| **Pitch & Storytelling** | Instant local trial via [`/pitch`](./src/app/pitch/page.tsx) dynamic QR view, guided 4-step `/onboarding` for first-time testers, published `2:40` narrated pitch video ([`cohabs-meetups-pitch-demo.mp4`](https://github.com/orlinzer/cohabs-hackathon/releases/download/v0.26.1-media/cohabs-meetups-pitch-demo.mp4)), & visual architecture diagram ([`alfred-matchmaking-diagram.png`](./docs/usage/alfred-matchmaking-diagram.png)). |
 
 > **Scope Guardrail:** Payment sharing and bill splitting are explicitly out of scope; **Payments** under `You` (`/account?view=payments`) is a clean read-only Cohabs rent-status screen.
 

@@ -25,7 +25,7 @@ flowchart LR
     PRDEV -->|"Owner merges (Ruleset Enforced)"| DEV
     DEV -->|"ONLY when deploy needed:\nOpen PR -> main"| PRMAIN["Pull Request -> main\n(Owner Merges)"]
     PRMAIN -->|"Owner merges (Ruleset Enforced)"| MAIN
-    MAIN -->|"cohabs-hackathon (.github/workflows/deploy.yml)"| DO["DigitalOcean App Platform Deploy"]
+    MAIN -.->|"deploy.yml (manually disabled post-hackathon)"| DO["Retired DO App Platform"]
 ```
 
 ---
@@ -45,15 +45,16 @@ git checkout -b feature/my-short-feature-name   # or bugfix/my-short-fix-name
 
 ### 2. Complete SDLC Conflict Checks & Verify Before Opening a PR
 
-Before writing application code or opening a Pull Request into `dev`, execute the full cumulative [11-Step SDLC Workflow](./sdlc.md):
+Before writing application code or opening a Pull Request into `dev`, follow the [Two-Track SDLC Workflow](./sdlc.md) (**Track A** 11-step cumulative SDLC for features/behavioral changes; **Track B** Fast-Track for typos, docs, CI/workflow tweaks, and isolated non-behavioral fixes):
 
-1. Check/update **Plan** ([docs/plans/README.md](../plans/README.md)) and log in [plan-verification.md](../plans/plan-verification.md).
-2. Check/update **Requirements** (`docs/requirements/*`) and log in [requirements-verification.md](../requirements/requirements-verification.md).
-3. Check/update **Design** (`docs/design/*`, `docs/adr/*`) and log in [design-verification.md](../design/design-verification.md).
-4. Implement changes, add/update tests, run verification gates from the parent workspace root, confirm zero contradictions with old requirements, and log results in [implementation-verification.md](../design/implementation-verification.md):
+1. Check/update **Plan** ([docs/plans/README.md](../plans/README.md)) and log in [plan-verification.md](../plans/plan-verification.md) *(Track A)*.
+2. Check/update **Requirements** (`docs/requirements/*`) and log in [requirements-verification.md](../requirements/requirements-verification.md) *(Track A)*.
+3. Check/update **Design** (`docs/design/*`, `docs/adr/*`) and log in [design-verification.md](../design/design-verification.md) *(Track A)*.
+4. Implement changes, add/update tests, run verification gates, confirm zero contradictions, and log results in [implementation-verification.md](../design/implementation-verification.md):
 
 ```sh
 ./run.sh validate-sh
+./run.sh validate-md
 ./run.sh test
 ```
 

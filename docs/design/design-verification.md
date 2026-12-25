@@ -71,7 +71,7 @@ This document records the **Design Verification** audit for **Cohabs Pantry — 
 | `NFR-UX-002`      | `STK-002`, `STK-007`            | [system-architecture.md](./system-architecture.md) | `Covered` |
 | `TEC-001`         | `STK-008`                       | [scripts-convention.md](../workflow/scripts-convention.md), [system-architecture.md](./system-architecture.md) | `Covered` |
 | `TEC-002`         | `STK-007`, `STK-008`            | [system-architecture.md](./system-architecture.md), [ADR-001](../adr/ADR-001-submodule-architecture.md) | `Covered` |
-| `TEC-003`         | `STK-003`, `STK-008`            | [data-and-storage.md](./data-and-storage.md), [SEED_CATALOG.json](../SEED_CATALOG.json) | `Covered` |
+| `TEC-003`         | `STK-003`, `STK-008`            | [data-and-storage.md](./data-and-storage.md), [SEED_COMMUNITY.json](../../data/SEED_COMMUNITY.json) | `Covered` |
 | `TEC-004`         | `STK-007`, `STK-008`            | [system-architecture.md](./system-architecture.md), [data-and-storage.md](./data-and-storage.md) | `Covered` |
 | `TEC-005`         | `STK-006`, `STK-008`            | [api-and-integrations.md](./api-and-integrations.md), [ADR-002](../adr/ADR-002-scraper-and-catalog-sync.md) | `Covered` |
 | `TEC-006`         | `STK-004`, `STK-006`, `STK-008` | [system-architecture.md](./system-architecture.md), [scripts-convention.md](../workflow/scripts-convention.md) | `Covered` |

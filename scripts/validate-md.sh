@@ -232,18 +232,25 @@ else
     echo "Note: python3 not installed; skipping link/stub/IP Markdown checks."
 fi
 
-# Strip --check-orphans before invoking markdownlint
+# Strip --check-orphans safely (POSIX, preserves spaces in filenames)
 HAS_FILES=0
-for arg in "$@"; do
+N_ORIG=$#
+i=0
+while [ "$i" -lt "$N_ORIG" ]; do
+    arg="$1"
+    shift
     case "$arg" in
         --check-orphans) ;;
-        *) HAS_FILES=1 ;;
+        *)
+            set -- "$@" "$arg"
+            HAS_FILES=1
+            ;;
     esac
+    i=$((i + 1))
 done
 
 if command -v markdownlint >/dev/null 2>&1; then
     if [ "$HAS_FILES" -eq 1 ]; then
-        set -- $(printf '%s\n' "$@" | grep -v '^--check-orphans$' || true)
         markdownlint "$@"
     else
         markdownlint "**/*.md" --ignore node_modules --ignore target --ignore .git
@@ -251,7 +258,6 @@ if command -v markdownlint >/dev/null 2>&1; then
     echo "SUCCESS: markdownlint passed."
 elif command -v markdownlint-cli2 >/dev/null 2>&1; then
     if [ "$HAS_FILES" -eq 1 ]; then
-        set -- $(printf '%s\n' "$@" | grep -v '^--check-orphans$' || true)
         markdownlint-cli2 "$@"
     else
         markdownlint-cli2 "**/*.md" "#node_modules" "#target" "#.git"

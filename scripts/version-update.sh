@@ -48,8 +48,8 @@ if command -v node >/dev/null 2>&1; then
     if (fs.existsSync(readmePath)) {
       const readme = fs.readFileSync(readmePath, "utf8");
       const updated = readme
-        .replace(/Version v[0-9]+\.[0-9]+\.[0-9]+(?:[.-][0-9A-Za-z.-]+)?/g, `Version v${version}`)
-        .replace(/Release-v[0-9]+\.[0-9]+\.[0-9]+(?:[.-][0-9A-Za-z.-]+)?/g, `Release-v${version}`);
+        .replace(/Version v[0-9]+\.[0-9]+\.[0-9]+(?:[.-][0-9A-Za-z.-]+)?/g, "Version v" + version)
+        .replace(/Release-v[0-9]+\.[0-9]+\.[0-9]+(?:[.-][0-9A-Za-z.-]+)?/g, "Release-v" + version);
       if (updated !== readme) {
         fs.writeFileSync(readmePath, updated);
       }

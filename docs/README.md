@@ -12,12 +12,12 @@ Welcome to the documentation hub for **Cohabs Meetups** (`orlinzer/cohabs-hackat
 | **Workflow & Scripts** | [workflow/README.md](./workflow/README.md) | [11-Step SDLC Workflow](./workflow/sdlc.md), [Git Branching & PR-Only AI Workflow](./workflow/git-branching.md), and [Scripts Convention](./workflow/scripts-convention.md) |
 | **Product & Domain Specs** | [PRD.md](./PRD.md) | [PRD](./PRD.md), [Data Model](./DATA_MODEL.md) |
 | **1. Planning** | [plans/README.md](./plans/README.md) | [Project Plan & Milestones](./plans/README.md) and [Plan Verification Log](./plans/plan-verification.md) |
-| **2. Requirements Analysis** | [requirements/README.md](./requirements/README.md) | [Stakeholder (`STK-*`)](./requirements/stakeholder-requirements.md), [Functional (`FR-*`)](./requirements/functional-requirements.md), [Non-Functional (`NFR-*`)](./requirements/non-functional-requirements.md), [Architectural & Technical (`ARC-*`, `TEC-*`)](./requirements/architectural-technical-requirements.md), [Verification](./requirements/requirements-verification.md), and [Implementation Status (`v0.26.6`)](./requirements/implementation-status.md) (`61/61` active Implemented) |
+| **2. Requirements Analysis** | [requirements/README.md](./requirements/README.md) | [Stakeholder (`STK-*`)](./requirements/stakeholder-requirements.md), [Functional (`FR-*`)](./requirements/functional-requirements.md), [Non-Functional (`NFR-*`)](./requirements/non-functional-requirements.md), [Architectural & Technical (`ARC-*`, `TEC-*`)](./requirements/architectural-technical-requirements.md), [Verification](./requirements/requirements-verification.md), and [Implementation Status (`v0.26.7`)](./requirements/implementation-status.md) (`61/61` active Implemented) |
 | **3. System Design & ADRs** | [design/README.md](./design/README.md) | [System Architecture](./design/system-architecture.md), [Data & Storage](./design/data-and-storage.md), [API & Integrations](./design/api-and-integrations.md), [Design Verification](./design/design-verification.md), [Implementation Verification Log](./design/implementation-verification.md), and [ADRs (ADR-001–005)](./adr/README.md) |
 
 ---
 
-## Repository Layout (`v0.26.6`)
+## Repository Layout (`v0.26.7`)
 
 Consolidated into one repository (`orlinzer/cohabs-hackathon`), removing prior submodules (`ADR-005`):
 
